@@ -2016,7 +2016,7 @@ nvme0n1      476.9G
           <li class="step problem">
             <div class="step-label">문제 발견</div>
             <ul class="dot">
-              <li>"지금 p95 얼마야?" 같은 한 줄 질문에도 $0.06과 13초가 들었습니다.</li>
+              <li>"지금 p95 얼마야?" 같은 한 줄 질문에도 $0.06이 들었습니다.</li>
               <li>보고서 형식을 짧게 줄였는데도 장애 조사 한 건은 여전히 $0.16이었습니다.</li>
               <li>매번 같은 시스템 프롬프트와 도구 목록을 보내는데 <strong class="key">캐시 적중률이 약 48%</strong>에 그쳤습니다.</li>
             </ul>
@@ -2025,57 +2025,53 @@ nvme0n1      476.9G
           <li class="step trace">
             <div class="step-label">원인 분석</div>
             <ul class="dot">
-              <li>조사 한 건의 합계만 남기던 기록을 호출마다 새 입력과 캐시 쓰기, 캐시 읽기, 출력 토큰을 남기게 바꿨습니다.</li>
+              <li>조사 한 건의 합계만으로는 어느 호출이 비싼지 알 수 없어 호출마다 캐시 쓰기와 읽기 토큰을 기록했습니다.</li>
             </ul>
             <figure class="codefig">
 <pre class="code"><code>llm_call stage=<span class="v">report</span> input=4 cache_write=<span class="v">11106</span> cache_read=<span class="v">0</span> output=598 cost_usd=0.06751</code></pre>
               <figcaption>보고서 호출이 앞 대화를 캐시에서 읽지 못하고 다시 쓴 기록</figcaption>
             </figure>
             <ul class="dot">
-              <li>같은 장애를 넣고 조사와 후속 질문, 새 질문을 차례로 보내는 스크립트로 고치기 전후를 같은 조건에서 쟀습니다.</li>
-              <li>앞 호출의 내용을 캐시에서 읽지 못한 호출을 골라 Claude API 문서의 캐시 무효화 조건과 하나씩 대조했습니다.</li>
+              <li>정상이라면 앞 호출까지의 내용은 캐시에서 읽고 늘어난 부분만 새로 써야 하는데 보고서 호출은 앞 대화 전체를 다시 쓰고 있었습니다.</li>
+              <li>기록 8건 중 이렇게 벗어난 호출이 3건이었고 각각 직전 호출과 무엇이 달랐는지 Claude API 문서의 캐시 무효화 조건으로 확인했습니다.</li>
+              <li>시스템 프롬프트의 바뀌는 값과 도구 목록 순서는 원인이 아니었고 달랐던 것은 호출마다 바꾼 <code>tool_choice</code>와 모델이 생각하는 양을 정하는 effort 값이었습니다.</li>
             </ul>
           </li>
 
           <li class="step trace">
             <div class="step-label">원인</div>
+            <p>프롬프트 캐시는 요청 앞부분이 앞선 호출과 완전히 같아야 읽히는데 세 곳에서 앞부분이 달라지고 있었습니다.</p>
             <div class="tbl"><table>
               <thead><tr><th>원인</th><th>캐시에 생긴 일</th></tr></thead>
               <tbody>
-                <tr><td>보고서를 받으려고 설정을 바꿔 한 번 더 호출</td><td>앞 대화 1.1만 토큰을 읽지 못하고 다시 씀</td></tr>
-                <tr><td>캐시 지점이 요청 끝에만 있음</td><td>질문마다 끝이 달라 공통 앞부분을 공유하지 못함</td></tr>
-                <tr><td>질문과 조사의 effort가 다름</td><td>후속 질문이 앞 조사 대화를 다시 씀</td></tr>
-                <tr><td>알림 간격이 5분 캐시보다 김</td><td>조사마다 도구 정의와 시스템 프롬프트를 새로 씀</td></tr>
+                <tr><td>보고서를 받으려고 <code>tool_choice</code>와 effort를 바꿔 한 번 더 호출</td><td>앞 대화 1.1만 토큰을 읽지 못하고 다시 씀</td></tr>
+                <tr><td>질문 호출만 effort를 낮게 둠</td><td>후속 질문이 앞 조사 대화를 다시 씀</td></tr>
+                <tr><td>캐시할 범위의 끝을 요청 끝에만 표시</td><td>질문마다 끝이 달라 공통 앞부분을 공유하지 못함</td></tr>
               </tbody>
             </table></div>
           </li>
 
           <li class="step solve">
             <div class="step-label">조치</div>
-            <h4>① 보고서용 호출 제거</h4>
+            <h4>① 캐시를 깨던 세 곳 수정</h4>
             <ul class="dot">
-              <li>보고서만 받는 별도 호출 하나가 <strong class="key">조사 비용의 44%</strong>였습니다.</li>
-              <li>보고서를 <code>submit_report</code> 도구로 받아 조사 마지막 호출에서 바로 나오게 하고 strict 스키마로 형식을 보장했습니다.</li>
-            </ul>
-
-            <h4>② 호출 설정 통일</h4>
-            <ul class="dot">
-              <li>effort를 낮춰 아끼려던 출력 토큰보다 그 때문에 다시 쓴 입력 토큰이 더 비쌌습니다.</li>
-              <li>조사와 답변 호출을 같은 모델과 도구 목록, effort로 고정하고 시스템 프롬프트 끝에 캐시 지점을 하나 더 뒀습니다.</li>
+              <li><strong class="key">조사 비용의 44%</strong>를 쓰던 보고서용 호출을 없애고 보고서를 <code>submit_report</code> 도구로 받아 조사 마지막 호출에서 바로 나오게 했습니다.</li>
+              <li>질문 호출만 낮춰 둔 effort는 아낀 출력 토큰보다 다시 쓴 입력 토큰이 더 비싸 조사와 같게 맞췄습니다.</li>
+              <li>시스템 프롬프트 끝에도 캐시할 범위의 끝을 표시해 어떤 질문이 와도 공통 앞부분을 읽게 했습니다.</li>
               <li>호출 설정이 하나라도 달라지면 실패하는 테스트를 넣었습니다.</li>
             </ul>
 
-            <h4>③ 앞부분만 1시간 캐시</h4>
+            <h4>② 앞부분만 1시간 캐시</h4>
             <ul class="dot">
-              <li>도구가 늘면서 조사 한 건이 다시 $0.10을 넘었고 그중 55~65%가 첫 호출이 앞부분을 캐시에 새로 쓰는 값이었습니다.</li>
-              <li>캐시 없이 시작한 호출 34회 중 22회는 직전 호출이 5분에서 1시간 사이였습니다.</li>
+              <li>도구가 늘면서 조사 한 건이 다시 $0.10을 넘었고 절반 이상이 첫 호출에서 도구 정의와 시스템 프롬프트를 캐시에 새로 쓰는 값이었습니다.</li>
+              <li>캐시 없이 시작한 호출 34회 중 22회는 직전 호출이 5분에서 1시간 사이여서 캐시 시간을 늘리면 읽을 수 있었습니다.</li>
               <li>도구 정의와 시스템 프롬프트 구간만 1시간 캐시로 바꾸고 대화 쪽은 5분 캐시를 그대로 뒀습니다.</li>
             </ul>
 
-            <h4>④ 알림에 맞는 모델 선택</h4>
+            <h4>③ 알림에 맞는 모델 선택</h4>
             <ul class="dot">
-              <li>같은 장애로 모델과 effort만 바꾼 구성 넷을 비교했고 넷 모두 원인을 맞혔습니다.</li>
-              <li>비교로 확인한 알림과 단순 조회 질문은 Sonnet low로 옮기고 보안 사건과 비교하지 않은 알림은 Opus medium을 그대로 씁니다.</li>
+              <li>같은 장애로 Opus와 Sonnet을 effort 두 단계씩 바꿔 비교했고 넷 모두 원인을 맞혔습니다.</li>
+              <li>비교에서 원인을 맞힌 알림과 단순 조회 질문은 Sonnet으로 옮기고 보안 사건과 비교하지 않은 알림은 Opus를 쓰게 했습니다.</li>
               <li>한 스레드는 처음 고른 모델을 끝까지 써 대화 캐시가 깨지지 않게 했습니다.</li>
             </ul>
           </li>
@@ -2083,26 +2079,18 @@ nvme0n1      476.9G
           <li class="step result">
             <div class="step-label">결과</div>
             <div class="tbl"><table>
-              <thead><tr><th>조치</th><th>측정</th><th>이전</th><th>이후</th></tr></thead>
+              <thead><tr><th>측정</th><th>이전</th><th>이후</th><th>개선</th></tr></thead>
               <tbody>
-                <tr><td>① ②</td><td>장애 조사</td><td>$0.153</td><td><strong class="key">$0.067</strong></td></tr>
-                <tr><td>① ②</td><td>같은 스레드 후속 질문</td><td>$0.043</td><td>$0.008</td></tr>
-                <tr><td>① ②</td><td>캐시 적중률</td><td>49%</td><td>77%</td></tr>
-                <tr><td>③</td><td>도구가 늘어난 뒤 장애 조사</td><td>$0.106</td><td>$0.042</td></tr>
-                <tr><td>④</td><td>오류 장애 조사</td><td>$0.047</td><td>$0.019</td></tr>
+                <tr><td>장애 조사</td><td>$0.153</td><td>$0.067</td><td><strong class="key">57% 감소</strong></td></tr>
+                <tr><td>같은 스레드 후속 질문</td><td>$0.043</td><td>$0.008</td><td>82% 감소</td></tr>
+                <tr><td>캐시 적중률</td><td>49%</td><td>77%</td><td>57% 상승</td></tr>
+                <tr><td>1시간 캐시 적용</td><td>$0.106</td><td>$0.042</td><td>60% 감소</td></tr>
+                <tr><td>Sonnet 전환</td><td>$0.047</td><td>$0.019</td><td>60% 감소</td></tr>
               </tbody>
             </table></div>
             <ul class="dot">
               <li>조치마다 같은 장애로 다시 조사해 원인을 그대로 맞히는 것을 확인했습니다.</li>
-              <li>1시간 캐시는 쓰는 값이 2배라 한 시간 넘게 조용하다 오는 첫 요청은 약 $0.033 더 듭니다.</li>
-            </ul>
-          </li>
-
-          <li class="step next">
-            <div class="step-label">개선할 점</div>
-            <ul class="dot">
-              <li>모델 비교는 장애마다 한 번씩만 돌렸으므로 여러 번 반복해 비용 편차를 확인해야 합니다.</li>
-              <li>캐시 적중률과 캐시를 다시 쓴 이유를 대시보드에 올려야 합니다.</li>
+              <li>1시간 캐시는 저장할 때 드는 값이 5분 캐시보다 비싸 한 시간 넘게 요청이 없다가 오는 첫 요청은 약 $0.033 더 듭니다.</li>
             </ul>
           </li>
         </ol>
