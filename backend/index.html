@@ -6,7 +6,7 @@
   <title>유희준 | Backend Portfolio</title>
   <meta name="description" content="부하와 장애 상황에서 생기는 문제를 측정으로 찾아 구조로 고치는 백엔드 엔지니어 유희준의 포트폴리오">
   <meta property="og:title" content="유희준 | Backend Portfolio">
-  <meta property="og:description" content="멀티테넌트 SSO 실무와 사전예약 서비스, AI 장애 조사 서비스의 백엔드 설계와 문제 해결 기록">
+  <meta property="og:description" content="멀티테넌트 SSO 실무와 선착순 쿠폰, 사전예약 서비스, AI 장애 조사 서비스의 백엔드 설계와 문제 해결 기록">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://uheejoon.github.io/backend/">
   <link rel="icon" href="../images/favicon.ico">
@@ -483,22 +483,28 @@
         <li class="lv1"><a href="#top">소개</a></li>
         <li class="lv1"><a href="#highlights">핵심 내용 미리보기</a></li>
         <li class="lv1">
-          <a href="#octaco">(주)옥타코 SSO<span class="meta">실무 · 2025.04 ~ 2026.02</span></a>
+          <a href="#nova">사전예약 서비스 NOVA<span class="meta">팀 프로젝트 · 2026.09 ~ 2026.10</span></a>
           <ol class="lv2">
-            <li><a href="#oc-1"><span class="n">01</span><span>Redis 장애에도 인증 유지</span></a></li>
-            <li><a href="#oc-2"><span class="n">02</span><span>캐시 만료 순간의 DB 조회 집중 해소</span></a></li>
-            <li><a href="#oc-3"><span class="n">03</span><span>검색 쿼리 987ms → 20ms</span></a></li>
-            <li><a href="#oc-4"><span class="n">04</span><span>고객사 데이터 격리와 온보딩</span></a></li>
+            <li><a href="#nv-1"><span class="n">01</span><span>접수 응답 0.5초 안으로 개선</span></a></li>
+            <li><a href="#nv-2"><span class="n">02</span><span>JVM 예열과 오픈 직후 503</span></a></li>
+            <li><a href="#nv-3"><span class="n">03</span><span>Outbox와 재전송 처리</span></a></li>
+            <li><a href="#nv-4"><span class="n">04</span><span>AWS 인프라 설계</span></a></li>
           </ol>
         </li>
         <li class="lv1">
-          <a href="#nova">사전예약 서비스 NOVA<span class="meta">팀 프로젝트 · 2026.09 ~ 2026.10</span></a>
+          <a href="#coupon">선착순 쿠폰 쿠폰 야호<span class="meta">팀 프로젝트 · 2026.08 ~ 2026.09</span></a>
           <ol class="lv2">
-            <li><a href="#nv-1"><span class="n">01</span><span>선착순 접수 잠금 단축</span></a></li>
-            <li><a href="#nv-2"><span class="n">02</span><span>대기열 설계</span></a></li>
-            <li><a href="#nv-3"><span class="n">03</span><span>대기열 503 원인 분석</span></a></li>
-            <li><a href="#nv-4"><span class="n">04</span><span>Outbox와 재전송 처리</span></a></li>
-            <li><a href="#nv-5"><span class="n">05</span><span>외부 연동 worker</span></a></li>
+            <li><a href="#cy-1"><span class="n">01</span><span>쿠폰 발급 정합성</span></a></li>
+            <li><a href="#cy-2"><span class="n">02</span><span>속도와 순서를 지킨 대기열</span></a></li>
+          </ol>
+        </li>
+        <li class="lv1">
+          <a href="#octaco">(주)옥타코 SSO<span class="meta">실무 · 2025.04 ~ 2026.02</span></a>
+          <ol class="lv2">
+            <li><a href="#oc-1"><span class="n">01</span><span>Redis 장애에도 인증 유지</span></a></li>
+            <li><a href="#oc-2"><span class="n">02</span><span>캐시 만료 시 DB 부하 해소</span></a></li>
+            <li><a href="#oc-3"><span class="n">03</span><span>검색 쿼리 987ms → 20ms</span></a></li>
+            <li><a href="#oc-4"><span class="n">04</span><span>고객사 데이터 격리와 온보딩</span></a></li>
           </ol>
         </li>
         <li class="lv1">
@@ -507,7 +513,7 @@
             <li><a href="#cc-1"><span class="n">01</span><span>AI 조사와 승인 조치</span></a></li>
             <li><a href="#cc-2"><span class="n">02</span><span>조사 작업 대기열</span></a></li>
             <li><a href="#cc-3"><span class="n">03</span><span>LLM 조사 비용 절감</span></a></li>
-            <li><a href="#cc-4"><span class="n">04</span><span>런북과 사건 기록 검색</span></a></li>
+            <li><a href="#cc-4"><span class="n">04</span><span>런북 RAG로 조사 호출 단축</span></a></li>
           </ol>
         </li>
       </ol>
@@ -533,8 +539,8 @@
       <p class="role">Backend Engineer</p>
       <p class="intro">
         부하와 장애 상황에서 생기는 문제를 측정으로 찾아 구조로 고치는 백엔드 엔지니어입니다.
-        멀티테넌트 SSO 실무와 사전예약 서비스, AI 장애 조사 서비스에서 세션과 캐시, 대기열과 선착순 접수,
-        외부 연동, 작업 대기열을 개발했습니다.
+        멀티테넌트 SSO 실무와 선착순 쿠폰, 사전예약 서비스, AI 장애 조사 서비스에서 세션과 캐시,
+        대기열 게이트웨이와 선착순 접수, 외부 연동, 작업 대기열을 개발했습니다.
       </p>
       <ul class="contact">
         <li><a href="mailto:yhjyhj3855@gmail.com"><span class="k">Email</span>yhjyhj3855@gmail.com</a></li>
@@ -555,23 +561,23 @@
       <h2>핵심 내용 미리보기</h2>
       <p>세 프로젝트의 주요 결과입니다.<span class="no-print"> 카드를 누르면 해당 사례로 이동합니다.</span></p>
       <div class="stats">
+        <a class="stat" href="#nv-1">
+          <div class="k">접수 번호 잠금 안의 SQL</div>
+          <div class="v"><span class="from">7개</span><span class="arr">→</span>3개</div>
+          <div class="d">저장을 잠금 앞으로 옮기고 번호 발급만 잠금 안에 남김</div>
+          <div class="p">NOVA · 01</div>
+        </a>
+        <a class="stat" href="#nv-2">
+          <div class="k">새 서버 투입 시간</div>
+          <div class="v"><span class="from">약 30초</span><span class="arr">→</span>약 10초</div>
+          <div class="d">헬스체크 간격을 15초에서 5초로 줄이고 단계 조정 정책 추가</div>
+          <div class="p">NOVA · 02</div>
+        </a>
         <a class="stat" href="#oc-3">
           <div class="k">검색 쿼리 평균 실행 시간</div>
           <div class="v"><span class="from">987ms</span><span class="arr">→</span>20ms</div>
           <div class="d">50만 건 부하 시험에서 찾은 느린 검색을 pg_trgm GIN 인덱스와 UNION으로 개선</div>
           <div class="p">옥타코 · 03</div>
-        </a>
-        <a class="stat" href="#nv-1">
-          <div class="k">선착순 접수 응답 p50</div>
-          <div class="v"><span class="from">521ms</span><span class="arr">→</span>48ms</div>
-          <div class="d">순번 행 잠금 안의 SQL을 7개에서 3개로 줄이고 동시 접수를 제한</div>
-          <div class="p">NOVA · 01</div>
-        </a>
-        <a class="stat" href="#nv-2">
-          <div class="k">차례가 온 뒤 입장 확인 p95</div>
-          <div class="v"><span class="from">31초</span><span class="arr">→</span>3초</div>
-          <div class="d">오픈 직후 대기 시간을 계산하지 못해 가장 긴 확인 간격을 안내하던 문제 수정</div>
-          <div class="p">NOVA · 02</div>
         </a>
         <a class="stat" href="#cc-3">
           <div class="k">LLM 조사 1건 비용</div>
@@ -582,10 +588,704 @@
       </div>
     </section>
 
+    <!-- ================= NOVA ================= -->
+    <section class="project" id="nova" data-title="사전예약 서비스 NOVA">
+      <div class="proj-head">
+        <p class="sec-label">Project 01 · 팀 프로젝트</p>
+        <h2>사전예약 서비스 NOVA</h2>
+        <p class="sub">판매가 열리면 10초 사이에 5,000명이 몰리는 사전예약 서비스의 대기열과 접수, 외부 연동을 설계하고 개발한 프로젝트</p>
+      </div>
+
+      <div id="nv-overview" data-title="NOVA · 개요">
+        <dl class="facts">
+          <dt>기간</dt><dd>2026.09 ~ 2026.10, LG U+ 유레카 부트캠프</dd>
+          <dt>소속과 역할</dt><dd>백엔드 5명과 프론트엔드 2명으로 구성된 7인 팀, 백엔드 개발과 인프라 단독 담당</dd>
+          <dt>담당</dt><dd>대기열과 사전예약 접수, 외부 연동 worker의 설계와 개발<br>AWS 인프라 설계와 구축, 운영</dd>
+          <dt>발표 자료</dt><dd><a href="../assets/docs/nova-core.pdf" target="_blank" rel="noopener">NOVA 핵심 서비스 설계와 트러블슈팅 PDF</a></dd>
+          <dt>기술</dt>
+          <dd>
+            <ul class="tags">
+              <li>Java</li><li>Spring Boot</li><li>MySQL</li><li>Valkey</li><li>SQS</li><li>Outbox</li><li>Circuit Breaker</li><li>ECS Fargate</li><li>OpenTelemetry</li><li>Grafana</li><li>k6</li>
+            </ul>
+          </dd>
+        </dl>
+
+        <h3>서비스 개요</h3>
+        <p class="lede" style="margin-top:14px">
+          정해진 시각에 판매가 열리는 사전예약 서비스입니다. 판매가 열리면 10초 사이에 5,000명이 몰리고 접수한 예약은 평균 0.5초에 응답하며 약 5%가 실패하는 외부 예약 시스템에 등록해야 합니다.
+          몰리는 요청을 받아 내는 트래픽 제어와 순번과 외부 등록이 어긋나지 않는 정합성이 핵심이었고 이 두 가지를 기준으로 대기열과 접수, 외부 연동 worker를 설계하고 개발했습니다.
+        </p>
+
+        <figure class="wide">
+          <button class="frame" type="button" data-zoom><img src="../images/devops/nova_ov2.png" width="2118" height="1027" loading="lazy" alt="NOVA AWS 아키텍처: CloudFront와 WAF, ALB를 거쳐 ECS Fargate의 대기열과 접수 서버로 요청이 들어오고 RDS, ElastiCache, SQS와 worker로 구성된 구조"></button>
+          <figcaption>CloudFront와 ALB를 거쳐 ECS Fargate의 대기열과 접수 서버로 들어오는 요청 경로와 데이터 구성</figcaption>
+        </figure>
+
+        <h3>주어진 조건</h3>
+        <div class="tbl"><table>
+          <thead><tr><th style="white-space:nowrap">조건</th><th>내용</th><th>설계에 준 영향</th></tr></thead>
+          <tbody>
+            <tr><td style="white-space:nowrap">오픈 순간의 접속</td><td>10초 사이에 5,000명 접속</td><td>접수 앞에서 들어오는 양을 제한해야 함</td></tr>
+            <tr><td style="white-space:nowrap">외부 예약 시스템의 응답</td><td>평균 0.5초이고 약 5% 실패</td><td>접수가 외부 등록을 기다리면 안 됨</td></tr>
+            <tr><td style="white-space:nowrap">외부 예약 시스템의 과부하</td><td>몰려도 거절하지 않고 느려지기만 함</td><td>보내는 쪽이 스스로 양을 조절해야 함</td></tr>
+            <tr><td style="white-space:nowrap">순번</td><td>상품마다 1부터 중복과 빈 번호 없이 도착 순서대로</td><td>순번 발급을 예약 저장과 같은 트랜잭션에 둬야 함</td></tr>
+            <tr><td style="white-space:nowrap">응답 시간</td><td>대기열 접속과 순번 조회, 접수 모두 p99 500ms 미만</td><td>사용자가 기다리는 구간에서 외부 호출을 빼야 함</td></tr>
+            <tr><td style="white-space:nowrap">외부 등록</td><td>유실과 중복 0</td><td>메시지를 잃지 않고 여러 번 가도 한 번만 등록돼야 함</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>설계 관점</h3>
+        <p class="lede" style="margin-top:14px">세 서비스를 직접 설계했고 트래픽 제어와 정합성을 함께 지키려고 아래 여섯 가지를 기준으로 삼았습니다.</p>
+        <div class="tbl"><table>
+          <thead><tr><th style="white-space:nowrap">관점</th><th>적용한 곳</th></tr></thead>
+          <tbody>
+            <tr><td style="white-space:nowrap">뒤가 받을 만큼만 앞에서 들여보낸다</td><td>대기열은 접수 서버의 한계에 맞추고 worker는 외부 응답 속도에 맞춤</td></tr>
+            <tr><td style="white-space:nowrap">사용자가 기다리는 구간과 외부를 기다리는 구간을 나눈다</td><td>접수는 저장만 하고 바로 응답하며 외부 등록은 큐를 거쳐 따로 처리</td></tr>
+            <tr><td style="white-space:nowrap">규칙을 깨서 빠르게 만들지 않는다</td><td>순번은 DB 행 하나에서 발급하고 잠금 보유 시간을 줄임</td></tr>
+            <tr><td style="white-space:nowrap">확실하지 않으면 안전한 쪽을 고른다</td><td>결과를 모르는 외부 등록은 같은 키로 조회한 뒤에만 다시 보냄</td></tr>
+            <tr><td style="white-space:nowrap">메시지는 잃지 않고 여러 번 와도 결과가 같게 한다</td><td>예약과 메시지를 함께 저장하고 받는 쪽은 고유 제약으로 한 번만 반영</td></tr>
+            <tr><td style="white-space:nowrap">설정값은 측정에서 정한다</td><td>부하 시험으로 잰 처리량으로 입장 속도와 증설 기준을 정함</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>서비스별 역할과 목표</h3>
+        <div class="tbl"><table>
+          <thead><tr><th style="white-space:nowrap">서비스</th><th>역할</th><th>목표</th></tr></thead>
+          <tbody>
+            <tr><td style="white-space:nowrap">대기열 waitingroom</td><td>몰린 사용자를 대기시키고 접수 서버가 감당할 만큼만 입장</td><td>10초에 5,000명 접속 실패 0건</td></tr>
+            <tr><td style="white-space:nowrap">사전예약 접수 preorder</td><td>예약과 순번, 보낼 메시지를 한 트랜잭션에 저장하고 바로 응답</td><td>순번 중복과 빈 번호 0, 응답 p99 500ms</td></tr>
+            <tr><td style="white-space:nowrap">외부 연동 worker</td><td>외부 응답 속도에 맞춰 보내는 양을 조절해 등록과 취소 처리</td><td>외부 등록 유실과 중복 0</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <article class="case" id="nv-1" data-title="NOVA 01 · 선착순 접수">
+        <div class="case-head">
+          <div class="num">NOVA · 01</div>
+          <h3>5,000명이 접속해도 0.5초 안에 응답하는 선착순 접수</h3>
+          <ul class="outcome"><li>접수 응답 p99 441ms</li><li>잠금 안 SQL 7개 → 3개</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">문제 발견</div>
+            <ul class="dot">
+              <li>오픈 10초에 5,000명이 접속하는 부하 시험을 10분 동안 진행했습니다.</li>
+              <li>응답의 95% 이상이 0.5초 안에 끝나야 하는 기준에서 첫 1분 동안 전체 응답 p95가 <strong class="key">4.67초</strong>였습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">원인 분석</div>
+            <h4>DB 자원 확인</h4>
+            <ul class="dot">
+              <li>RDS의 CPU는 최대 약 17%이고 연결 사용률은 12.8%여서 DB 자원은 충분했습니다.</li>
+            </ul>
+
+            <h4>느린 SQL 확인</h4>
+            <ul class="dot">
+              <li>총 실행 시간이 가장 긴 SQL은 접수마다 실행되는 접수 번호 행의 잠금 SELECT였습니다.</li>
+              <li>이 SQL의 총 32.3초 중 31.4초가 <strong class="key">행 잠금 대기</strong>였습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">원인</div>
+            <ul class="dot">
+              <li>접수 번호는 상품마다 접수한 순서대로 1부터 매기는 번호이고 상품마다 DB 행 하나에 마지막 번호를 저장해 발급했습니다.</li>
+              <li>접수는 이 행을 잠근 채 SQL 7개를 실행했습니다.</li>
+              <li>같은 상품의 접수는 이 잠금을 차례로 기다려 상품 하나의 처리량이 잠금 보유 시간으로 정해졌습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <h4>① 접수 번호 발급 위치</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">Redis에서 번호 발급</td><td>잠금이 없어 빠름</td><td>접수가 실패하면 그 번호가 빈 번호로 남음</td></tr>
+                <tr><td style="white-space:nowrap">번호를 묶음으로 미리 할당</td><td>잠금이 거의 없음</td><td>서버가 죽으면 할당받은 번호가 빈 번호로 남음</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">DB 행 하나에서 발급</td><td class="pick">롤백되면 번호도 되돌아감</td><td class="pick">같은 상품의 접수가 행 잠금을 차례로 기다림</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">접수 번호에 빈 번호가 없어야 해서 발급은 DB에 두고 잠금 보유 시간을 줄이기로 했습니다.</p>
+
+            <h4>② 잠금 구간 단축 방법</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
+              <tbody>
+                <tr><td class="pick" style="white-space:nowrap">저장을 먼저 하고 잠금을 마지막에 획득</td><td class="pick">잠금 안에 번호 발급만 남음</td><td class="pick">번호 없이 저장한 뒤 나중에 채워야 함</td></tr>
+                <tr><td style="white-space:nowrap">같은 상품의 요청을 묶어 처리</td><td>잠금 한 번에 여러 건을 처리</td><td>한 건이 실패하면 묶음 전체가 롤백</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">조치</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/diagrams/nv-acceptlock.png" width="2200" height="566" loading="lazy" alt="변경 전에는 접수 번호를 저장한 행을 먼저 잠그고 중복 확인, 번호 증가, 예약 저장, 이력과 작업과 outbox 저장까지 SQL 7개를 실행했고 변경 후에는 저장을 먼저 한 뒤 커밋 직전에 잠가 SQL 3개만 실행하는 접수 트랜잭션"></button>
+              <figcaption>접수 트랜잭션에서 접수 번호를 저장한 행을 잠그는 구간의 변경 전과 후</figcaption>
+            </figure>
+            <ul class="dot">
+              <li>검증과 예약 저장을 잠금 앞으로 옮기고 커밋 직전 번호를 발급할 때만 잠가 <strong class="key">잠금 안의 SQL을 7개에서 3개로</strong> 줄였습니다.</li>
+              <li>JPA가 INSERT를 커밋 시점에 실행하면 잠금 안에서 실행되므로 잠그기 전에 flush했습니다.</li>
+              <li>잠금을 기다리는 동안 판매가 중지되면 번호가 발급될 수 있어 잠근 뒤의 시각으로 마감을 판정하게 고쳤습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <ul class="dot">
+              <li>배포 환경에서 5,000명이 10초 동안 몰리고 대기열이 초당 20명씩 입장시키는 부하 시험으로 측정했습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>접수 응답</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">p50</td><td>108ms</td></tr>
+                <tr><td style="white-space:nowrap">p95</td><td>246ms</td></tr>
+                <tr><td style="white-space:nowrap">p99</td><td><strong class="key">441ms</strong></td></tr>
+                <tr><td style="white-space:nowrap">0.5초 안에 끝난 비율</td><td>99.8%</td></tr>
+                <tr><td style="white-space:nowrap">실패와 서버 오류</td><td>0건</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>접수 응답 p99가 목표인 500ms 안에 들어왔습니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <article class="case" id="nv-2" data-title="NOVA 02 · 대기열 503">
+        <div class="case-head">
+          <div class="num">NOVA · 02</div>
+          <h3>오픈 직후 대기열 503의 원인을 JVM 예열에서 찾은 과정</h3>
+          <ul class="outcome"><li>원인은 Valkey가 아닌 JVM 예열</li><li>예열 뒤 503 4,021건 → 0건</li><li>새 서버 투입 30초 → 10초</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">문제 발견</div>
+            <ul class="dot">
+              <li>운영과 같은 경로로 진행한 대기열 부하 시험에서 5xx가 596건 발생해 오류율이 0.565%였습니다.</li>
+              <li>합격 기준은 0.1%였고 오류는 Valkey 응답 시간 초과로 인한 503이었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">원인 분석</div>
+            <h4>Valkey 확인</h4>
+            <ul class="dot">
+              <li>오류가 Valkey 응답 시간 초과여서 먼저 Valkey의 과부하를 의심했습니다.</li>
+              <li>Valkey의 CPU는 최대 약 7%이고 명령 처리 시간도 0.25ms 이하여서 Valkey는 제때 응답하고 있었습니다.</li>
+              <li>시간 초과는 응답을 보내는 쪽이 아니라 받는 쪽에서 생긴 것으로 보고 대기열 서버를 확인했습니다.</li>
+            </ul>
+
+            <h4>대기열 서버 확인</h4>
+            <ul class="dot">
+              <li>같은 시각 <strong class="key">대기열 서버의 CPU가 100%</strong>였습니다.</li>
+              <li>이것만으로는 서버 용량이 모자란 것인지 다른 이유로 CPU를 쓴 것인지 구분할 수 없었습니다.</li>
+            </ul>
+
+            <h4>오류 시점 확인</h4>
+            <ul class="dot">
+              <li>다음 부하 시험에서 5xx는 오픈 첫 1분에만 났고 그 뒤에는 요청이 계속 들어와도 p99가 0.04초였습니다.</li>
+              <li>용량이 모자랐다면 오류가 계속 났어야 해서 서버가 요청을 받기 시작한 직후의 문제로 좁혔습니다.</li>
+            </ul>
+
+            <h4>예열 여부 대조</h4>
+            <ul class="dot">
+              <li>로컬 실측에서도 앱을 띄운 직후의 첫 시험에서만 5,000건 중 4,021건이 같은 503이었고 그때 Redis 스크립트의 평균 실행 시간은 0.16ms였습니다.</li>
+              <li>같은 앱에 같은 시험을 다시 보내면 503이 0건이고 진입 응답 p95가 100ms 안이었습니다.</li>
+              <li>서버와 부하는 같고 달라진 것은 JVM이 코드를 컴파일해 둔 상태뿐이어서 원인을 <strong class="key">JIT 예열 전의 CPU 포화</strong>로 판단했습니다.</li>
+            </ul>
+
+            <h4>자동 증설 확인</h4>
+            <ul class="dot">
+              <li>자동 증설은 1분 지표가 3번 연속 기준을 넘어야 반응해 새 서버가 투입되기까지 6~10분이 걸렸습니다.</li>
+              <li>새로 투입된 서버도 예열을 처음부터 거쳐 투입된 직후 CPU가 100%였습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">원인</div>
+            <ul class="dot">
+              <li>막 뜬 서버가 JIT 예열을 마치기 전에 오픈 순간의 요청을 받아 CPU가 포화됐습니다.</li>
+              <li>CPU가 포화된 앱이 Valkey의 응답을 제때 처리하지 못해 제한 시간 500ms를 넘기고 503을 냈습니다.</li>
+              <li>오류가 난 뒤에 늘어난 서버는 같은 예열을 다시 거쳐 오픈 직후에는 효과가 없었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">조치</div>
+            <ul class="dot">
+              <li>예열은 서버마다 따로 치르므로 대수를 늘리는 대신 서버 한 대를 1 vCPU에서 2 vCPU로 올렸습니다.</li>
+              <li>오픈 시각은 미리 정해져 있어 오픈 15분 전에 대기열과 접수 서버의 최소 대수를 올려 오픈 순간의 요청을 여러 대가 나눠 받게 했습니다.</li>
+              <li>예상을 넘는 접속에 대비해 단계 조정 정책을 추가하고 헬스체크 간격을 15초에서 5초로 줄여 새 서버의 투입 시간을 약 30초에서 약 10초로 줄였습니다.</li>
+              <li>Valkey 명령 제한 시간을 500ms에서 1.5초로 늘려 CPU 부하로 늦어진 응답이 503이 되지 않게 했습니다.</li>
+              <li>부하 시험은 앱을 띄울 때마다 예열 한 회를 버린 뒤 측정하게 했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>확인한 것</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">예열 뒤 5,000명이 10초 동안 진입하는 시험</td><td>503 4,021건에서 <strong class="key">0건</strong>이고 진입 응답 p95 100ms 이내</td></tr>
+                <tr><td style="white-space:nowrap">오픈 전에 3대로 미리 늘린 접수 서버의 오픈 첫 1분</td><td>p99 0.44초</td></tr>
+                <tr><td style="white-space:nowrap">새 서버 투입 시간</td><td>약 30초에서 <strong class="key">약 10초</strong></td></tr>
+              </tbody>
+            </table></div>
+          </li>
+        </ol>
+      </article>
+
+      <article class="case" id="nv-3" data-title="NOVA 03 · Outbox">
+        <div class="case-head">
+          <div class="num">NOVA · 03</div>
+          <h3>외부 등록을 접수에서 분리하고 메시지 유실을 막은 Outbox</h3>
+          <ul class="outcome"><li>외부가 멈춰도 접수 유지</li><li>등록 메시지 유실 0</li><li>재전송해도 예약은 하나</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>외부 예약 시스템은 요청이 몰리면 느려지므로 접수가 외부 등록을 기다리면 접수도 느려집니다.</li>
+              <li>예약 저장과 외부 등록 요청 중 하나만 성공하면 두 시스템의 데이터가 어긋납니다.</li>
+              <li>접수가 몰리면 503으로 재시도를 안내하므로 같은 접수가 여러 번 들어옵니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <h4>① 외부 등록 요청 방식</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">외부 시스템 동기 호출</td><td>구현이 단순</td><td>외부가 느려지면 접수도 느려짐</td></tr>
+                <tr><td style="white-space:nowrap">DB 저장 뒤 SQS 직접 발행</td><td>구현이 단순</td><td>커밋과 발행 사이에 서버가 죽으면 메시지 유실</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">Outbox와 SQS</td><td class="pick">발행하지 못한 메시지가 DB에 남아 다시 발행</td><td class="pick">같은 메시지가 두 번 전달될 수 있음</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>② 발행 시점</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">주기 작업으로만 발행</td><td>구조가 단순</td><td>외부 등록이 주기만큼 늦게 시작</td></tr>
+                <tr><td style="white-space:nowrap">커밋 직후에만 발행</td><td>지연이 거의 없음</td><td>전송에 실패하거나 서버가 죽으면 발행되지 않음</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">커밋 직후 발행과 주기 작업을 함께 사용</td><td class="pick">평소에는 바로 발행하고 실패한 것은 다시 발행</td><td class="pick">두 경로의 중복 발행을 막아야 함</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>③ 중복 방지 위치</h4>
+            <ul class="dot">
+              <li>앱에서 먼저 확인해도 동시에 들어온 두 요청은 모두 통과할 수 있습니다.</li>
+            </ul>
+            <p class="point">중복은 DB의 고유 제약으로 막고 위반한 제약에 따라 응답을 나눴습니다.</p>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/diagrams/nv-outbox.png" width="2200" height="918" loading="lazy" alt="접수 서버가 예약과 outbox 행을 한 트랜잭션으로 저장하고 사용자에게 바로 응답한 뒤 커밋된 등록 작업을 SQS로 발행하고 worker가 받아 외부 예약 시스템에 등록하며 발행에 실패한 outbox 행은 주기 작업이 다시 발행하는 흐름"></button>
+              <figcaption>예약과 발행할 메시지를 함께 저장하고 커밋 뒤에 발행하는 흐름</figcaption>
+            </figure>
+            <h4>① 커밋 직후 발행</h4>
+            <ul class="dot">
+              <li>예약과 발행할 메시지를 <strong class="key">한 트랜잭션에 저장</strong>했습니다.</li>
+              <li>커밋 직후 메시지를 메모리 버퍼에 넣고 스레드 2개가 10건씩 묶어 SQS로 보냈습니다.</li>
+            </ul>
+
+            <h4>② 재발행</h4>
+            <ul class="dot">
+              <li>발행하지 못한 메시지는 주기 작업이 10초마다 SKIP LOCKED로 조회해 다시 보냈습니다.</li>
+              <li>조회한 행에 처리 중 표시를 남기고 바로 커밋했습니다.</li>
+              <li>전송은 트랜잭션 밖에서 해 SQS가 느려져도 커넥션을 점유하지 않게 했습니다.</li>
+            </ul>
+
+            <h4>③ 중복 접수 방지</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>고유 제약</th><th>막는 것</th><th>응답</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">멱등성 키</td><td>같은 접수의 재전송</td><td>기존 예약을 그대로 응답</td></tr>
+                <tr><td style="white-space:nowrap">회원과 상품</td><td>한 회원의 같은 상품 중복 예약</td><td>409</td></tr>
+                <tr><td style="white-space:nowrap">입장 토큰</td><td>토큰 하나로 두 번 접수</td><td>409</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>④ 수신 측 중복 처리</h4>
+            <ul class="dot">
+              <li>같은 메시지가 두 번 전달돼도 worker가 예약 id를 멱등성 키로 써 외부에 한 번만 등록했습니다.</li>
+              <li>처리하지 못한 메시지는 DLQ로 보내고 Slack으로 알렸습니다.</li>
+            </ul>
+
+            <h4>⑤ 찾아서 고친 문제</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>문제</th><th>조치</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">초당 500건 시험에서 발행이 밀려 6,107건이 약 5분 지연</td><td>발행 스레드를 32개에서 2개로 줄이고 10건씩 묶어 전송</td></tr>
+                <tr><td style="white-space:nowrap">주기 작업이 행 잠금을 건 채 SQS를 호출</td><td>처리 중 표시만 남기고 커밋한 뒤 전송</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>확인한 것</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">외부 시스템이 느려지거나 멈춘 경우</td><td>접수는 정상 처리되고 외부 등록만 지연</td></tr>
+                <tr><td style="white-space:nowrap">배포 환경 부하 시험의 접수 5,000건</td><td><strong class="key">5,000건 모두 외부 등록 완료</strong></td></tr>
+                <tr><td style="white-space:nowrap">로컬 부하 측정 33회</td><td>메시지 유실 0건</td></tr>
+                <tr><td style="white-space:nowrap">같은 접수의 재전송</td><td>예약 1건</td></tr>
+                <tr><td style="white-space:nowrap">취소 직후 새 멱등성 키 10개로 동시 접수</td><td>예약 1건</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>부하 측정이 끝날 때마다 SQL로 아래 항목을 검사했고 33회 모두 0건이었습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>검사</th><th>0이 아니면</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">예약마다 등록 메시지 하나</td><td>외부 등록이 누락되거나 두 번 전송됨</td></tr>
+                <tr><td style="white-space:nowrap">발행하지 못한 메시지</td><td>메시지가 유실됨</td></tr>
+                <tr><td style="white-space:nowrap">순번 중복과 빈 번호</td><td>순번이 겹치거나 비어 있음</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step next">
+            <div class="step-label">개선할 점</div>
+            <ul class="dot">
+              <li>발행 방식을 바꾼 뒤의 발행 지연을 같은 부하 시험으로 다시 측정해야 합니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <article class="case" id="nv-4" data-title="NOVA 04 · AWS 인프라 설계">
+        <div class="case-head">
+          <div class="num">NOVA · 04</div>
+          <h3>부하 특성에 맞춰 서비스를 나눈 AWS 인프라 설계</h3>
+          <ul class="outcome"><li>대기 상태 조회 약 9만 건 분리</li><li>외부 등록 5,000건 오류 0건</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>판매가 열리면 5,000명이 10초 안에 접속하고 입장할 때까지 몇 초마다 대기 상태를 조회합니다.</li>
+              <li>접수는 DB 잠금이 병목이라 서버를 늘려도 상품 하나의 처리량이 늘지 않습니다.</li>
+              <li>외부 예약 시스템은 평균 0.5초에 응답하고 5%가 실패합니다.</li>
+              <li>이 일들을 한 앱에 두면 가장 많은 요청에 맞춰 전체를 늘려야 하고 외부 지연이 접수 응답까지 번집니다.</li>
+              <li>판매 오픈의 새 연결과 과한 요청도 ALB에 바로 들어오지 않게 막을 곳이 필요했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <h4>① 서비스를 나눈 기준</h4>
+            <ul class="dot">
+              <li>업무마다 서비스를 나누면 서비스마다 배포와 IAM과 로그와 경보가 한 벌씩 늘어납니다.</li>
+              <li>그래서 업무 경계보다 늘어나는 방식이 다른지를 먼저 봤습니다.</li>
+            </ul>
+            <p class="point">업무가 달라도 늘어나는 방식이 같으면 합치고 같은 업무라도 늘어나는 방식이 다르면 나눴습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>서비스</th><th>맡은 일</th><th>나눈 이유</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">대기열</td><td>대기 상태 조회와 입장</td><td>5,000명의 반복 조회를 접수와 따로 늘림</td></tr>
+                <tr><td style="white-space:nowrap">접수 서버</td><td>접수 번호 발급과 저장</td><td>대기열이 입장시킨 만큼만 늘리면 됨</td></tr>
+                <tr><td style="white-space:nowrap">worker</td><td>외부 등록과 취소</td><td>큐에 쌓인 메시지 수에 따라 1~6대로 늘림</td></tr>
+                <tr><td style="white-space:nowrap">정합성 검사</td><td>외부와 예약 대조</td><td>같은 검사가 두 번 돌지 않게 1대로 고정</td></tr>
+                <tr><td style="white-space:nowrap">회원</td><td>인증과 회원 정보</td><td>같은 테이블을 써서 나눠도 얻는 것이 없어 합침</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>② 서비스 사이의 연결</h4>
+            <ul class="dot">
+              <li>사용자 요청은 ALB가 경로로 나눠 보내고 접수 요청은 대기열을 거쳐 입장한 것만 접수 서버로 넘어갑니다.</li>
+              <li>바로 답이 필요한 서비스 간 호출은 ECS Service Connect로 서비스 이름을 불러 호출합니다.</li>
+              <li>외부 등록은 SQS에 넣어 worker가 처리하고 재시도 끝에 실패한 메시지는 DLQ에 보관합니다.</li>
+            </ul>
+
+            <h4>③ 느리고 실패하는 외부 시스템 연동</h4>
+            <ul class="dot">
+              <li>외부 시스템은 요청이 많아져도 거절하지 않고 느려지기만 해 worker가 보내는 양을 직접 조절해야 했습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>상황</th><th>설계</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">응답이 느려질 때</td><td>차단기를 열지 않고 동시 요청 수를 줄여 처리를 이어감</td></tr>
+                <tr><td style="white-space:nowrap">응답 없이 끊긴 요청</td><td>같은 키로 먼저 조회하고 등록이 없을 때만 다시 보내 중복 등록을 막음</td></tr>
+                <tr><td style="white-space:nowrap">재시도를 기다릴 때</td><td>새 메시지로 지연 전송해 정상 메시지가 DLQ로 가지 않음</td></tr>
+                <tr><td style="white-space:nowrap">등록 요청이 밀릴 때</td><td>취소용 동시 요청 1건을 따로 남겨 취소는 바로 처리</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>④ 서비스마다 다른 실행 방식</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>서비스</th><th>실행</th><th>배포</th><th>이유</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">사용자 요청을 받는 서비스</td><td>Fargate Spot</td><td>Blue/Green</td><td>헬스체크를 통과하면 한 번에 전환하고 바로 되돌림</td></tr>
+                <tr><td style="white-space:nowrap">worker</td><td>Fargate Spot</td><td>Rolling</td><td>회수돼도 메시지가 큐에 남아 다시 처리됨</td></tr>
+                <tr><td style="white-space:nowrap">정합성 검사</td><td>Fargate 온디맨드</td><td>옛 태스크를 먼저 내림</td><td>회수되면 그날 검사가 다시 돌지 않음</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>⑤ 진입점</h4>
+            <ul class="dot">
+              <li>ALB 앞에 CloudFront와 WAF를 두어 사용자 연결과 차단을 엣지에서 처리했습니다.</li>
+              <li>ALB는 CloudFront 대역에서 비밀 헤더를 붙인 요청만 받아 WAF를 건너뛰는 경로를 막았습니다.</li>
+              <li>앱은 두 AZ의 private 서브넷에 두고 DB 서브넷은 인터넷으로 나가는 경로를 두지 않았습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <ul class="dot">
+              <li>Terraform 스택은 vpc와 ecs와 rds처럼 AWS 서비스 종류별로 나눠 한 스택의 변경이 그 스택 안에서 끝나게 했습니다.</li>
+              <li>서비스별 최대 대수와 DB 커넥션 풀의 합이 RDS 최대 연결 수를 넘으면 plan 단계에서 실패하게 했습니다.</li>
+              <li>대기열의 최대 입장 속도를 접수 서버가 받아 낼 수 없는 설정도 plan 단계에서 실패하게 했습니다.</li>
+              <li>worker는 10초마다 외부 응답을 집계해 실패가 20% 이상이거나 p95가 1.5초 이상이면 동시 요청 수를 절반으로 줄이고 회복되면 다시 늘립니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>확인한 것</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">5,000명이 입장을 기다리며 보낸 대기 상태 조회 약 9만 건</td><td>모두 대기열이 받아 접수 서버에 닿지 않음</td></tr>
+                <tr><td style="white-space:nowrap">외부 등록을 worker로 뗀 접수 응답</td><td>외부 평균 0.5초에도 p99 <strong class="key">441ms</strong></td></tr>
+                <tr><td style="white-space:nowrap">외부 등록 5,000건</td><td><strong class="key">모두 완료</strong>하고 오류 0건</td></tr>
+                <tr><td style="white-space:nowrap">외부 응답이 느려지기만 하는 모의 서버 시험</td><td>차단기가 열리지 않고 처리 지속</td></tr>
+                <tr><td style="white-space:nowrap">시간 초과로 끊긴 등록</td><td>조회 후에만 재전송해 한 번만 등록</td></tr>
+                <tr><td style="white-space:nowrap">CloudFront와 WAF를 거친 판매 오픈 첫 1분</td><td>5xx 없이 초당 약 2,090건 처리</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>요청이 가장 많은 대기열만 따로 키우고 외부 연동을 큐 뒤로 떼어 접수 서버를 작게 두고도 오류 없이 처리했습니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- ================= 쿠폰 야호 ================= -->
+    <section class="project" id="coupon" data-title="선착순 쿠폰 쿠폰 야호">
+      <div class="proj-head">
+        <p class="sec-label">Project 02 · 팀 프로젝트</p>
+        <h2>선착순 쿠폰 발급 서비스 쿠폰 야호</h2>
+        <p class="sub">대규모 선착순 쿠폰 발급 이벤트에서 초과 발급 없는 발급 구조와 대기열 게이트웨이를 설계하고 개발한 프로젝트</p>
+      </div>
+
+      <div id="cy-overview" data-title="쿠폰 야호 · 개요">
+        <dl class="facts">
+          <dt>기간</dt><dd>2026.08 ~ 2026.09</dd>
+          <dt>소속과 역할</dt><dd>백엔드 팀 프로젝트, 쿠폰 발급 설계 참여와 대기열 게이트웨이 단독 설계와 개발</dd>
+          <dt>담당</dt><dd>쿠폰 발급 정합성 설계와 대기열 게이트웨이 cy-waiting</dd>
+          <dt>저장소</dt><dd><a href="https://github.com/coupon-yaho/cy-waiting" target="_blank" rel="noopener">coupon-yaho/cy-waiting</a> · <a href="https://github.com/coupon-yaho/cy-be" target="_blank" rel="noopener">coupon-yaho/cy-be</a></dd>
+          <dt>기술</dt>
+          <dd>
+            <ul class="tags">
+              <li>Java 21</li><li>Spring Boot 4</li><li>Spring Cloud Gateway</li><li>WebFlux</li><li>Redis</li><li>MySQL</li><li>Resilience4j</li><li>k6</li>
+            </ul>
+          </dd>
+        </dl>
+
+        <h3>서비스 개요</h3>
+        <p class="lede" style="margin-top:14px">
+          통신사 브랜드 데이에 선착순 쿠폰을 대량으로 발급하는 서비스입니다.
+          쿠폰 서버의 발급 정합성 설계에 참여했고 그 앞에서 요청을 받아 바로 통과시킬지 대기열에 세울지 정하는 게이트웨이를 처음부터 다시 설계하고 개발했습니다.
+          재고보다 많이 발급하지 않고 장애 중에도 먼저 기다린 사람이 먼저 발급받게 하는 것이 핵심이었습니다.
+        </p>
+
+        <h3>주어진 조건</h3>
+        <div class="tbl"><table>
+          <thead><tr><th style="white-space:nowrap">조건</th><th>내용</th><th>설계에 준 영향</th></tr></thead>
+          <tbody>
+            <tr><td style="white-space:nowrap">요청이 적은 쿠폰</td><td>대기열 없이 바로 통과</td><td>쿠폰마다 혼잡을 따로 판정해야 함</td></tr>
+            <tr><td style="white-space:nowrap">쿠폰 서버 여러 대</td><td>서버별 여유 비율대로 분산</td><td>서버가 보고한 여유를 받아 나눠 보내야 함</td></tr>
+            <tr><td style="white-space:nowrap">매진된 쿠폰</td><td>Redis와 쿠폰 서버를 거치지 않고 종료</td><td>게이트웨이가 매진 여부를 알고 있어야 함</td></tr>
+            <tr><td style="white-space:nowrap">규모</td><td>피크 초당 10만 건과 동시 대기 2만 명</td><td>요청마다 Redis를 조회하면 안 됨</td></tr>
+            <tr><td style="white-space:nowrap">장애</td><td>장애 진입부터 회복까지 정합성과 공정성 유지</td><td>장애 중에도 줄 선 사람을 앞지르면 안 됨</td></tr>
+            <tr><td style="white-space:nowrap">대기 순위</td><td>근사는 허용하고 역행은 허용하지 않음</td><td>순위가 뒤로 밀리지 않게 해야 함</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <article class="case" id="cy-1" data-title="쿠폰 야호 01 · 쿠폰 발급">
+        <div class="case-head">
+          <div class="num">COUPON YAHO · 01</div>
+          <h3>초과 발급과 중복 발급을 막는 쿠폰 발급 설계</h3>
+          <ul class="outcome"><li>거절 요청의 DB 접근 0회</li><li>재고 차감 초당 11만 건</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>쿠폰은 재고보다 많이 발급되거나 한 사람에게 두 장 발급되면 안 됩니다.</li>
+              <li>처음에는 DB에서 재고를 차감해 이를 지켰지만 재고 행의 잠금 때문에 한 쿠폰의 발급이 한 건씩 처리됐고 매진으로 거절될 요청까지 DB 쓰기를 거쳤습니다.</li>
+              <li>재고 1만 장에 요청 2만 건이 1~3초 안에 들어오는 조건에서는 중복과 재고 확인을 DB 앞에서 끝내야 했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <h4>① 중복과 재고를 확인하는 위치</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">DB에서 재고 차감</td><td>발급이 한 건씩 처리되고 거절될 요청도 DB 쓰기를 거침</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">Redis Lua 스크립트</td><td class="pick">중복 확인과 재고 차감이 한 번에 끝나고 거절은 DB에 닿지 않음</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">중복 확인과 재고 차감을 Redis Lua 스크립트 하나로 묶고 통과한 요청만 DB에 저장하게 했습니다.</p>
+
+            <h4>② DB 저장이 실패했을 때</h4>
+            <ul class="dot">
+              <li>Redis에서 재고를 차감한 뒤 DB 저장이 실패하면 차감한 재고를 되돌려야 합니다.</li>
+              <li>하지만 실패가 타임아웃이면 DB에 실제로 저장됐는지 알 수 없습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">예외가 나면 바로 재고 복구</td><td>DB에는 발급이 남고 재고만 되살아나 초과 발급으로 이어짐</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">저장되지 않은 것을 확인한 뒤에만 복구</td><td class="pick">확인되지 않으면 재고를 되돌리지 않아 초과 발급이 생기지 않음</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">DB에 저장되지 않은 것이 확인될 때만 재고를 되돌려 어떤 실패에도 초과 발급이 생기지 않게 했습니다.</p>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <ul class="dot">
+              <li>스크립트 안에서 중복 확인을 재고 차감보다 먼저 해 중복 요청이 재고를 잠시라도 줄이지 않게 했습니다.</li>
+              <li>발급 기록에 요청마다 다른 토큰을 넣어 다른 요청이 남긴 기록을 완료 처리하거나 되돌리지 못하게 했습니다.</li>
+              <li>응답을 받지 못해 같은 멱등키로 다시 온 요청에는 처음 응답을 그대로 돌려줍니다.</li>
+              <li>DB에는 쿠폰과 회원 조합에 유니크 제약을 두어 Redis 데이터가 사라져도 한 사람에게 두 장이 저장되지 않습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>확인한 것</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">매진이나 중복으로 거절된 요청의 DB 접근</td><td><strong class="key">0회</strong></td></tr>
+                <tr><td style="white-space:nowrap">발급 스크립트의 단일 쿠폰 처리량</td><td>초당 <strong class="key">112,941건</strong>에 p99 1.40ms</td></tr>
+                <tr><td style="white-space:nowrap">완료 처리와 재고 복구가 겹치는 동시성 시험</td><td>초과 발급 0건</td></tr>
+                <tr><td style="white-space:nowrap">Redis 발급 기록을 지우고 다시 발급 요청</td><td>DB 유니크 제약이 차단</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+        </ol>
+      </article>
+
+      <article class="case" id="cy-2" data-title="쿠폰 야호 02 · 대기열 설계">
+        <div class="case-head">
+          <div class="num">COUPON YAHO · 02</div>
+          <h3>처리 속도와 대기 순서를 함께 지킨 대기열 설계</h3>
+          <ul class="outcome"><li>요청 처리 중 Redis 조회 0건</li><li>초당 약 8,000건에 p99 80.7ms</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>게이트웨이는 쿠폰 발급 요청을 먼저 받아 쿠폰 서버가 처리할 수 있는 만큼만 통과시키고 나머지는 대기열에 세웁니다.</li>
+              <li>게이트웨이가 여러 대라 통과 건수와 대기 인원을 Redis에 두고 함께 쓰는데 요청마다 Redis를 조회하면 요청이 늘수록 Redis가 병목이 됩니다.</li>
+              <li>조회를 줄이려고 로컬 캐시를 쓰면 게이트웨이마다 아는 값이 달라져 한도보다 많이 통과시키거나 새 요청이 대기 중인 사람보다 먼저 통과합니다.</li>
+              <li>요청을 처리할 때 Redis를 조회하지 않으면서 통과 건수와 대기 순서를 지키는 것이 과제였습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <h4>① Redis 조회 줄이기</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">캐시 없이 요청마다 Redis 조회</td><td>Redis 조회가 요청 수만큼 늘어남</td></tr>
+                <tr><td style="white-space:nowrap">TTL 로컬 캐시</td><td>만료되는 순간 들어온 요청이 함께 Redis를 읽음</td></tr>
+                <tr><td style="white-space:nowrap">만료 전에 일부 요청이 미리 갱신</td><td>만료 순간은 피하지만 요청이 많을수록 Redis를 미리 읽는 횟수도 늘어남</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">주기적으로 미리 갱신</td><td class="pick">요청은 캐시만 읽고 Redis 조회는 게이트웨이마다 500ms에 한 번</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">로컬 캐시를 500ms마다 미리 갱신하고 요청은 캐시만 읽게 했습니다.</p>
+
+            <h4>② 통과 건수 지키기</h4>
+            <ul class="dot">
+              <li>게이트웨이끼리는 서로 몇 건을 통과시켰는지 모르기 때문에 쿠폰 서버가 받을 수 있는 초당 건수를 게이트웨이 수로 나눠 각자 그만큼만 통과시킵니다.</li>
+              <li>초당 10건을 20대가 나누면 한 대당 0.5건이라 정수로 배정하는 방법을 정해야 했습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">올림해서 20대 모두 1건씩 통과</td><td>합이 초당 20건이 되어 한도의 두 배가 됨</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">20대 중 10대만 1건씩 통과</td><td class="pick">합이 초당 10건으로 한도와 같음</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">통과 건수를 받지 못한 게이트웨이는 그 쿠폰의 요청을 대기열에 세우게 했습니다.</p>
+
+            <h4>③ 대기 순서 지키기</h4>
+            <ul class="dot">
+              <li>장애로 캐시 갱신이 5초 넘게 멈추면 게이트웨이는 캐시에 적힌 대기 인원을 믿을 수 없습니다.</li>
+              <li>캐시에는 대기 0명으로 남아 있어도 그사이 다른 게이트웨이에서 대기열이 생겼을 수 있기 때문입니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">마지막 캐시 값으로 계속 통과</td><td>대기 중인 사람보다 새 요청이 먼저 발급받음</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">새 요청을 대기열에 등록</td><td class="pick">먼저 기다린 사람 뒤에 서서 순서가 지켜짐</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">갱신이 멈춘 동안 대기열을 쓰는 쿠폰의 새 요청은 통과시키지 않고 대기열에 세워 기다린 순서대로 발급받게 했습니다.</p>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/diagrams/cy-judge.png" width="2843" height="922" loading="lazy" alt="발급 요청은 게이트웨이가 로컬 캐시만 읽고 통과, 대기열 등록, 종료로 판정하며 리더 게이트웨이 한 대가 1초마다 쿠폰 서버의 여유로 쿠폰별 통과 건수를 계산해 Redis에 발행하면 모든 게이트웨이가 500ms마다 전체 값을 받아 로컬 캐시를 교체하는 구조"></button>
+              <figcaption>요청 처리는 로컬 캐시만 읽고 Redis는 주기 갱신만 읽는 구조</figcaption>
+            </figure>
+            <ul class="dot">
+              <li>게이트웨이 중 한 대를 리더로 뽑아 1초마다 쿠폰 서버의 남은 처리량으로 쿠폰별 통과 건수를 계산하고 Redis에 저장하게 했습니다.</li>
+              <li>모든 게이트웨이에 500ms마다 Redis에서 전체 값을 한 번에 읽어 로컬 캐시를 교체하는 스케줄 작업을 두었습니다.</li>
+              <li>요청이 오면 게이트웨이는 캐시에서 자기에게 배정된 통과 건수를 확인해 남아 있으면 쿠폰 서버로 보내고 없으면 대기열에 등록합니다.</li>
+              <li>리더가 멈추면 2초 안에 다른 게이트웨이가 이어받고 갱신이 5초 넘게 멈추면 새 요청을 대기열에 등록하도록 전환합니다.</li>
+              <li>캐시가 전체 쿠폰 목록을 담고 있어 없는 쿠폰 ID는 Redis를 조회하지 않고 바로 404로 응답합니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>확인한 것</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">요청을 통과시킬 때 실행한 Redis 명령</td><td><strong class="key">0건</strong></td></tr>
+                <tr><td style="white-space:nowrap">없는 쿠폰 ID 1만 건 요청 뒤 Redis 키 증가</td><td>0건</td></tr>
+                <tr><td style="white-space:nowrap">통과 건수 배분을 무작위로 10만 회 돌렸을 때 한도 초과</td><td>0건</td></tr>
+                <tr><td style="white-space:nowrap">캐시 갱신이 멈춘 상태에서 대기 중인 사람보다 먼저 통과한 요청</td><td>0건</td></tr>
+                <tr><td style="white-space:nowrap">초당 약 8,000건을 30초 동안 보낸 부하 시험</td><td>모든 요청을 오류 없이 처리하고 응답 시간 p99 <strong class="key">80.7ms</strong></td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>요청이 늘어도 Redis 조회 횟수는 게이트웨이 수와 갱신 주기로만 정해집니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+    </section>
+
     <!-- ================= 옥타코 ================= -->
     <section class="project" id="octaco" data-title="(주)옥타코 SSO">
       <div class="proj-head">
-        <p class="sec-label">Project 01 · 실무</p>
+        <p class="sec-label">Project 03 · 실무</p>
         <h2>(주)옥타코 멀티테넌트 SSO 인증 서비스</h2>
         <p class="sub">온프레미스 SSO를 AWS EKS 기반 멀티테넌트 SaaS로 전환하는 프로젝트</p>
       </div>
@@ -992,735 +1692,10 @@
       </article>
     </section>
 
-    <!-- ================= NOVA ================= -->
-    <section class="project" id="nova" data-title="사전예약 서비스 NOVA">
-      <div class="proj-head">
-        <p class="sec-label">Project 02 · 팀 프로젝트</p>
-        <h2>사전예약 서비스 NOVA</h2>
-        <p class="sub">판매가 열리면 10초 사이에 5,000명이 몰리는 사전예약 서비스의 대기열과 접수, 외부 연동을 설계하고 개발한 프로젝트</p>
-      </div>
-
-      <div id="nv-overview" data-title="NOVA · 개요">
-        <dl class="facts">
-          <dt>기간</dt><dd>2026.09 ~ 2026.10, LG U+ 유레카 부트캠프</dd>
-          <dt>소속과 역할</dt><dd>백엔드 5명과 프론트엔드 2명으로 구성된 7인 팀, 백엔드 개발과 인프라 단독 담당</dd>
-          <dt>담당</dt><dd>대기열과 사전예약 접수, 외부 연동 worker의 설계와 개발<br>AWS 인프라 설계와 구축, 운영</dd>
-          <dt>발표 자료</dt><dd><a href="../assets/docs/nova-core.pdf" target="_blank" rel="noopener">NOVA 핵심 서비스 설계와 트러블슈팅 PDF</a></dd>
-          <dt>기술</dt>
-          <dd>
-            <ul class="tags">
-              <li>Java</li><li>Spring Boot</li><li>MySQL</li><li>Valkey</li><li>SQS</li><li>Outbox</li><li>Circuit Breaker</li><li>ECS Fargate</li><li>OpenTelemetry</li><li>Grafana</li><li>k6</li>
-            </ul>
-          </dd>
-        </dl>
-
-        <h3>서비스 개요</h3>
-        <p class="lede" style="margin-top:14px">
-          정해진 시각에 판매가 열리는 사전예약 서비스입니다. 판매가 열리면 10초 사이에 5,000명이 몰리고 접수한 예약은 평균 0.5초에 응답하며 약 5%가 실패하는 외부 예약 시스템에 등록해야 합니다.
-          몰리는 요청을 받아 내는 트래픽 제어와 순번과 외부 등록이 어긋나지 않는 정합성이 핵심이었고 이 두 가지를 기준으로 대기열과 접수, 외부 연동 worker를 설계하고 개발했습니다.
-        </p>
-
-        <figure class="wide">
-          <button class="frame" type="button" data-zoom><img src="../images/devops/nova_ov2.png" width="2118" height="1027" loading="lazy" alt="NOVA AWS 아키텍처: CloudFront와 WAF, ALB를 거쳐 ECS Fargate의 대기열과 접수 서버로 요청이 들어오고 RDS, ElastiCache, SQS와 worker로 구성된 구조"></button>
-          <figcaption>CloudFront와 ALB를 거쳐 ECS Fargate의 대기열과 접수 서버로 들어오는 요청 경로와 데이터 구성</figcaption>
-        </figure>
-
-        <h3>주어진 조건</h3>
-        <div class="tbl"><table>
-          <thead><tr><th style="white-space:nowrap">조건</th><th>내용</th><th>설계에 준 영향</th></tr></thead>
-          <tbody>
-            <tr><td style="white-space:nowrap">오픈 순간의 몰림</td><td>10초 사이에 5,000명 접속</td><td>접수 앞에서 들어오는 양을 제한해야 함</td></tr>
-            <tr><td style="white-space:nowrap">외부 예약 시스템의 응답</td><td>평균 0.5초이고 약 5% 실패</td><td>접수가 외부 등록을 기다리면 안 됨</td></tr>
-            <tr><td style="white-space:nowrap">외부 예약 시스템의 과부하</td><td>몰려도 거절하지 않고 느려지기만 함</td><td>보내는 쪽이 스스로 양을 조절해야 함</td></tr>
-            <tr><td style="white-space:nowrap">순번</td><td>상품마다 1부터 중복과 빈 번호 없이 도착 순서대로</td><td>순번 발급을 예약 저장과 같은 트랜잭션에 둬야 함</td></tr>
-            <tr><td style="white-space:nowrap">응답 시간</td><td>대기열 접속과 순번 조회, 접수 모두 p99 500ms 미만</td><td>사용자가 기다리는 구간에서 외부 호출을 빼야 함</td></tr>
-            <tr><td style="white-space:nowrap">외부 등록</td><td>유실과 중복 0</td><td>메시지를 잃지 않고 여러 번 가도 한 번만 등록돼야 함</td></tr>
-          </tbody>
-        </table></div>
-
-        <h3>설계 관점</h3>
-        <p class="lede" style="margin-top:14px">세 서비스를 직접 설계했고 트래픽 제어와 정합성을 함께 지키려고 아래 여섯 가지를 기준으로 삼았습니다.</p>
-        <div class="tbl"><table>
-          <thead><tr><th style="white-space:nowrap">관점</th><th>적용한 곳</th></tr></thead>
-          <tbody>
-            <tr><td style="white-space:nowrap">뒤가 받을 만큼만 앞에서 들여보낸다</td><td>대기열은 접수 서버의 한계에 맞추고 worker는 외부 응답 속도에 맞춤</td></tr>
-            <tr><td style="white-space:nowrap">사용자가 기다리는 구간과 외부를 기다리는 구간을 나눈다</td><td>접수는 저장만 하고 바로 응답하며 외부 등록은 큐를 거쳐 따로 처리</td></tr>
-            <tr><td style="white-space:nowrap">규칙을 깨서 빠르게 만들지 않는다</td><td>순번은 DB 행 하나에서 발급하고 잠금 보유 시간을 줄임</td></tr>
-            <tr><td style="white-space:nowrap">확실하지 않으면 안전한 쪽을 고른다</td><td>판정이 불확실하면 대기시키고 결과를 모르는 등록은 조회부터 함</td></tr>
-            <tr><td style="white-space:nowrap">메시지는 잃지 않고 여러 번 와도 결과가 같게 한다</td><td>예약과 메시지를 함께 저장하고 받는 쪽은 고유 제약으로 한 번만 반영</td></tr>
-            <tr><td style="white-space:nowrap">설정값은 측정에서 정한다</td><td>접수 서버 한 대가 받는 양을 재서 입장 속도와 증설 기준을 정함</td></tr>
-          </tbody>
-        </table></div>
-
-        <h3>서비스별 역할과 목표</h3>
-        <div class="tbl"><table>
-          <thead><tr><th style="white-space:nowrap">서비스</th><th>역할</th><th>목표</th></tr></thead>
-          <tbody>
-            <tr><td style="white-space:nowrap">대기열 waitingroom</td><td>몰린 사용자를 대기시키고 접수 서버가 감당할 만큼만 입장</td><td>10초에 5,000명 접속 실패 0건</td></tr>
-            <tr><td style="white-space:nowrap">사전예약 접수 preorder</td><td>예약과 순번, 보낼 메시지를 한 트랜잭션에 저장하고 바로 응답</td><td>순번 중복과 빈 번호 0, 응답 p99 500ms</td></tr>
-            <tr><td style="white-space:nowrap">외부 연동 worker</td><td>외부 응답 속도에 맞춰 보내는 양을 조절해 등록과 취소 처리</td><td>외부 등록 유실과 중복 0</td></tr>
-          </tbody>
-        </table></div>
-      </div>
-
-      <article class="case" id="nv-1" data-title="NOVA 01 · 선착순 접수">
-        <div class="case-head">
-          <div class="num">NOVA · 01</div>
-          <h3>빈 번호 없는 순번을 지키면서 잠금 구간을 줄인 선착순 접수</h3>
-          <ul class="outcome"><li>접수 응답 p50 521ms → 48ms</li><li>잠금 안 SQL 7개 → 3개</li><li>초과한 접수는 커넥션 없이 대기</li></ul>
-        </div>
-
-        <ol class="steps">
-          <li class="step problem">
-            <div class="step-label">문제 발견</div>
-            <ul class="dot">
-              <li>대기열이 한 번에 100명을 입장시키자 접수에서 DB 커넥션 시간 초과가 났습니다.</li>
-              <li>한 상품에 접수가 몰리면 다른 상품의 접수와 조회도 커넥션을 받지 못해 2초 뒤 실패했습니다.</li>
-              <li>오픈 10초에 5,000명이 접속하는 부하 시험에서 접수 응답의 <strong class="key">p95가 4.81초</strong>였습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">원인 분석</div>
-            <h4>DB 자원 확인</h4>
-            <ul class="dot">
-              <li>RDS의 CPU는 최대 약 17%이고 연결 사용률은 12.8%여서 DB 자원은 충분했습니다.</li>
-            </ul>
-
-            <h4>느린 SQL 확인</h4>
-            <ul class="dot">
-              <li>총 실행 시간이 가장 긴 SQL은 접수마다 한 번 실행되는 순번 조회였습니다.</li>
-              <li>이 SQL의 총 32.3초 중 31.4초가 <strong class="key">행 잠금 대기</strong>였습니다.</li>
-            </ul>
-
-            <h4>커넥션 확인</h4>
-            <ul class="dot">
-              <li>접수는 잠금을 기다리는 동안에도 커넥션을 점유했습니다.</li>
-              <li>서버의 커넥션 10개가 한 상품의 잠금 대기로 모두 사용됐습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">원인</div>
-            <ul class="dot">
-              <li>순번은 상품마다 DB 행 하나에서 발급했고 접수는 이 행을 잠근 채 SQL 7개를 실행했습니다.</li>
-              <li>같은 상품의 접수는 이 잠금을 차례로 기다리므로 상품 하나의 처리량이 잠금 보유 시간으로 정해졌습니다.</li>
-              <li>잠금을 기다리는 접수가 커넥션을 점유해 다른 요청이 쓸 커넥션이 남지 않았습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">설계 판단</div>
-            <h4>① 순번 발급 위치</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">Redis에서 번호 발급</td><td>잠금이 없어 빠름</td><td>접수가 실패하면 그 번호가 빈 번호로 남음</td></tr>
-                <tr><td style="white-space:nowrap">순번을 묶음으로 미리 할당</td><td>잠금이 거의 없음</td><td>서버가 죽으면 할당받은 순번이 빈 번호로 남음</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">DB 행 하나에서 발급</td><td class="pick">롤백되면 순번도 되돌아감</td><td class="pick">같은 상품의 접수가 행 잠금을 차례로 기다림</td></tr>
-              </tbody>
-            </table></div>
-            <p class="point">순번에 빈 번호가 없어야 해서 발급은 DB에 두고 잠금 보유 시간을 줄이기로 했습니다.</p>
-
-            <h4>② 잠금 대기 위치</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">커넥션 풀 확대</td><td>설정만 바꾸면 됨</td><td>잠금 대기만 늘고 다른 API의 커넥션이 부족해짐</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">커넥션을 받기 전 메모리에서 대기</td><td class="pick">잠금 대기가 커넥션을 점유하지 않음</td><td class="pick">오래 기다린 접수는 503으로 거절해야 함</td></tr>
-              </tbody>
-            </table></div>
-
-            <h4>③ 잠금 구간 단축 방법</h4>
-            <ul class="dot">
-              <li>잠금 안의 조회를 합쳐 SQL을 9개에서 7개로 줄인 뒤에도 잠금 대기가 남아 있었습니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td class="pick" style="white-space:nowrap">저장을 먼저 하고 잠금을 마지막에 획득</td><td class="pick">잠금 안에 순번 발급만 남음</td><td class="pick">순번 없이 저장한 뒤 나중에 채워야 함</td></tr>
-                <tr><td style="white-space:nowrap">같은 상품의 요청을 묶어 처리</td><td>잠금 한 번에 여러 건을 처리</td><td>한 건이 실패하면 묶음 전체가 롤백</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-
-          <li class="step solve">
-            <div class="step-label">조치</div>
-            <h4>① 커넥션을 받기 전 대기</h4>
-            <figure>
-              <button class="frame" type="button" data-zoom><img src="../images/diagrams/nv-acceptpool.png" width="2200" height="850" loading="lazy" alt="제한 전에는 상품 A의 접수가 DB 커넥션 10개를 모두 차지해 다른 조회가 실패했고 제한 후에는 초과한 접수가 커넥션 없이 서버 메모리에서 기다리며 접수는 합쳐서 최대 5개만 커넥션을 쓰고 나머지는 발행과 조회가 쓰는 구성"></button>
-              <figcaption>접수가 쓸 수 있는 커넥션을 제한하기 전과 후</figcaption>
-            </figure>
-            <ul class="dot">
-              <li>트랜잭션을 시작하기 전에 세마포어 허가를 받게 해 <strong class="key">초과한 접수는 커넥션 없이 메모리에서 대기</strong>했습니다.</li>
-              <li>접수가 쓰는 커넥션을 전체의 절반인 5개로 제한해 나머지를 조회와 메시지 발행에 남겼습니다.</li>
-              <li>상품 하나의 동시 접수는 2건으로 시작했습니다.</li>
-              <li>3초 안에 허가를 받지 못한 접수는 503으로 거절하고 1~3초 사이의 재시도 시각을 안내했습니다.</li>
-            </ul>
-
-            <h4>② 잠금 구간 단축</h4>
-            <figure>
-              <button class="frame" type="button" data-zoom><img src="../images/diagrams/nv-acceptlock.png" width="2200" height="566" loading="lazy" alt="변경 전에는 순번 행 잠금을 먼저 잡고 중복 확인, 순번 증가, 예약 저장, 이력과 작업과 outbox 저장까지 SQL 7개를 실행했고 변경 후에는 저장을 먼저 한 뒤 커밋 직전에 잠금을 잡아 SQL 3개만 실행하는 접수 트랜잭션"></button>
-              <figcaption>접수 트랜잭션에서 순번 행을 잠그는 구간의 변경 전과 후</figcaption>
-            </figure>
-            <ul class="dot">
-              <li>잠금이 필요 없는 검증과 예약 저장을 잠금 앞으로 옮겼습니다.</li>
-              <li>잠금은 커밋 직전 순번을 발급할 때만 잡아 <strong class="key">잠금 안의 SQL을 7개에서 3개로</strong> 줄였습니다.</li>
-              <li>JPA가 INSERT를 커밋 시점에 실행하면 잠금 안에서 실행되므로 잠그기 전에 flush했습니다.</li>
-              <li>잠금 구간이 짧아져 상품 하나의 동시 접수를 2건에서 4건으로 올렸습니다.</li>
-              <li>잠금 안의 SQL 수를 세는 시험을 추가해 SQL이 늘면 시험이 실패합니다.</li>
-            </ul>
-
-            <h4>③ 마감된 판매의 순번 발급 수정</h4>
-            <ul class="dot">
-              <li>처음에는 조건부 UPDATE 한 문장으로 순번을 발급했습니다.</li>
-              <li>잠금을 기다리는 동안 판매가 중지되면 마감된 판매에 순번이 발급될 수 있었습니다.</li>
-              <li>행을 잠근 뒤의 시각으로 마감과 판매 중지를 판정하게 고쳤습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step result">
-            <div class="step-label">결과</div>
-            <ul class="dot">
-              <li>두 조치를 적용하기 전과 후를 같은 부하 시험으로 측정했습니다.</li>
-              <li>오픈 10초에 5,000명이 접속하고 절반은 결제까지 진행하며 상품 조회가 초당 200건 함께 들어오는 시험입니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>접수 응답</th><th>변경 전</th><th>변경 후</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">p50</td><td>521ms</td><td><strong class="key">48ms</strong></td></tr>
-                <tr><td style="white-space:nowrap">p95</td><td>4.81초</td><td>1.72초</td></tr>
-                <tr><td style="white-space:nowrap">0.5초 안에 끝난 비율</td><td>49.8%</td><td>92.8%</td></tr>
-                <tr><td style="white-space:nowrap">서버 오류</td><td>0.82%</td><td>0.05%</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-
-          <li class="step next">
-            <div class="step-label">개선할 점</div>
-            <ul class="dot">
-              <li>변경 후에도 p95가 1.72초로 목표인 p99 500ms에 못 미치므로 남은 지연 구간을 다시 측정해야 합니다.</li>
-              <li>잠금 구간을 줄인 뒤 상품 하나의 초당 처리량을 다시 측정해야 합니다.</li>
-              <li>상품 하나의 접수 목표가 초당 200건을 넘으면 보류한 묶음 처리를 검토해야 합니다.</li>
-            </ul>
-          </li>
-        </ol>
-      </article>
-
-      <article class="case" id="nv-2" data-title="NOVA 02 · 대기열">
-        <div class="case-head">
-          <div class="num">NOVA · 02</div>
-          <h3>10초에 5,000명이 몰려도 도착 순서대로 입장시키는 대기열</h3>
-          <ul class="outcome"><li>5,000명 전원 입장과 거절 0건</li><li>접수 서버 상태에 맞춘 입장 속도</li><li>입장 확인 p95 31초 → 3초</li></ul>
-        </div>
-
-        <ol class="steps">
-          <li class="step problem">
-            <div class="step-label">설계 배경</div>
-            <ul class="dot">
-              <li>판매가 열리면 10초 사이에 5,000명이 접속합니다.</li>
-              <li>로컬 부하 시험에서 접수 서버 한 대의 처리량은 초당 약 200건으로 추정됐습니다.</li>
-              <li>초과한 사용자를 오류로 거절하지 않고 대기 순번을 보여 주며 기다리게 해야 했습니다.</li>
-              <li>대기열 서버가 여러 대여도 먼저 온 사용자가 먼저 입장해야 했습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">설계 판단</div>
-            <h4>① 대기열 위치</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">접수 서버 안</td><td>서비스가 하나라 단순</td><td>접속이 몰리면 접수와 스레드와 커넥션을 나눠 씀</td></tr>
-                <tr><td style="white-space:nowrap">nginx와 Lua</td><td>앞단에서 가볍게 처리</td><td>규칙이 두 언어로 나뉘어 시험하기 어려움</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">별도 서비스</td><td class="pick">대기열만 따로 증설</td><td class="pick">배포 대상이 하나 늘어남</td></tr>
-              </tbody>
-            </table></div>
-
-            <h4>② 입장 인원 계산 주체</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">서버마다 각자 계산</td><td>서버 사이의 조율이 필요 없음</td><td>합계가 정한 입장 속도를 넘음</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">리더 한 대가 계산</td><td class="pick">합계가 정한 입장 속도와 일치</td><td class="pick">리더 선출과 결과 전달이 필요</td></tr>
-              </tbody>
-            </table></div>
-            <ul class="dot">
-              <li>나머지 서버는 리더의 계산 결과를 받아 메모리에서 판정했습니다.</li>
-            </ul>
-
-            <h4>③ 판정이 불확실할 때의 처리</h4>
-            <ul class="dot">
-              <li>리더의 계산 결과가 오래됐을 때 바로 입장시키면 그사이 대기한 사용자보다 먼저 입장합니다.</li>
-            </ul>
-            <p class="point">판정이 불확실하면 항상 대기시키기로 했습니다.</p>
-
-            <h4>④ 입장 속도 기준</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">접수 서버가 보고한 여유 용량으로 조절</td><td>접수 서버 상태를 바로 반영</td><td>순번 잠금 병목은 반영되지 않고 속도가 흔들림</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">측정값에서 정한 고정 속도</td><td class="pick">속도가 안정적</td><td class="pick">한계가 바뀌면 값을 다시 정해야 함</td></tr>
-              </tbody>
-            </table></div>
-            <ul class="dot">
-              <li>고정 속도를 기본으로 하고 접수 서버의 오류가 늘면 속도를 줄이는 장치를 더했습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step solve">
-            <div class="step-label">구현</div>
-            <h4>① 대기 순서</h4>
-            <ul class="dot">
-              <li>대기열은 Valkey의 Sorted Set에 두고 점수를 Valkey 서버 시각으로 매겨 서버가 여러 대여도 도착 순서를 유지했습니다.</li>
-              <li>입장한 사용자를 지우지 않고 어디까지 입장했는지만 기록해 대기 인원이 늘어도 순번 조회 시간이 거의 늘지 않습니다.</li>
-              <li>여러 키를 함께 바꾸는 연산은 Lua 스크립트로 원자적으로 실행했습니다.</li>
-            </ul>
-
-            <h4>② 접속 판정</h4>
-            <ul class="dot">
-              <li>접속 요청은 아래 순서로 확인해 처음 해당하는 결과로 응답했습니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>순서</th><th>조건</th><th>응답</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">1</td><td>판매 기간이 아님</td><td>409 거절</td></tr>
-                <tr><td style="white-space:nowrap">2</td><td>대기 인원이 최대 대기 시간 안에 입장할 수 없을 만큼 많음</td><td>429 거절</td></tr>
-                <tr><td style="white-space:nowrap">3</td><td>리더의 계산 결과가 5초 넘게 갱신되지 않음</td><td>대기</td></tr>
-                <tr><td style="white-space:nowrap">4</td><td>이미 대기 중인 사용자가 있음</td><td>대기</td></tr>
-                <tr><td style="white-space:nowrap">5</td><td>입장 여유가 있음</td><td>바로 입장</td></tr>
-              </tbody>
-            </table></div>
-            <ul class="dot">
-              <li>대기 인원이 있는 상태를 무작위로 2,000가지 만들어 바로 입장이 한 번도 나오지 않는 것을 시험으로 확인했습니다.</li>
-            </ul>
-
-            <h4>③ 입장 속도</h4>
-            <ul class="dot">
-              <li>기본 입장 속도는 추정한 처리량 초당 200건의 75%인 초당 150명으로 정했습니다.</li>
-              <li>접수 서버가 5초마다 보고하는 처리 용량의 합이 더 작으면 그 값을 썼습니다.</li>
-              <li>최근 5초 동안 접수 서버의 오류와 2초 넘는 응답이 20% 이상이면 <strong class="key">입장 속도를 절반으로</strong> 줄였습니다.</li>
-              <li>그 비율이 5% 미만으로 10초 유지되면 입장 속도를 10%씩 올렸습니다.</li>
-            </ul>
-
-            <h4>④ 리더 중복 방지</h4>
-            <ul class="dot">
-              <li>리더는 2초짜리 잠금을 0.5초마다 연장했습니다.</li>
-              <li>리더가 바뀔 때마다 번호를 올리고 번호가 맞는 쓰기만 받아 이전 리더의 쓰기를 거절했습니다.</li>
-            </ul>
-
-            <h4>⑤ 찾아서 고친 문제</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>문제</th><th>원인</th><th>조치</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">차례가 돼도 화면이 30초 늦게 바뀜</td><td>오픈 직후 예상 대기 시간을 계산하지 못해 가장 긴 조회 간격을 안내</td><td>전체 입장 속도로 계산</td></tr>
-                <tr><td style="white-space:nowrap">입장 토큰 하나로 여러 번 접수</td><td>서명 끝에 문자를 붙여도 디코딩 값이 같아 통과</td><td>발급한 문자열 그대로 비교</td></tr>
-                <tr><td style="white-space:nowrap">계획보다 많은 인원 입장</td><td>리더의 재시도로 같은 계산이 두 번 반영</td><td>이미 반영한 계산은 건너뜀</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-
-          <li class="step result">
-            <div class="step-label">결과</div>
-            <ul class="dot">
-              <li>대기열 서버 2대에 10초 동안 5,000명이 접속하는 부하 시험을 입장 속도별로 측정했습니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>초당 입장</th><th>입장</th><th>거절</th><th>순서가 바뀐 입장</th><th>입장까지 p95</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">100명</td><td>5,000명 전원</td><td>0건</td><td>0건</td><td>39초</td></tr>
-                <tr><td style="white-space:nowrap">150명</td><td>5,000명 전원</td><td>0건</td><td>0건</td><td>23~24초</td></tr>
-                <tr><td style="white-space:nowrap">500명</td><td>5,000명 전원</td><td>0건</td><td>0건</td><td>3초</td></tr>
-              </tbody>
-            </table></div>
-            <ul class="dot">
-              <li>접속 응답 p95는 모든 조건에서 100ms 이내였습니다.</li>
-              <li>입장까지 걸린 시간은 대기 인원을 입장 속도로 나눈 값과 일치했습니다.</li>
-              <li>조회 간격을 고친 뒤 차례가 된 사용자가 입장을 확인하기까지의 p95가 <strong class="key">31초에서 3초</strong>로 줄었습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step next">
-            <div class="step-label">개선할 점</div>
-            <ul class="dot">
-              <li>접수 서버를 함께 띄운 부하 시험으로 입장 속도가 줄었다가 회복되는 동작을 측정해야 합니다.</li>
-              <li>새로 뜬 대기열 서버는 첫 접속에 응답이 늦으므로 오픈 전에 예열 요청을 보내야 합니다.</li>
-            </ul>
-          </li>
-        </ol>
-      </article>
-
-      <article class="case" id="nv-3" data-title="NOVA 03 · 대기열 503">
-        <div class="case-head">
-          <div class="num">NOVA · 03</div>
-          <h3>Valkey 문제로 보이던 대기열 503의 원인 분석</h3>
-          <ul class="outcome"><li>원인은 Valkey가 아닌 대기열 CPU</li><li>대수 대신 서버 크기 증설</li><li>오픈 전 사전 증설</li></ul>
-        </div>
-
-        <ol class="steps">
-          <li class="step problem">
-            <div class="step-label">문제 발견</div>
-            <ul class="dot">
-              <li>운영과 같은 경로로 진행한 대기열 부하 시험에서 5xx가 596건 발생해 오류율이 0.565%였습니다.</li>
-              <li>합격 기준은 0.1%였습니다.</li>
-              <li>오류는 Valkey 응답 시간 초과로 인한 503이었습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">원인 분석</div>
-            <h4>Valkey 확인</h4>
-            <ul class="dot">
-              <li>오류 내용대로 먼저 Valkey의 과부하를 의심했습니다.</li>
-              <li>Valkey의 CPU는 최대 약 7%였고 명령 처리 시간도 0.25ms 이하여서 Valkey는 원인이 아니었습니다.</li>
-            </ul>
-
-            <h4>대기열 서버 확인</h4>
-            <ul class="dot">
-              <li>같은 시각 <strong class="key">대기열 서버의 CPU가 100%</strong>였습니다.</li>
-              <li>Valkey는 제때 응답했지만 앱이 응답을 제때 처리하지 못해 시간 초과가 난 것으로 판단했습니다.</li>
-              <li>접속이 처음 몰린 순간에는 CPU의 절반을 JIT 컴파일이 쓰고 있었습니다.</li>
-            </ul>
-
-            <h4>자동 증설 확인</h4>
-            <ul class="dot">
-              <li>CPU가 부족한데도 서버가 늘지 않아 자동 증설이 반응한 시각을 확인했습니다.</li>
-              <li>대상 추적 정책은 1분 지표가 3번 연속 기준을 넘어야 반응해 새 서버가 투입되기까지 6~10분이 걸렸습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">원인</div>
-            <ul class="dot">
-              <li>오픈 순간 대기열 서버의 CPU가 JIT 컴파일과 몰린 요청으로 포화됐습니다.</li>
-              <li>자동 증설은 오류가 난 뒤에 반응해 오픈 직후에는 효과가 없었습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">설계 판단</div>
-            <h4>① CPU 확보 방법</h4>
-            <ul class="dot">
-              <li>JIT 컴파일은 서버마다 따로 일어나 대수를 늘려도 서버마다 같은 예열이 필요합니다.</li>
-            </ul>
-            <p class="point">대수를 늘리는 대신 서버 한 대를 1 vCPU에서 2 vCPU로 올렸습니다.</p>
-
-            <h4>② 증설 시점</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">증설 기준값 낮추기</td><td>설정만 바꾸면 됨</td><td>지표 수집 지연은 그대로 남음</td></tr>
-                <tr><td style="white-space:nowrap">단계 조정 정책과 짧은 헬스체크</td><td>1~2분 안에 반응</td><td>오픈 직후 10초에는 여전히 늦음</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">오픈 전 사전 증설</td><td class="pick">오픈 시점에 이미 증설돼 있음</td><td class="pick">판매 일정과 예상 규모를 미리 알아야 함</td></tr>
-              </tbody>
-            </table></div>
-            <ul class="dot">
-              <li>오픈 시각은 미리 정해져 있어 사전 증설을 기본으로 정했습니다.</li>
-              <li>단계 조정 정책은 예상을 넘는 접속에 대비해 함께 적용했습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step solve">
-            <div class="step-label">조치</div>
-            <ul class="dot">
-              <li>대기열 서버를 2 vCPU로 올렸습니다.</li>
-              <li>판매 일정에 맞춰 오픈 15분 전에 대기열과 접수 서버의 최소 대수를 올리게 했습니다.</li>
-              <li>단계 조정 정책을 추가하고 헬스체크 간격을 15초에서 5초로 줄여 새 서버의 투입 시간을 약 30초에서 약 10초로 줄였습니다.</li>
-              <li>Valkey 명령 제한 시간을 500ms에서 1.5초로 늘려 CPU 부하로 늦어진 응답이 503이 되지 않게 했습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step result">
-            <div class="step-label">결과</div>
-            <ul class="dot">
-              <li>조치 뒤의 부하 시험에서 사전 증설 여부에 따라 오픈 첫 1분의 응답이 달랐습니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>서버</th><th>오픈 전 대수</th><th>오픈 첫 1분</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">접수 서버</td><td>3대로 사전 증설</td><td>p99 <strong class="key">0.44초</strong></td></tr>
-                <tr><td style="white-space:nowrap">대기열</td><td>1대 그대로</td><td>p99 11.9초이고 5xx 142건</td></tr>
-              </tbody>
-            </table></div>
-            <ul class="dot">
-              <li>대기열은 예상 방문자 수가 입력되지 않아 사전 증설이 되지 않았습니다.</li>
-              <li>예상 방문자 수가 없어도 최소 3대로 사전 증설하게 고쳤습니다.</li>
-              <li>이 시험에서 증설 경보는 요청이 기준을 넘은 지 3분 13초 뒤에 울렸습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step next">
-            <div class="step-label">개선할 점</div>
-            <ul class="dot">
-              <li>조치를 모두 적용한 상태에서 같은 부하 시험으로 오픈 첫 1분의 대기열 오류율을 다시 측정해야 합니다.</li>
-            </ul>
-          </li>
-        </ol>
-      </article>
-
-      <article class="case" id="nv-4" data-title="NOVA 04 · Outbox">
-        <div class="case-head">
-          <div class="num">NOVA · 04</div>
-          <h3>외부 등록을 접수에서 분리하고 메시지 유실을 막은 Outbox</h3>
-          <ul class="outcome"><li>외부가 멈춰도 접수 유지</li><li>등록 메시지 유실 0</li><li>재전송해도 예약은 하나</li></ul>
-        </div>
-
-        <ol class="steps">
-          <li class="step problem">
-            <div class="step-label">설계 배경</div>
-            <ul class="dot">
-              <li>외부 예약 시스템은 요청이 몰리면 느려지므로 접수가 외부 등록을 기다리면 접수도 느려집니다.</li>
-              <li>예약 저장과 외부 등록 요청 중 하나만 성공하면 두 시스템의 데이터가 어긋납니다.</li>
-              <li>접수가 몰리면 503으로 재시도를 안내하므로 같은 접수가 여러 번 들어옵니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">설계 판단</div>
-            <h4>① 외부 등록 요청 방식</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">외부 시스템 동기 호출</td><td>구현이 단순</td><td>외부가 느려지면 접수도 느려짐</td></tr>
-                <tr><td style="white-space:nowrap">DB 저장 뒤 SQS 직접 발행</td><td>구현이 단순</td><td>커밋과 발행 사이에 서버가 죽으면 메시지 유실</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">Outbox와 SQS</td><td class="pick">발행하지 못한 메시지가 DB에 남아 다시 발행</td><td class="pick">같은 메시지가 두 번 전달될 수 있음</td></tr>
-              </tbody>
-            </table></div>
-
-            <h4>② 발행 시점</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">주기 작업으로만 발행</td><td>구조가 단순</td><td>외부 등록이 주기만큼 늦게 시작</td></tr>
-                <tr><td style="white-space:nowrap">커밋 직후에만 발행</td><td>지연이 거의 없음</td><td>전송에 실패하거나 서버가 죽으면 발행되지 않음</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">커밋 직후 발행과 주기 작업을 함께 사용</td><td class="pick">평소에는 바로 발행하고 실패한 것은 다시 발행</td><td class="pick">두 경로의 중복 발행을 막아야 함</td></tr>
-              </tbody>
-            </table></div>
-
-            <h4>③ 중복 방지 위치</h4>
-            <ul class="dot">
-              <li>앱에서 먼저 확인해도 동시에 들어온 두 요청은 모두 통과할 수 있습니다.</li>
-            </ul>
-            <p class="point">중복은 DB의 고유 제약으로 막고 위반한 제약에 따라 응답을 나눴습니다.</p>
-          </li>
-
-          <li class="step solve">
-            <div class="step-label">구현</div>
-            <figure>
-              <button class="frame" type="button" data-zoom><img src="../images/diagrams/nv-outbox.png" width="2200" height="918" loading="lazy" alt="접수 서버가 예약과 outbox 행을 한 트랜잭션으로 저장하고 사용자에게 바로 응답한 뒤 커밋된 등록 작업을 SQS로 발행하고 worker가 받아 외부 예약 시스템에 등록하며 발행에 실패한 outbox 행은 주기 작업이 다시 발행하는 흐름"></button>
-              <figcaption>예약과 발행할 메시지를 함께 저장하고 커밋 뒤에 발행하는 흐름</figcaption>
-            </figure>
-            <h4>① 커밋 직후 발행</h4>
-            <ul class="dot">
-              <li>예약과 발행할 메시지를 <strong class="key">한 트랜잭션에 저장</strong>했습니다.</li>
-              <li>커밋 직후 메시지를 메모리 버퍼에 넣고 스레드 2개가 10건씩 묶어 SQS로 보냈습니다.</li>
-            </ul>
-
-            <h4>② 재발행</h4>
-            <ul class="dot">
-              <li>발행하지 못한 메시지는 주기 작업이 10초마다 SKIP LOCKED로 조회해 다시 보냈습니다.</li>
-              <li>조회한 행에 처리 중 표시를 남기고 바로 커밋했습니다.</li>
-              <li>전송은 트랜잭션 밖에서 해 SQS가 느려져도 커넥션을 점유하지 않게 했습니다.</li>
-            </ul>
-
-            <h4>③ 중복 접수 방지</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>고유 제약</th><th>막는 것</th><th>응답</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">멱등성 키</td><td>같은 접수의 재전송</td><td>기존 예약을 그대로 응답</td></tr>
-                <tr><td style="white-space:nowrap">회원과 상품</td><td>한 회원의 같은 상품 중복 예약</td><td>409</td></tr>
-                <tr><td style="white-space:nowrap">입장 토큰</td><td>토큰 하나로 두 번 접수</td><td>409</td></tr>
-              </tbody>
-            </table></div>
-
-            <h4>④ 수신 측 중복 처리</h4>
-            <ul class="dot">
-              <li>같은 메시지가 두 번 전달돼도 worker가 예약 id를 멱등성 키로 써 외부에 한 번만 등록했습니다.</li>
-              <li>처리하지 못한 메시지는 DLQ로 보내고 Slack으로 알렸습니다.</li>
-            </ul>
-
-            <h4>⑤ 찾아서 고친 문제</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>문제</th><th>조치</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">초당 500건 시험에서 발행이 밀려 6,107건이 약 5분 지연</td><td>발행 스레드를 32개에서 2개로 줄이고 10건씩 묶어 전송</td></tr>
-                <tr><td style="white-space:nowrap">주기 작업이 행 잠금을 건 채 SQS를 호출</td><td>처리 중 표시만 남기고 커밋한 뒤 전송</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-
-          <li class="step result">
-            <div class="step-label">결과</div>
-            <div class="tbl"><table>
-              <thead><tr><th>확인한 것</th><th>결과</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">외부 시스템이 느려지거나 멈춘 경우</td><td>접수는 정상 처리되고 외부 등록만 지연</td></tr>
-                <tr><td style="white-space:nowrap">부하 측정 33회</td><td><strong class="key">메시지 유실 0건</strong></td></tr>
-                <tr><td style="white-space:nowrap">같은 접수의 재전송</td><td>예약 1건</td></tr>
-                <tr><td style="white-space:nowrap">취소 직후 새 멱등성 키 10개로 동시 접수</td><td>예약 1건</td></tr>
-              </tbody>
-            </table></div>
-            <ul class="dot">
-              <li>부하 측정이 끝날 때마다 SQL로 아래 항목을 검사했고 33회 모두 0건이었습니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>검사</th><th>0이 아니면</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">예약마다 등록 메시지 하나</td><td>외부 등록이 누락되거나 두 번 전송됨</td></tr>
-                <tr><td style="white-space:nowrap">발행하지 못한 메시지</td><td>메시지가 유실됨</td></tr>
-                <tr><td style="white-space:nowrap">순번 중복과 빈 번호</td><td>순번이 겹치거나 비어 있음</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-
-          <li class="step next">
-            <div class="step-label">개선할 점</div>
-            <ul class="dot">
-              <li>발행 방식을 바꾼 뒤의 발행 지연을 같은 부하 시험으로 다시 측정해야 합니다.</li>
-            </ul>
-          </li>
-        </ol>
-      </article>
-
-      <article class="case" id="nv-5" data-title="NOVA 05 · 외부 연동 worker">
-        <div class="case-head">
-          <div class="num">NOVA · 05</div>
-          <h3>느리고 가끔 실패하는 외부 시스템에 맞춰 요청량을 조절하는 worker</h3>
-          <ul class="outcome"><li>응답 속도에 맞춘 동시 요청 수 조절</li><li>외부 중복 등록 방지</li><li>등록이 멈춰도 취소는 처리</li></ul>
-        </div>
-
-        <ol class="steps">
-          <li class="step problem">
-            <div class="step-label">설계 배경</div>
-            <ul class="dot">
-              <li>외부 예약 시스템은 평균 0.5초에 응답하고 약 5%가 실패합니다.</li>
-              <li>요청이 몰려도 거절하지 않고 느려지기만 해 보내는 쪽에서 요청량을 조절해야 했습니다.</li>
-              <li>응답 시간 초과로 끊긴 요청을 확인해 보니 외부에는 저장돼 있어 그대로 다시 보내면 중복 등록될 수 있었습니다.</li>
-              <li>등록 요청이 몰려도 취소 요청은 지연되면 안 됐습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">설계 판단</div>
-            <h4>① 재시도 상태 저장 위치</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">DB</td><td>조회와 관리가 쉬움</td><td>worker 사이의 작업 분배와 회수를 구현해야 함</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">SQS 메시지 속성</td><td class="pick">worker가 DB 없이 동작해 증설이 쉬움</td><td class="pick">진행 상태를 한곳에서 조회하기 어려움</td></tr>
-              </tbody>
-            </table></div>
-
-            <h4>② 재시도 지연 방식</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">메시지 가시성 제한 시간 연장</td><td>구현이 단순</td><td>수신 횟수가 누적돼 정상 메시지가 DLQ로 이동</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">새 메시지를 지연 전송</td><td class="pick">수신 횟수가 초기화됨</td><td class="pick">새 메시지 전송과 원본 삭제 순서를 지켜야 함</td></tr>
-              </tbody>
-            </table></div>
-
-            <h4>③ 느린 응답과 실패의 처리</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>장점</th><th>감수할 점</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">차단기 하나로 처리</td><td>구조가 단순</td><td>응답이 느려질 때마다 차단기가 열려 처리량이 0</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">느린 응답은 동시 요청 수 조절로 처리</td><td class="pick">느릴 때도 요청을 줄여 계속 처리</td><td class="pick">조절 규칙을 따로 둬야 함</td></tr>
-              </tbody>
-            </table></div>
-
-            <h4>④ 결과를 모르는 요청의 처리</h4>
-            <ul class="dot">
-              <li>그대로 다시 보내면 중복 등록되고 보내지 않으면 등록이 누락됩니다.</li>
-            </ul>
-            <p class="point">같은 키로 먼저 조회하고 등록이 없을 때만 다시 보냈습니다.</p>
-          </li>
-
-          <li class="step solve">
-            <div class="step-label">구현</div>
-            <h4>① 응답 분류</h4>
-            <figure>
-              <button class="frame" type="button" data-zoom><img src="../images/diagrams/nv-judge.png" width="2200" height="804" loading="lazy" alt="worker가 외부 응답을 성공, 외부 거절, 우리 쪽 문제, 외부 장애로 나누고 외부 거절은 바로 DLQ로, 우리 쪽 문제는 최대 30분 다시 시도한 뒤 DLQ로 보내며 외부 장애는 Circuit Breaker에 집계하고 저장 여부를 모르면 같은 키로 먼저 조회한 뒤 없을 때만 다시 보내는 흐름"></button>
-              <figcaption>외부 응답을 원인별로 나눠 다음 동작을 정하는 흐름</figcaption>
-            </figure>
-            <div class="tbl"><table>
-              <thead><tr><th>분류</th><th>해당 응답</th><th>다음 동작</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">일시 실패</td><td>연결 실패</td><td>잠시 뒤 재전송</td></tr>
-                <tr><td style="white-space:nowrap">결과 불명</td><td>3초 넘게 응답 없음</td><td>같은 키로 조회한 뒤 판단</td></tr>
-                <tr><td style="white-space:nowrap">거절</td><td>잘못된 요청</td><td>재시도 없이 최종 실패</td></tr>
-                <tr><td style="white-space:nowrap">설정 오류</td><td>잘못된 주소</td><td>설정을 고칠 때까지 재시도하고 30분 뒤 실패</td></tr>
-              </tbody>
-            </table></div>
-            <ul class="dot">
-              <li>HTTP 클라이언트의 자동 재시도는 꺼서 분류를 거치지 않은 재전송을 막았습니다.</li>
-            </ul>
-
-            <h4>② 동시 요청 수 조절</h4>
-            <ul class="dot">
-              <li>동시 요청 수를 세마포어로 제한하고 SQS에서는 여유분만큼만 메시지를 받았습니다.</li>
-              <li>취소 요청용으로 1건을 따로 남겨 등록이 몰려도 취소는 바로 처리했습니다.</li>
-              <li><strong class="key">10초마다 응답을 집계해 동시 요청 수를 다시 정했습니다.</strong></li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>10초 동안의 응답</th><th>동시 요청 수</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">실패 20% 이상이거나 p95 1.5초 이상</td><td>절반으로 줄임</td></tr>
-                <tr><td style="white-space:nowrap">p95 1초 미만이고 실패 10% 미만</td><td>늘림</td></tr>
-                <tr><td style="white-space:nowrap">차단기가 열림</td><td>2로 줄임</td></tr>
-              </tbody>
-            </table></div>
-
-            <h4>③ 재시도</h4>
-            <ul class="dot">
-              <li>재시도 간격은 10초와 20초, 40초로 늘리고 20% 범위에서 무작위로 분산했습니다.</li>
-              <li>등록은 약 28분 동안 12번 시도한 뒤 최종 실패로 처리했습니다.</li>
-            </ul>
-
-            <h4>④ 차단기</h4>
-            <ul class="dot">
-              <li>최근 20건 중 절반 이상이 실패하면 차단기를 열고 10초 동안 메시지 수신을 멈췄습니다.</li>
-              <li>회복 확인 요청 3건 중 2건이 성공하면 닫고 실패하면 대기 시간을 최대 2분까지 두 배씩 늘렸습니다.</li>
-            </ul>
-
-            <h4>⑤ 찾아서 고친 문제</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>문제</th><th>원인</th><th>조치</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">응답이 느려질 때마다 차단기가 열려 처리량이 0</td><td>느린 응답도 실패로 집계</td><td>차단기는 실패만 집계</td></tr>
-                <tr><td style="white-space:nowrap">동시 요청 수 회복에 12분 이상 소요</td><td>10초마다 1씩 증가</td><td>직전 값의 절반까지는 두 배씩 증가</td></tr>
-                <tr><td style="white-space:nowrap">배포할 때마다 정상 메시지가 DLQ로 이동</td><td>큐에 되돌릴 때 수신 횟수가 누적</td><td>새 메시지로 다시 전송</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-
-          <li class="step result">
-            <div class="step-label">결과</div>
-            <div class="tbl"><table>
-              <thead><tr><th>확인한 것</th><th>결과</th><th>확인 방법</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">시간 초과로 끊긴 등록</td><td>조회 후에만 재전송해 한 번만 등록</td><td>모의 서버 시험</td></tr>
-                <tr><td style="white-space:nowrap">외부 응답이 느려지기만 할 때</td><td>차단기가 열리지 않고 처리 지속</td><td>모의 서버 시험</td></tr>
-                <tr><td style="white-space:nowrap">동시 요청 수가 2에서 80으로 회복되는 시간</td><td>12분 이상에서 <strong class="key">약 1분</strong></td><td>계산과 단위 시험</td></tr>
-                <tr><td style="white-space:nowrap">등록이 계속 실패할 때</td><td>등록만 멈추고 취소는 계속 처리</td><td>SQS 에뮬레이터 시험</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-
-          <li class="step next">
-            <div class="step-label">개선할 점</div>
-            <ul class="dot">
-              <li>worker와 외부 시스템을 연결한 부하 시험으로 동시 요청 수의 상한과 조절 기준을 실측값으로 다시 정해야 합니다.</li>
-            </ul>
-          </li>
-        </ol>
-      </article>
-    </section>
-
     <!-- ================= kube-chatops ================= -->
     <section class="project" id="chatops" data-title="kube-chatops">
       <div class="proj-head">
-        <p class="sec-label">Project 03 · 개인 프로젝트</p>
+        <p class="sec-label">Project 04 · 개인 프로젝트</p>
         <h2>Slack 기반 AI 장애 조사 서비스 kube-chatops</h2>
         <p class="sub">장애 원인 조사는 AI가 하고 재시작이나 롤백은 사람이 승인해야 실행되는 ChatOps 서비스</p>
       </div>
@@ -2042,7 +2017,7 @@
       <article class="case" id="cc-4" data-title="kube-chatops 04 · 런북 검색">
         <div class="case-head">
           <div class="num">KUBE-CHATOPS · 04</div>
-          <h3>에이전트가 조사에 쓰는 런북과 사건 기록 검색</h3>
+          <h3>런북 RAG로 장애 조사의 LLM 호출을 3회에서 1회로 단축</h3>
           <ul class="outcome"><li>런북과 사건 기록 검색</li><li>벡터 검색과 낱말 검색 결합</li><li>조사의 LLM 호출 3회 → 1회</li></ul>
         </div>
 
