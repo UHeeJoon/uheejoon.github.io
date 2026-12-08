@@ -495,7 +495,7 @@
           <a href="#coupon">선착순 쿠폰 쿠폰 야호<span class="meta">팀 프로젝트 · 2026.08 ~ 2026.09</span></a>
           <ol class="lv2">
             <li><a href="#cy-1"><span class="n">01</span><span>쿠폰 발급 정합성</span></a></li>
-            <li><a href="#cy-2"><span class="n">02</span><span>속도와 순서를 지킨 대기열</span></a></li>
+            <li><a href="#cy-2"><span class="n">02</span><span>대기열 처리량 개선</span></a></li>
           </ol>
         </li>
         <li class="lv1">
@@ -513,7 +513,7 @@
             <li><a href="#cc-1"><span class="n">01</span><span>AI 조사와 승인 조치</span></a></li>
             <li><a href="#cc-2"><span class="n">02</span><span>조사 작업 대기열</span></a></li>
             <li><a href="#cc-3"><span class="n">03</span><span>LLM 조사 비용 절감</span></a></li>
-            <li><a href="#cc-4"><span class="n">04</span><span>런북 RAG로 조사 호출 단축</span></a></li>
+            <li><a href="#cc-4"><span class="n">04</span><span>런북 검색 도입</span></a></li>
           </ol>
         </li>
       </ol>
@@ -540,7 +540,7 @@
       <p class="intro">
         부하와 장애 상황에서 생기는 문제를 측정으로 찾아 구조로 고치는 백엔드 엔지니어입니다.
         멀티테넌트 SSO 실무와 선착순 쿠폰, 사전예약 서비스, AI 장애 조사 서비스에서 세션과 캐시,
-        대기열 게이트웨이와 선착순 접수, 외부 연동, 작업 대기열을 개발했습니다.
+        대기열 서버와 선착순 접수, 외부 연동, 작업 대기열을 개발했습니다.
       </p>
       <ul class="contact">
         <li><a href="mailto:yhjyhj3855@gmail.com"><span class="k">Email</span>yhjyhj3855@gmail.com</a></li>
@@ -849,9 +849,9 @@
           <li class="step problem">
             <div class="step-label">설계 배경</div>
             <ul class="dot">
-              <li>접수한 예약은 외부 예약 시스템에도 등록해야 합니다.</li>
+              <li>접수한 예약은 외부 예약 시스템이 처리하므로 접수할 때마다 외부 시스템에 등록을 요청해야 합니다.</li>
               <li>외부 시스템은 평균 응답 시간이 0.5초이고 약 5%가 실패해서 접수 요청 안에서 호출하면 접수 응답도 함께 느려집니다.</li>
-              <li>그래서 외부 등록을 접수와 분리해야 했고 분리하더라도 등록 요청이 누락되면 안 됐습니다.</li>
+              <li>외부 등록을 접수와 분리하면서도 등록 요청이 누락되지 않아야 했습니다.</li>
             </ul>
           </li>
 
@@ -861,27 +861,32 @@
             <div class="tbl"><table>
               <thead><tr><th>방식</th><th>판단</th></tr></thead>
               <tbody>
-                <tr><td style="white-space:nowrap">접수 요청 안에서 외부 시스템 호출</td><td>외부 시스템이 느려지면 접수 응답도 느려짐</td></tr>
-                <tr><td style="white-space:nowrap">예약 저장 후 SQS로 발행</td><td>커밋과 발행 사이에 서버가 종료되면 메시지가 유실됨</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">예약과 메시지를 한 트랜잭션에 저장 후 발행</td><td class="pick">발행에 실패해도 메시지가 DB에 남아 다시 발행할 수 있음</td></tr>
+                <tr><td style="white-space:nowrap">동기 호출</td><td>접수 요청 안에서 외부 시스템을 호출해 외부가 느려지면 접수 응답도 느려짐</td></tr>
+                <tr><td style="white-space:nowrap">서버 내 비동기 호출</td><td>접수 응답은 빨라지지만 서버가 종료되면 처리 중이던 요청이 사라짐</td></tr>
+                <tr><td style="white-space:nowrap">저장 후 메시지 큐 발행</td><td>예약 저장과 발행 사이에 서버가 종료되면 메시지가 유실됨</td></tr>
+                <tr><td style="white-space:nowrap">DB 변경 로그 기반 발행</td><td>DB 변경 로그를 읽어 발행해 유실은 없지만 로그를 읽는 시스템을 따로 운영해야 함</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">Outbox 패턴</td><td class="pick">예약과 메시지를 같은 트랜잭션으로 저장해 예약이 있으면 메시지도 반드시 남음</td></tr>
               </tbody>
             </table></div>
-            <p class="point">예약과 메시지를 한 트랜잭션에 저장하는 Outbox 패턴을 선택했습니다.</p>
+            <p class="point">예약과 메시지가 함께 저장되거나 함께 롤백되고 운영할 시스템도 늘지 않아 Outbox 패턴을 선택했습니다.</p>
 
             <h4>② 발행 시점</h4>
+            <ul class="dot">
+              <li>DB에 저장한 메시지를 언제 메시지 큐로 보낼지 정해야 했습니다.</li>
+            </ul>
             <div class="tbl"><table>
               <thead><tr><th>방식</th><th>판단</th></tr></thead>
               <tbody>
-                <tr><td style="white-space:nowrap">주기 작업으로만 발행</td><td>외부 등록이 조회 주기만큼 늦어짐</td></tr>
-                <tr><td style="white-space:nowrap">커밋 직후에만 발행</td><td>전송에 실패하거나 서버가 종료되면 발행되지 않음</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">커밋 직후 발행과 주기 작업 재발행</td><td class="pick">지연 없이 발행하고 실패한 메시지는 주기 작업이 다시 발행</td></tr>
+                <tr><td style="white-space:nowrap">폴링 발행</td><td>주기 작업이 미발행 메시지를 조회해 발행하므로 외부 등록이 조회 주기만큼 늦어짐</td></tr>
+                <tr><td style="white-space:nowrap">커밋 직후 발행</td><td>바로 발행되지만 전송에 실패하거나 서버가 종료되면 메시지가 발행되지 않고 남음</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">커밋 직후 발행과 폴링 병행</td><td class="pick">바로 발행하고 발행되지 못한 메시지는 주기 작업이 다시 발행</td></tr>
               </tbody>
             </table></div>
-            <p class="point">커밋 직후에 바로 발행하고 실패한 메시지만 주기 작업이 다시 발행하도록 했습니다.</p>
+            <p class="point">커밋 직후 발행으로 지연을 없애고 발행되지 못한 메시지는 폴링으로 다시 발행하도록 두 방식을 함께 사용했습니다.</p>
 
             <h4>③ 중복 전달</h4>
             <ul class="dot">
-              <li>다시 발행하면 같은 메시지가 두 번 전달될 수 있어 worker가 예약 id를 멱등성 키로 사용해 외부에는 한 번만 등록되게 했습니다.</li>
+              <li>다시 발행하면 같은 메시지가 두 번 전달될 수 있어 예약 id를 멱등성 키로 사용해 한 번만 등록되게 했습니다.</li>
             </ul>
           </li>
 
@@ -891,11 +896,29 @@
               <button class="frame" type="button" data-zoom><img src="../images/diagrams/nv-outbox.png" width="2200" height="924" loading="lazy" alt="접수 서버가 예약과 메시지를 한 트랜잭션으로 저장하고 사용자에게 바로 응답한 뒤 커밋 직후 메시지를 SQS로 발행하고 worker가 받아 외부 예약 시스템에 등록하며 발행하지 못한 메시지는 주기 작업이 다시 발행하는 흐름"></button>
               <figcaption>예약과 발행할 메시지를 함께 저장하고 커밋 직후에 발행하는 흐름</figcaption>
             </figure>
+
+            <h4>① 예약과 메시지를 함께 저장</h4>
             <ul class="dot">
-              <li>접수 트랜잭션에서 예약과 메시지를 <strong class="key">함께 저장</strong>하고 커밋 직후 SQS로 발행했습니다.</li>
-              <li>1분 넘게 발행되지 않은 메시지는 주기 작업이 10초마다 SKIP LOCKED로 100건씩 조회해 다시 발행했습니다.</li>
-              <li>주기 작업은 조회한 행에 처리 중 표시만 하고 커밋한 뒤 전송해 SQS가 느려져도 DB 커넥션을 점유하지 않게 했습니다.</li>
-              <li>초당 500건 부하 시험에서 스레드 32개가 한 건씩 발행하던 방식은 발행이 밀려 스레드 2개가 10건씩 묶어 보내도록 바꿨습니다.</li>
+              <li>메시지를 저장하는 메서드에 진행 중인 트랜잭션이 없으면 예외를 던지는 전파 옵션 <strong class="key">MANDATORY</strong>를 지정해 예약과 같은 트랜잭션에서만 저장되게 했습니다.</li>
+            </ul>
+
+            <h4>② 커밋 직후 발행</h4>
+            <ul class="dot">
+              <li>커밋이 끝나면 @TransactionalEventListener의 AFTER_COMMIT 단계에서 메시지를 메모리 큐에 넣고 접수 요청은 바로 응답합니다.</li>
+              <li>발행 스레드 2개가 큐에서 메시지를 10건씩 꺼내 메시지 큐인 SQS로 묶어 보내고 보낸 메시지에 발행 시각을 기록했습니다.</li>
+            </ul>
+
+            <h4>③ 폴링 재발행</h4>
+            <ul class="dot">
+              <li>커밋 직후 발행과 겹치지 않도록 저장된 지 1분이 넘은 미발행 메시지만 10초마다 100건씩 조회했습니다.</li>
+              <li>서버가 여러 대여서 <strong class="key">FOR UPDATE SKIP LOCKED</strong>로 조회해 다른 서버가 잠근 메시지는 건너뛰게 했습니다.</li>
+              <li>발행에 실패한 메시지는 지우지 않고 실패 횟수만 올려 다음 폴링에서 다시 발행했습니다.</li>
+              <li>계속 실패하는 메시지는 실패 횟수가 적은 메시지보다 나중에 조회되게 했고 미발행 건수와 최대 실패 횟수를 지표로 내보냈습니다.</li>
+            </ul>
+
+            <h4>④ 중복 등록 방지</h4>
+            <ul class="dot">
+              <li>메시지를 받는 쪽은 예약 id를 멱등성 키로 외부 시스템에 보내 같은 메시지를 두 번 받아도 한 번만 등록됩니다.</li>
             </ul>
           </li>
 
@@ -939,7 +962,7 @@
             <h4>① 서비스를 나눈 기준</h4>
             <ul class="dot">
               <li>업무마다 서비스를 나누면 서비스마다 배포와 IAM과 로그와 경보가 한 벌씩 늘어납니다.</li>
-              <li>그래서 업무 경계보다 늘어나는 방식이 다른지를 먼저 봤습니다.</li>
+              <li>업무 경계보다 늘어나는 방식이 다른지를 먼저 봤습니다.</li>
             </ul>
             <p class="point">업무가 달라도 늘어나는 방식이 같으면 합치고 같은 업무라도 늘어나는 방식이 다르면 나눴습니다.</p>
             <div class="tbl"><table>
@@ -1021,14 +1044,14 @@
       <div class="proj-head">
         <p class="sec-label">Project 02 · 팀 프로젝트</p>
         <h2>선착순 쿠폰 발급 서비스 쿠폰 야호</h2>
-        <p class="sub">대규모 선착순 쿠폰 발급 이벤트에서 초과 발급 없는 발급 구조와 대기열 게이트웨이를 설계하고 개발한 프로젝트</p>
+        <p class="sub">대규모 선착순 쿠폰 발급 이벤트에서 초과 발급 없는 발급 구조와 대기열 서버를 설계하고 개발한 프로젝트</p>
       </div>
 
       <div id="cy-overview" data-title="쿠폰 야호 · 개요">
         <dl class="facts">
           <dt>기간</dt><dd>2026.08 ~ 2026.09</dd>
-          <dt>소속과 역할</dt><dd>백엔드 팀 프로젝트, 쿠폰 발급 설계 참여와 대기열 게이트웨이 단독 설계와 개발</dd>
-          <dt>담당</dt><dd>쿠폰 발급 정합성 설계와 대기열 게이트웨이 cy-waiting</dd>
+          <dt>소속과 역할</dt><dd>백엔드 팀 프로젝트, 쿠폰 발급 설계 참여와 대기열 서버 단독 설계와 개발</dd>
+          <dt>담당</dt><dd>쿠폰 발급 정합성 설계와 대기열 서버 cy-waiting</dd>
           <dt>저장소</dt><dd><a href="https://github.com/coupon-yaho/cy-waiting" target="_blank" rel="noopener">coupon-yaho/cy-waiting</a> · <a href="https://github.com/coupon-yaho/cy-be" target="_blank" rel="noopener">coupon-yaho/cy-be</a></dd>
           <dt>기술</dt>
           <dd>
@@ -1041,7 +1064,7 @@
         <h3>서비스 개요</h3>
         <p class="lede" style="margin-top:14px">
           통신사 브랜드 데이에 선착순 쿠폰을 대량으로 발급하는 서비스입니다.
-          쿠폰 서버의 발급 정합성 설계에 참여했고 그 앞에서 요청을 받아 바로 통과시킬지 대기열에 세울지 정하는 게이트웨이를 처음부터 다시 설계하고 개발했습니다.
+          쿠폰 서버의 발급 정합성 설계에 참여했고 그 앞에서 요청을 받아 바로 통과시킬지 대기열에 세울지 정하는 대기열 서버를 처음부터 다시 설계하고 개발했습니다.
           재고보다 많이 발급하지 않고 장애 중에도 먼저 기다린 사람이 먼저 발급받게 하는 것이 핵심이었습니다.
         </p>
 
@@ -1051,7 +1074,7 @@
           <tbody>
             <tr><td style="white-space:nowrap">요청이 적은 쿠폰</td><td>대기열 없이 바로 통과</td><td>쿠폰마다 혼잡을 따로 판정해야 함</td></tr>
             <tr><td style="white-space:nowrap">쿠폰 서버 여러 대</td><td>서버별 여유 비율대로 분산</td><td>서버가 보고한 여유를 받아 나눠 보내야 함</td></tr>
-            <tr><td style="white-space:nowrap">매진된 쿠폰</td><td>Redis와 쿠폰 서버를 거치지 않고 종료</td><td>게이트웨이가 매진 여부를 알고 있어야 함</td></tr>
+            <tr><td style="white-space:nowrap">매진된 쿠폰</td><td>Redis와 쿠폰 서버를 거치지 않고 종료</td><td>대기열 서버가 매진 여부를 알고 있어야 함</td></tr>
             <tr><td style="white-space:nowrap">규모</td><td>피크 초당 10만 건과 동시 대기 2만 명</td><td>요청마다 Redis를 조회하면 안 됨</td></tr>
             <tr><td style="white-space:nowrap">장애</td><td>장애 진입부터 회복까지 정합성과 공정성 유지</td><td>장애 중에도 줄 선 사람을 앞지르면 안 됨</td></tr>
             <tr><td style="white-space:nowrap">대기 순위</td><td>근사는 허용하고 역행은 허용하지 않음</td><td>순위가 뒤로 밀리지 않게 해야 함</td></tr>
@@ -1091,7 +1114,7 @@
             <h4>② DB 저장이 실패했을 때</h4>
             <ul class="dot">
               <li>Redis에서 재고를 차감한 뒤 DB 저장이 실패하면 차감한 재고를 되돌려야 합니다.</li>
-              <li>하지만 실패가 타임아웃이면 DB에 실제로 저장됐는지 알 수 없습니다.</li>
+              <li>실패가 타임아웃이면 DB에 실제로 저장됐는지 알 수 없습니다.</li>
             </ul>
             <div class="tbl"><table>
               <thead><tr><th>방식</th><th>판단</th></tr></thead>
@@ -1131,18 +1154,17 @@
       <article class="case" id="cy-2" data-title="쿠폰 야호 02 · 대기열 설계">
         <div class="case-head">
           <div class="num">COUPON YAHO · 02</div>
-          <h3>처리 속도와 대기 순서를 함께 지킨 대기열 설계</h3>
-          <ul class="outcome"><li>요청 처리 중 Redis 조회 0건</li><li>초당 약 8,000건에 p99 80.7ms</li></ul>
+          <h3>대기열 처리량 개선</h3>
+          <ul class="outcome"><li>초당 8,000건 오류 없이 처리</li><li>2만 명 동시 요청에 Redis CPU 최대 52%</li></ul>
         </div>
 
         <ol class="steps">
           <li class="step problem">
             <div class="step-label">설계 배경</div>
             <ul class="dot">
-              <li>게이트웨이는 쿠폰 발급 요청을 먼저 받아 쿠폰 서버가 처리할 수 있는 만큼만 통과시키고 나머지는 대기열에 세웁니다.</li>
-              <li>게이트웨이가 여러 대라 통과 건수와 대기 인원을 Redis에 두고 함께 쓰는데 요청마다 Redis를 조회하면 요청이 늘수록 Redis가 병목이 됩니다.</li>
-              <li>조회를 줄이려고 로컬 캐시를 쓰면 게이트웨이마다 아는 값이 달라져 한도보다 많이 통과시키거나 새 요청이 대기 중인 사람보다 먼저 통과합니다.</li>
-              <li>요청을 처리할 때 Redis를 조회하지 않으면서 통과 건수와 대기 순서를 지키는 것이 과제였습니다.</li>
+              <li>대기열 서버는 쿠폰 발급 요청을 먼저 받아 쿠폰 서버가 처리할 수 있는 만큼만 통과시키고 나머지는 대기열에 등록합니다.</li>
+              <li>대기열 서버가 여러 대여서 통과 가능 건수와 대기 인원은 Redis에 저장해 공유합니다.</li>
+              <li>통과 여부를 판단할 때마다 Redis를 조회하면 요청이 늘어날수록 Redis가 병목이 됩니다.</li>
             </ul>
           </li>
 
@@ -1155,70 +1177,59 @@
                 <tr><td style="white-space:nowrap">캐시 없이 요청마다 Redis 조회</td><td>Redis 조회가 요청 수만큼 늘어남</td></tr>
                 <tr><td style="white-space:nowrap">TTL 로컬 캐시</td><td>만료되는 순간 들어온 요청이 함께 Redis를 읽음</td></tr>
                 <tr><td style="white-space:nowrap">만료 전에 일부 요청이 미리 갱신</td><td>만료 순간은 피하지만 요청이 많을수록 Redis를 미리 읽는 횟수도 늘어남</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">주기적으로 미리 갱신</td><td class="pick">요청은 캐시만 읽고 Redis 조회는 게이트웨이마다 500ms에 한 번</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">주기적으로 미리 갱신</td><td class="pick">통과 판단은 캐시만 읽고 Redis 조회는 서버마다 500ms에 한 번</td></tr>
               </tbody>
             </table></div>
-            <p class="point">로컬 캐시를 500ms마다 미리 갱신하고 요청은 캐시만 읽게 했습니다.</p>
+            <p class="point">로컬 캐시를 500ms마다 미리 갱신하고 통과 판단은 캐시만 읽게 했습니다.</p>
 
-            <h4>② 통과 건수 지키기</h4>
+            <h4>② 캐시 갱신이 멈췄을 때</h4>
             <ul class="dot">
-              <li>게이트웨이끼리는 서로 몇 건을 통과시켰는지 모르기 때문에 쿠폰 서버가 받을 수 있는 초당 건수를 게이트웨이 수로 나눠 각자 그만큼만 통과시킵니다.</li>
-              <li>초당 10건을 20대가 나누면 한 대당 0.5건이라 정수로 배정하는 방법을 정해야 했습니다.</li>
+              <li>리더나 Redis에 장애가 나면 캐시가 갱신되지 않아 캐시의 통과 가능 건수가 쿠폰 서버의 현재 처리량과 달라집니다.</li>
             </ul>
             <div class="tbl"><table>
               <thead><tr><th>방식</th><th>판단</th></tr></thead>
               <tbody>
-                <tr><td style="white-space:nowrap">올림해서 20대 모두 1건씩 통과</td><td>합이 초당 20건이 되어 한도의 두 배가 됨</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">20대 중 10대만 1건씩 통과</td><td class="pick">합이 초당 10건으로 한도와 같음</td></tr>
+                <tr><td style="white-space:nowrap">마지막 값으로 계속 통과</td><td>쿠폰 서버가 처리할 수 있는 양보다 많이 보낼 수 있음</td></tr>
+                <tr><td style="white-space:nowrap">모든 요청 거절</td><td>쿠폰 서버가 정상이어도 발급이 중단되고 사용자가 다시 요청해야 함</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">통과를 멈추고 대기열에 등록</td><td class="pick">쿠폰 서버를 보호하고 사용자는 받은 순번을 유지함</td></tr>
               </tbody>
             </table></div>
-            <p class="point">통과 건수를 받지 못한 게이트웨이는 그 쿠폰의 요청을 대기열에 세우게 했습니다.</p>
-
-            <h4>③ 대기 순서 지키기</h4>
-            <ul class="dot">
-              <li>장애로 캐시 갱신이 5초 넘게 멈추면 게이트웨이는 캐시에 적힌 대기 인원을 믿을 수 없습니다.</li>
-              <li>캐시에는 대기 0명으로 남아 있어도 그사이 다른 게이트웨이에서 대기열이 생겼을 수 있기 때문입니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>판단</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">마지막 캐시 값으로 계속 통과</td><td>대기 중인 사람보다 새 요청이 먼저 발급받음</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">새 요청을 대기열에 등록</td><td class="pick">먼저 기다린 사람 뒤에 서서 순서가 지켜짐</td></tr>
-              </tbody>
-            </table></div>
-            <p class="point">갱신이 멈춘 동안 대기열을 쓰는 쿠폰의 새 요청은 통과시키지 않고 대기열에 세워 기다린 순서대로 발급받게 했습니다.</p>
+            <p class="point">오래된 캐시로는 통과시키지 않고 대기열에 등록해 갱신이 재개되면 순번대로 통과하게 했습니다.</p>
           </li>
 
           <li class="step solve">
             <div class="step-label">구현</div>
-            <figure>
-              <button class="frame" type="button" data-zoom><img src="../images/diagrams/cy-judge.png" width="2843" height="922" loading="lazy" alt="발급 요청은 게이트웨이가 로컬 캐시만 읽고 통과, 대기열 등록, 종료로 판정하며 리더 게이트웨이 한 대가 1초마다 쿠폰 서버의 여유로 쿠폰별 통과 건수를 계산해 Redis에 발행하면 모든 게이트웨이가 500ms마다 전체 값을 받아 로컬 캐시를 교체하는 구조"></button>
-              <figcaption>요청 처리는 로컬 캐시만 읽고 Redis는 주기 갱신만 읽는 구조</figcaption>
-            </figure>
+
+            <h4>① 로컬 캐시 갱신</h4>
             <ul class="dot">
-              <li>게이트웨이 중 한 대를 리더로 뽑아 1초마다 쿠폰 서버의 남은 처리량으로 쿠폰별 통과 건수를 계산하고 Redis에 저장하게 했습니다.</li>
-              <li>모든 게이트웨이에 500ms마다 Redis에서 전체 값을 한 번에 읽어 로컬 캐시를 교체하는 스케줄 작업을 두었습니다.</li>
-              <li>요청이 오면 게이트웨이는 캐시에서 자기에게 배정된 통과 건수를 확인해 남아 있으면 쿠폰 서버로 보내고 없으면 대기열에 등록합니다.</li>
-              <li>리더가 멈추면 2초 안에 다른 게이트웨이가 이어받고 갱신이 5초 넘게 멈추면 새 요청을 대기열에 등록하도록 전환합니다.</li>
-              <li>캐시가 전체 쿠폰 목록을 담고 있어 없는 쿠폰 ID는 Redis를 조회하지 않고 바로 404로 응답합니다.</li>
+              <li>대기열 서버를 리더와 팔로워 구조로 구성해 리더 한 대만 1초마다 쿠폰 서버의 남은 처리량으로 통과 가능 건수를 계산하고 Redis 해시에 저장했습니다.</li>
+              <li>모든 대기열 서버는 요청 처리와 분리한 전용 스레드에서 500ms마다 해시 전체를 조회 한 번으로 읽었습니다.</li>
+              <li>읽어 온 값으로 새 캐시 객체를 만든 뒤 AtomicReference로 한 번에 교체해 갱신 중에도 요청이 잠금 없이 캐시를 읽게 했습니다.</li>
+              <li>조회가 400ms 안에 끝나지 않거나 실패하면 기존 캐시를 유지하고 다음 주기에 다시 읽었습니다.</li>
+              <li>캐시에는 쿠폰별 통과 가능 건수와 대기 인원과 재고만 담고 대기자의 순번은 Redis에서 직접 조회해 정확한 값을 응답했습니다.</li>
+            </ul>
+
+            <h4>② 갱신 멈춤 감지와 대응</h4>
+            <ul class="dot">
+              <li>리더는 값을 저장할 때 저장 시각을 함께 기록했습니다.</li>
+              <li>대기열 서버는 캐시를 읽을 때 Redis의 현재 시각을 함께 받아 저장 시각과의 차이로 갱신이 멈췄는지 판단했습니다.</li>
+              <li>두 시각을 모두 Redis 시계로 재서 서버마다 시계가 달라도 모든 서버가 같은 시점에 멈춤을 감지했습니다.</li>
+              <li>멈춤을 감지한 서버는 새 요청을 통과 가능 건수와 관계없이 모두 대기열에 등록하고 순번을 응답했습니다.</li>
+              <li>이미 입장 토큰을 받은 사용자의 요청은 그대로 쿠폰 서버로 보냈습니다.</li>
+              <li>갱신이 재개되면 리더가 입장시킬 순번을 다시 올려 대기자를 등록한 순서대로 통과시켰습니다.</li>
             </ul>
           </li>
 
           <li class="step result">
             <div class="step-label">결과</div>
             <div class="tbl"><table>
-              <thead><tr><th>확인한 것</th><th>결과</th></tr></thead>
+              <thead><tr><th>확인한 것</th><th>측정 방법</th><th>결과</th></tr></thead>
               <tbody>
-                <tr><td style="white-space:nowrap">요청을 통과시킬 때 실행한 Redis 명령</td><td><strong class="key">0건</strong></td></tr>
-                <tr><td style="white-space:nowrap">없는 쿠폰 ID 1만 건 요청 뒤 Redis 키 증가</td><td>0건</td></tr>
-                <tr><td style="white-space:nowrap">통과 건수 배분을 무작위로 10만 회 돌렸을 때 한도 초과</td><td>0건</td></tr>
-                <tr><td style="white-space:nowrap">캐시 갱신이 멈춘 상태에서 대기 중인 사람보다 먼저 통과한 요청</td><td>0건</td></tr>
-                <tr><td style="white-space:nowrap">초당 약 8,000건을 30초 동안 보낸 부하 시험</td><td>모든 요청을 오류 없이 처리하고 응답 시간 p99 <strong class="key">80.7ms</strong></td></tr>
+                <tr><td style="white-space:nowrap">처리량</td><td>k6로 초당 8,000건을 30초 동안 요청</td><td>초당 <strong class="key">8,000건</strong>을 오류 없이 처리</td></tr>
+                <tr><td style="white-space:nowrap">Redis 부하</td><td>2만 명이 동시에 요청하는 시험 2회의 Redis CPU</td><td>최대 <strong class="key">52%</strong></td></tr>
+                <tr><td style="white-space:nowrap">캐시 갱신 중단</td><td>갱신을 멈춘 상태에서 새 요청 전송</td><td>대기자보다 먼저 통과한 요청 0건</td></tr>
               </tbody>
             </table></div>
-            <ul class="dot">
-              <li>요청이 늘어도 Redis 조회 횟수는 게이트웨이 수와 갱신 주기로만 정해집니다.</li>
-            </ul>
           </li>
         </ol>
       </article>
@@ -1959,85 +1970,92 @@
       <article class="case" id="cc-4" data-title="kube-chatops 04 · 런북 검색">
         <div class="case-head">
           <div class="num">KUBE-CHATOPS · 04</div>
-          <h3>런북 RAG로 장애 조사의 LLM 호출을 3회에서 1회로 단축</h3>
-          <ul class="outcome"><li>런북과 사건 기록 검색</li><li>벡터 검색과 낱말 검색 결합</li><li>조사의 LLM 호출 3회 → 1회</li></ul>
+          <h3>운영 지식을 조사에 쓰는 런북 검색 도입</h3>
+          <ul class="outcome"><li>조사 한 건의 LLM 호출 3회 → 1회</li><li>조사 1건 비용 $0.153 → $0.067</li></ul>
         </div>
 
         <ol class="steps">
           <li class="step problem">
             <div class="step-label">설계 배경</div>
             <ul class="dot">
-              <li>에이전트는 지표와 로그는 읽지만 "재부팅 뒤 Longhorn 볼륨은 15분쯤 늦게 붙는다"처럼 운영하며 알게 된 내용은 알지 못했습니다.</li>
-              <li>이런 내용은 문서로 남아 있지 않아 에이전트가 조사에 쓸 수 없었습니다.</li>
-              <li>운영 지식은 런북으로 쓰고 끝난 조사는 사건 기록으로 남겨 에이전트가 조사할 때 찾아 쓸 수 있어야 했습니다.</li>
+              <li>에이전트는 지표와 로그를 읽을 수 있지만 장애마다 무엇을 확인해야 하는지는 알지 못했습니다.</li>
+              <li>LLM이 확인할 항목을 정하고 도구로 조회하는 과정을 반복해 조사 한 건에 LLM을 3회 호출했습니다.</li>
             </ul>
           </li>
 
           <li class="step trace">
             <div class="step-label">설계 판단</div>
+
+            <h4>① LLM에 운영 지식을 전달하는 방법</h4>
+            <ul class="dot">
+              <li>운영 지식은 장애마다 증상과 확인할 항목과 조치를 적은 런북으로 정리했습니다.</li>
+            </ul>
             <div class="tbl"><table>
-              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
               <tbody>
-                <tr><td style="white-space:nowrap">런북 전달</td><td class="pick">조사에 맞는 런북만 검색해 붙임</td><td>전부 프롬프트에 넣으면 토큰 비용이 들고 고칠 때마다 캐시가 깨짐</td></tr>
-                <tr><td style="white-space:nowrap">검색 방식</td><td class="pick">벡터 검색과 낱말 검색을 함께 사용</td><td>벡터 검색만으로는 알림 이름 같은 고유 낱말을 놓침</td></tr>
-                <tr><td style="white-space:nowrap">임베딩</td><td class="pick">클러스터 안에서 CPU로 계산</td><td>외부 API는 비용이 들고 문서가 밖으로 나감</td></tr>
-                <tr><td style="white-space:nowrap">저장소</td><td class="pick">쓰고 있던 PostgreSQL에 pgvector</td><td>문서 수십 개에 전용 벡터 DB는 과함</td></tr>
-                <tr><td style="white-space:nowrap">런북 배포</td><td class="pick">서버 이미지에 포함</td><td>따로 올리면 리뷰와 서명 없이 내용이 바뀔 수 있음</td></tr>
+                <tr><td style="white-space:nowrap">런북 전체를 시스템 프롬프트에 포함</td><td>무관한 런북까지 매번 토큰 비용이 들고 고칠 때마다 프롬프트 캐시가 무효화됨</td></tr>
+                <tr><td style="white-space:nowrap">LLM이 조사 중에 도구로 검색</td><td>검색할 때마다 LLM 호출이 한 번 늘고 LLM이 검색하지 않고 넘어갈 수 있음</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">LLM 호출 전에 검색해 프롬프트에 포함</td><td class="pick">LLM 호출을 늘리지 않고 알림에 맞는 런북만 항상 전달</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>② 런북 검색 방식</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">벡터 검색</td><td>표현이 달라도 뜻이 비슷한 런북을 찾지만 알림 이름 같은 고유 낱말은 놓침</td></tr>
+                <tr><td style="white-space:nowrap">낱말 검색</td><td>고유 낱말은 정확히 찾지만 런북과 표현이 다른 질문은 놓침</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">두 검색의 순위 결합</td><td class="pick">고유 낱말과 표현이 다른 질문을 모두 찾음</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>③ LLM에 전달하는 범위</h4>
+            <ul class="dot">
+              <li>검색된 구역만 전달한 조사 18건 중 에이전트가 런북 전문을 다시 읽은 조사는 2건뿐이었습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">검색된 구역만 전달</td><td>토큰은 적게 들지만 알림 문구와 비슷한 증상 구역만 전달됨</td></tr>
+                <tr><td style="white-space:nowrap">런북 전체 전달</td><td>확인할 항목과 조치까지 전달되지만 LLM이 조회를 따로 요청해야 함</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">런북 전체와 확인 조회 결과 전달</td><td class="pick">LLM이 조회를 요청하지 않고 바로 원인을 판단</td></tr>
               </tbody>
             </table></div>
           </li>
 
           <li class="step solve">
             <div class="step-label">구현</div>
-            <figure class="codefig">
-<pre class="code"><code>런북과 사건 기록 → 제목 단위로 나눠 임베딩 → PostgreSQL에 저장
-질의 → 뜻이 비슷한 구역 + 같은 낱말이 든 구역 → 순위를 합쳐 상위 문서</code></pre>
-              <figcaption>런북과 사건 기록을 저장하고 두 가지 검색으로 찾는 흐름</figcaption>
-            </figure>
 
-            <h4>① 저장과 검색</h4>
+            <h4>① 런북 저장</h4>
             <ul class="dot">
               <li>런북은 장애마다 증상, 확인, 원인, 조치 순서로 쓰고 실제 알림 이름과 조회 쿼리를 적었습니다.</li>
-              <li>런북은 서버가 뜰 때 바뀐 것만 다시 임베딩하고 사건 기록은 조사가 끝난 직후 저장하게 했습니다.</li>
-              <li>벡터 검색과 낱말 검색의 순위를 합쳐 두 검색에서 모두 위에 있는 문서가 먼저 나오게 했습니다.</li>
-              <li>시간 순서를 묻는 질문은 비슷한 글을 찾는 검색으로 답할 수 없어 사건 기록을 최신순으로 돌려주는 조회를 따로 뒀습니다.</li>
+              <li>런북을 제목 단위 구역으로 나눠 multilingual-e5-small 모델로 임베딩하고 쓰고 있던 PostgreSQL에 pgvector로 저장했습니다.</li>
+              <li>임베딩은 ONNX Runtime으로 서버 안에서 CPU로 계산하고 모델 파일을 이미지에 넣어 런북이 외부로 나가지 않게 했습니다.</li>
+              <li>런북마다 내용의 해시를 저장해 서버가 시작할 때 바뀐 런북만 다시 임베딩했습니다.</li>
             </ul>
 
-            <h4>② 조사에 붙이기</h4>
+            <h4>② 검색</h4>
             <ul class="dot">
-              <li>알림이 오면 LLM을 부르기 전에 알림 이름으로 런북과 같은 알림의 사건 기록을 찾아 질문에 붙였습니다.</li>
-              <li>알림 이름으로 찾을 때는 알림과 런북의 대응표를 둬 그 알림을 맡은 런북이 항상 먼저 나오게 했습니다.</li>
-              <li>런북은 증거가 아니라 확인할 항목으로 쓰고 원인은 지금 지표와 로그로 확인하게 했습니다.</li>
-              <li>보고서가 참고로 적은 런북과 사건 기록은 그 조사에서 실제로 받은 것과 대조해 없는 것은 "조회 기록 없음"으로 표시했습니다.</li>
+              <li>벡터 검색은 HNSW 색인의 코사인 거리로 하고 낱말 검색은 PostgreSQL 전문 검색으로 했습니다.</li>
+              <li>두 검색의 순위를 쿼리 하나에서 RRF로 합쳐 양쪽에서 모두 순위가 높은 구역이 먼저 나오게 했습니다.</li>
+              <li>런북 머리말의 관련 알림으로 알림과 런북의 대응표를 만들어 알림 이름으로 찾으면 그 알림을 맡은 런북이 1순위로 나오게 했습니다.</li>
             </ul>
 
-            <h4>③ 런북 전체와 확인 조회 결과 붙이기</h4>
+            <h4>③ 조사 전 전달</h4>
             <ul class="dot">
-              <li>저장된 조사 18건 중 런북 전문을 읽은 조사가 2건뿐이어서 검색으로 붙인 구역을 확인해 보니 대부분 증상 구역이었습니다.</li>
-              <li>증상은 알림이 이미 알려 준 내용이라 필요한 확인과 조치가 전달되지 않아 런북 전체를 붙이게 바꿨습니다.</li>
-              <li>런북에 확인 조회를 도구 이름과 인자로 적어 두고 LLM을 부르기 전에 미리 실행해 결과를 함께 붙였습니다.</li>
-              <li>미리 실행하는 조회는 리뷰를 거쳐 서명된 이미지에 든 런북에서만 읽고 읽기 전용 도구만 실행하게 했습니다.</li>
+              <li>알림이 오면 LLM을 호출하기 전에 런북 검색과 같은 알림의 사건 기록 조회를 동시에 실행했습니다.</li>
+              <li>검색된 구역이 속한 런북 전체를 읽어 프롬프트에 넣었습니다.</li>
+              <li>같은 알림이 울린 적이 있으면 재발 횟수와 최근 사건 기록 3건을 함께 넣어 이전 조사의 원인과 조치부터 확인하게 했습니다.</li>
+              <li>런북에 확인 조회를 도구 이름과 인자로 적어 두고 LLM을 호출하기 전에 실행해 결과를 프롬프트에 넣었습니다.</li>
+              <li>확인 조회는 그 알림을 맡은 런북일 때만 실행하고 읽기 전용 도구만 허용했습니다.</li>
             </ul>
           </li>
 
           <li class="step result">
             <div class="step-label">결과</div>
-            <div class="tbl"><table>
-              <thead><tr><th>확인한 것</th><th>결과</th></tr></thead>
-              <tbody>
-                <tr><td>런북을 보지 않은 사람이 쓴 질문 36개</td><td>맞는 런북이 상위 3개 안에 든 비율 0.97</td></tr>
-                <tr><td>알림 이름으로 묻는 질문</td><td>그 알림을 맡은 런북이 모두 1순위</td></tr>
-                <tr><td>지연과 오류 장애 조사의 LLM 호출</td><td><strong class="key">3회 → 1회</strong></td></tr>
-              </tbody>
-            </table></div>
-          </li>
-
-          <li class="step next">
-            <div class="step-label">개선할 점</div>
             <ul class="dot">
-              <li>임베딩 모델 때문에 메모리를 약 1GiB 쓰므로 더 작은 모델로 바꾸고 검색 품질을 다시 재야 합니다.</li>
-              <li>붙일 런북이 없던 알림을 세어 런북이 없는 알림부터 채워야 합니다.</li>
-              <li>사건이 닫히면 사건 기록에서 런북 보완안을 만들어 사람이 검토하게 해야 합니다.</li>
+              <li>지연과 오류 장애 조사의 LLM 호출이 <strong class="key">3회에서 1회</strong>로 줄었습니다.</li>
+              <li>프롬프트 캐시 개선과 함께 적용해 장애 조사 1건 비용이 <strong class="key">$0.153에서 $0.067</strong>로 줄었습니다.</li>
             </ul>
           </li>
         </ol>
