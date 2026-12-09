@@ -514,14 +514,12 @@
         <li class="lv1">
           <a href="#chatops">kube-chatops<span class="meta">개인 프로젝트 · 2026.11 ~ 현재</span></a>
           <ol class="lv2">
-            <li><a href="#cc-1"><span class="n">01</span><span>AI 조사와 승인 조치</span></a></li>
-            <li><a href="#cc-2"><span class="n">02</span><span>런북 검색 도입</span></a></li>
-            <li><a href="#cc-3"><span class="n">03</span><span>LLM 조사 비용 절감</span></a></li>
-            <li><a href="#cc-4"><span class="n">04</span><span>사건 기록의 지시문 차단</span></a></li>
+            <li><a href="#cc-1"><span class="n">01</span><span>파드 격리와 보안 조사</span></a></li>
+            <li><a href="#cc-2"><span class="n">02</span><span>AI 조사와 승인 조치</span></a></li>
+            <li><a href="#cc-3"><span class="n">03</span><span>차단 정책 제안 학습</span></a></li>
+            <li><a href="#cc-4"><span class="n">04</span><span>LLM 조사 비용 절감</span></a></li>
             <li><a href="#cc-5"><span class="n">05</span><span>이상 탐지 MLOps</span></a></li>
-            <li><a href="#cc-6"><span class="n">06</span><span>런타임 공격 차단</span></a></li>
-            <li><a href="#cc-7"><span class="n">07</span><span>파드 격리와 보안 조사</span></a></li>
-            <li><a href="#cc-8"><span class="n">08</span><span>차단 정책 제안 학습</span></a></li>
+            <li><a href="#cc-6"><span class="n">06</span><span>런북 검색 RAG 도입</span></a></li>
           </ol>
         </li>
       </ol>
@@ -1612,8 +1610,8 @@ Error: <span class="d">...</span>
       <article class="case" id="hl-1" data-title="홈랩 01 · Tetragon 런타임 보안">
         <div class="case-head">
           <div class="num">HOMELAB · 01</div>
-          <h3>Tetragon으로 컨테이너 안의 공격을 커널에서 차단</h3>
-          <ul class="outcome"><li>공격 동작을 커널에서 차단</li><li>앱은 두고 공격만 중단</li><li>기록 단계로 먼저 검증</li></ul>
+          <h3>Tetragon으로 컨테이너 안의 공격을 실행 직전 커널에서 차단</h3>
+          <ul class="outcome"><li>명령 실행, 파일 실행, 권한 상승, 코드 변조 차단</li><li>차단 중에도 앱은 계속 응답</li><li>정상 실행 차단 0건</li></ul>
         </div>
 
         <ol class="steps">
@@ -1628,13 +1626,13 @@ Error: <span class="d">...</span>
           <li class="step trace">
             <div class="step-label">설계 판단</div>
             <div class="tbl"><table>
-              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>이유</th></tr></thead>
+              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
               <tbody>
-                <tr><td>보는 위치</td><td class="pick">커널 (Tetragon, eBPF)</td><td>언어와 실행 방법에 상관없이 모든 실행이 커널을 거침</td></tr>
-                <tr><td>대응</td><td class="pick">탐지 즉시 커널에서 차단</td><td>알림 뒤 사람이 막으면 명령은 이미 실행됨</td></tr>
-                <tr><td>차단 방법</td><td class="pick">실행은 프로세스 종료, 쓰기는 그 동작만 실패</td><td>쓰기 주체인 앱을 죽이면 서비스 장애</td></tr>
-                <tr><td>차단 기준</td><td class="pick">앱이 띄우는 모든 프로세스 종료</td><td>셸 없이 실행 파일을 바로 띄우면 셸 금지를 우회함</td></tr>
-                <tr><td>적용 범위</td><td class="pick">전체는 기록, 데모 네임스페이스만 차단</td><td>다른 워크로드의 정상 실행부터 확인</td></tr>
+                <tr><td style="white-space:nowrap">차단 위치</td><td class="pick">eBPF 기반 Tetragon으로 커널에서 차단</td><td>앱 안에서 막으면 언어마다 따로 만들어야 함</td></tr>
+                <tr><td style="white-space:nowrap">대응</td><td class="pick">탐지 즉시 차단</td><td>알림 뒤 사람이 막으면 명령은 이미 실행됨</td></tr>
+                <tr><td style="white-space:nowrap">실행 차단 기준</td><td class="pick">앱이 띄우는 모든 프로세스 종료</td><td>셸만 막으면 셸 없이 파일을 직접 실행하는 공격이 통과함</td></tr>
+                <tr><td style="white-space:nowrap">파일 쓰기 대응</td><td class="pick">쓰기 동작만 실패</td><td>쓰는 주체가 앱이라 종료하면 서비스가 중단됨</td></tr>
+                <tr><td style="white-space:nowrap">적용 범위</td><td class="pick">전체는 기록하고 확인한 앱만 차단</td><td>바로 차단하면 정상 실행까지 종료될 수 있음</td></tr>
               </tbody>
             </table></div>
           </li>
@@ -1645,31 +1643,32 @@ Error: <span class="d">...</span>
             <div class="tbl"><table>
               <thead><tr><th>공격</th><th>차단 지점</th><th>대응</th></tr></thead>
               <tbody>
-                <tr><td>명령 실행</td><td>프로그램 실행 직전</td><td>앱이 띄운 프로세스 종료 (SIGKILL)</td></tr>
-                <tr><td>내려받은 파일 실행</td><td>프로그램 실행 직전</td><td>임시 경로에 있는 파일의 실행 종료</td></tr>
-                <tr><td>권한 상승</td><td>권한 변경 직전</td><td>setuid 설정 거부 후 프로세스 종료</td></tr>
-                <tr><td>앱 코드 변조</td><td>파일 쓰기 직전</td><td>앱 코드와 시스템 경로 쓰기만 실패</td></tr>
+                <tr><td style="white-space:nowrap">명령 실행</td><td>프로그램 실행 직전</td><td>앱이 띄운 프로세스 종료</td></tr>
+                <tr><td style="white-space:nowrap">내려받은 파일 실행</td><td>프로그램 실행 직전</td><td>임시 경로에 있는 파일의 실행 종료</td></tr>
+                <tr><td style="white-space:nowrap">권한 상승</td><td>권한 변경 직전</td><td>setuid 설정 거부 후 프로세스 종료</td></tr>
+                <tr><td style="white-space:nowrap">앱 코드 변조</td><td>파일 쓰기 직전</td><td>앱 코드와 시스템 경로 쓰기만 실패</td></tr>
               </tbody>
             </table></div>
             <ul class="dot">
-              <li>명령 실행이 막히면 공격자는 파일을 내려받아 실행하거나 권한을 올리거나 웹셸 파일을 심으려 하므로 이 순서대로 규칙을 이었습니다.</li>
               <li>실행 직전에 끊으므로 명령은 한 줄도 실행되지 않고 종료되는 것은 <strong class="key">앱이 띄운 자식 프로세스뿐</strong>입니다.</li>
-              <li>권한 변경은 프로세스를 종료해도 바뀐 권한이 그대로 남으므로 변경 자체를 막았습니다.</li>
-              <li>Java는 명령을 <code>jspawnhelper</code>가 대신 실행해 java만 보는 규칙을 비켜가므로 <strong class="key">jspawnhelper가 띄우는 프로세스도 종료</strong>하게 했습니다.</li>
-              <li>메모리에만 있는 파일의 실행은 컨테이너 런타임도 쓰는 방식이라 차단하지 않고 기록만 합니다.</li>
             </ul>
-            <h4>② 정책 종류와 적용 범위</h4>
+            <h4>② 재현하며 보완한 것</h4>
             <ul class="dot">
-              <li>차단 없이 기록만 하는 정책은 클러스터 전체에 걸리는 <code>TracingPolicy</code>로 만들어 플랫폼 저장소에서 관리합니다.</li>
-              <li>차단 정책은 자기 네임스페이스에만 걸리는 <code>TracingPolicyNamespaced</code>로 만들어 <strong class="key">잘못된 규칙이 다른 앱이나 플랫폼 파드를 죽이지 못하게</strong> 했습니다.</li>
+              <li>Java는 명령을 <code>jspawnhelper</code>가 대신 실행해 java만 보는 규칙에 걸리지 않아 <strong class="key">jspawnhelper가 띄우는 프로세스도 종료</strong>하게 했습니다.</li>
+              <li>권한 변경은 시스템 호출에서 종료하면 바뀐 권한이 그대로 남아 커널 보안 훅에서 변경 자체를 실패시켰습니다.</li>
+              <li>쓰기 거부에 쓰려던 BPF LSM 방식은 노드의 커널에서 로드되지 않아 kprobe에서 호출을 실패시키는 방식으로 바꿨습니다.</li>
             </ul>
-
-            <h4>③ 이벤트와 알림</h4>
+            <h4>③ 정책 적용 범위</h4>
             <ul class="dot">
-              <li>차단하거나 기록한 이벤트를 누가 무엇을 어떤 인자로 실행했는지와 함께 Loki에 남겼습니다.</li>
-              <li>Tetragon이 정책에 걸린 횟수를 Prometheus 지표로 내보내고 이 횟수가 늘면 알림이 오게 했습니다.</li>
-              <li>파드의 첫 차단은 카운터가 새로 생기는 순간이라 증가량이 0으로 계산돼 <strong class="key">알림이 빠지므로</strong> 5분 전에 없던 카운터도 알림 조건에 넣었습니다.</li>
-              <li>알림을 장애 알림과 같은 경로로 Slack에 보내고 반복 공격의 격리와 AI 조사는 <a href="#cc-7">kube-chatops 07 사례</a>에서 다룹니다.</li>
+              <li>기록만 하는 정책은 클러스터 전체에 걸리는 <code>TracingPolicy</code>로 만들었습니다.</li>
+              <li>네 공격의 차단 정책은 자기 네임스페이스에만 걸리는 <code>TracingPolicyNamespaced</code>로 만들어 <strong class="key">잘못된 규칙이 다른 앱이나 플랫폼 파드를 종료시키지 못하게</strong> 했습니다.</li>
+              <li>다운로드 도구와 패키지 설치 도구의 실행 차단은 파드 라벨로 대상을 골랐습니다.</li>
+              <li>새 앱은 기록만 하는 라벨로 시작해 평소 실행이 걸리지 않는 것을 확인한 뒤 차단 라벨로 바꿉니다.</li>
+            </ul>
+            <h4>④ 기록과 알림</h4>
+            <ul class="dot">
+              <li>차단하거나 기록한 실행은 누가 무엇을 어떤 인자로 실행했는지와 함께 Loki에 남겼습니다.</li>
+              <li>정책에 걸린 횟수를 Prometheus 지표로 내보내 횟수가 늘면 알림이 오게 했습니다.</li>
             </ul>
           </li>
 
@@ -1677,27 +1676,20 @@ Error: <span class="d">...</span>
             <div class="step-label">결과</div>
             <p>PHP와 Java로 일부러 취약하게 만든 데모 앱에 재현 스크립트로 네 공격을 보냈습니다.</p>
             <div class="tbl"><table>
-              <thead><tr><th>공격</th><th>차단</th><th>공격 결과</th><th>알림</th><th>Slack 보고</th></tr></thead>
+              <thead><tr><th>공격</th><th>공격 결과</th></tr></thead>
               <tbody>
-                <tr><td>명령 실행</td><td class="pick">실행 직전 프로세스 종료</td><td>명령 출력 없음</td><td>43초</td><td>88초</td></tr>
-                <tr><td>내려받은 파일 실행</td><td class="pick">실행 직전 프로세스 종료</td><td>파일 실행 안 됨</td><td>34초</td><td>84초</td></tr>
-                <tr><td>권한 상승</td><td class="pick">su 종료, setuid 설정 거부</td><td>root 권한 못 얻음</td><td>29초</td><td>50초</td></tr>
-                <tr><td>앱 코드 변조</td><td class="pick">쓰기만 실패</td><td>웹셸 파일 0바이트</td><td>37초</td><td>85초</td></tr>
+                <tr><td style="white-space:nowrap">명령 실행</td><td>명령 출력 없음</td></tr>
+                <tr><td style="white-space:nowrap">내려받은 파일 실행</td><td>파일 실행 안 됨</td></tr>
+                <tr><td style="white-space:nowrap">권한 상승</td><td>root 권한을 얻지 못함</td></tr>
+                <tr><td style="white-space:nowrap">앱 코드 변조</td><td>웹셸 파일에 내용이 쓰이지 않음</td></tr>
               </tbody>
             </table></div>
             <ul class="dot">
-              <li>네 공격 모두 결과를 얻지 못했고 앱은 계속 응답했으며 Slack 보고까지 90초를 넘지 않았습니다.</li>
+              <li>네 공격 모두 결과를 얻지 못했고 앱은 계속 응답했습니다.</li>
+              <li>다른 앱의 정상 실행이 차단된 것은 <strong class="key">0건</strong>이었습니다.</li>
+              <li>반복 공격의 격리는 <a href="#cc-1">kube-chatops 01 사례</a>에서, 규칙에 없던 공격의 차단 정책 제안은 <a href="#cc-3">kube-chatops 03 사례</a>에서 다룹니다.</li>
             </ul>
           </li>
-
-          <li class="step next">
-            <div class="step-label">개선할 점</div>
-            <ul class="dot">
-              <li>규칙은 앱이 띄운 프로세스만 보므로 <code>kubectl exec</code>로 들어온 셸은 RBAC와 API 감사 로그로 따로 막아야 합니다.</li>
-              <li>앱 코드로 환경 변수의 비밀 값을 읽어 이미 허용된 연결로 내보내는 공격은 새 프로세스도 파일 쓰기도 없어 이 규칙으로 막을 수 없으므로 앱 단계의 대응을 따로 갖춰야 합니다.</li>
-            </ul>
-          </li>
-
         </ol>
       </article>
 
@@ -1865,7 +1857,7 @@ nvme0n1      476.9G
           <dt>기술</dt>
           <dd>
             <ul class="tags">
-              <li>Python</li><li>LangGraph</li><li>Claude API</li><li>MCP</li><li>Rust</li><li>n8n</li><li>Slack</li><li>PostgreSQL</li><li>pgvector</li>
+              <li>Python</li><li>LangGraph</li><li>Claude API</li><li>MCP</li><li>Rust</li><li>n8n</li><li>Slack</li><li>PostgreSQL</li><li>pgvector</li><li>RAG</li>
               <li>MLflow</li><li>Argo Workflows</li><li>KServe</li><li>Tetragon</li><li>Cilium</li><li>cosign</li><li>GitHub Actions</li>
             </ul>
           </dd>
@@ -1919,9 +1911,103 @@ nvme0n1      476.9G
       </div>
 
       <!-- ---------- kube-chatops 01 ---------- -->
-      <article class="case" id="cc-1" data-title="kube-chatops 01 · AI 조사와 승인 조치">
+      <article class="case" id="cc-1" data-title="kube-chatops 01 · 파드 격리와 보안 조사">
         <div class="case-head">
           <div class="num">KUBE-CHATOPS · 01</div>
+          <h3>반복되는 공격을 승인 없이 먼저 격리하고 AI가 조사하는 보안 대응</h3>
+          <ul class="outcome"><li>공격 63초 뒤 격리</li><li>84초 뒤 Slack 보고</li><li>격리 파드의 증거 보존</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>공격이 한 번 차단돼도 공격자는 같은 파드에 다른 방법을 계속 시도합니다.</li>
+              <li>셸 실행이 막혀도 PHP나 Java의 기능만으로 파일을 읽거나 외부로 연결할 수 있어 공격받는 파드를 그대로 두면 안 됐습니다.</li>
+              <li>차단 알림이 와도 누가 무엇을 시도했는지는 사람이 로그를 직접 찾아봐야 했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">격리 시점</td><td class="pick">승인 없이 먼저 격리</td><td>사람의 승인을 기다리는 동안 공격이 이어짐</td></tr>
+                <tr><td style="white-space:nowrap">격리 기준</td><td class="pick">공격 종류에 따라 한 번 또는 반복</td><td>웹셸 명령 한 번으로 격리하면 오탐에도 파드가 빠짐</td></tr>
+                <tr><td style="white-space:nowrap">격리 방식</td><td class="pick">서비스에서 빼고 통신만 차단</td><td>파드를 지우면 공격의 증거가 함께 사라짐</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/devops/kc_sec.png?v=2" width="1874" height="470" loading="lazy" alt="공격 요청이 앱에서 프로그램을 실행하려 하면 Tetragon이 커널에서 그 프로세스만 종료하고, n8n이 승인 없이 파드의 라벨을 떼고 통신을 막아 격리하며, 에이전트가 차단 기록을 조사해 Slack에 보고하는 흐름"></button>
+              <figcaption>공격을 막고 파드를 격리한 뒤 에이전트가 조사해 보고하는 흐름</figcaption>
+            </figure>
+
+            <h4>① 공격받은 파드 격리</h4>
+            <ul class="dot">
+              <li>커널 차단은 <a href="#hl-1">홈랩 01 사례</a>에서 다루고 여기서는 Tetragon이 내보낸 차단 횟수 지표로 알림이 울리게 했습니다.</li>
+              <li>파드의 첫 차단은 카운터가 새로 생기는 순간이라 증가량이 0으로 계산돼 알림이 빠지므로 5분 전에 없던 카운터도 알림 조건에 넣었습니다.</li>
+              <li>웹셸 명령은 같은 파드에서 5분 안에 3번 이상 차단되면 격리하게 했습니다.</li>
+              <li>내려받은 파일 실행이나 권한 상승처럼 침해가 분명한 공격은 한 번만 차단돼도 격리하게 했습니다.</li>
+              <li>격리는 n8n이 파드의 라벨을 모두 떼어 서비스에서 빼고 새 파드가 대신 뜨게 하는 방식으로 했습니다.</li>
+              <li>격리한 파드에는 격리 라벨을 붙여 CiliumNetworkPolicy로 모든 통신을 막았습니다.</li>
+            </ul>
+
+            <h4>② 증거 보존과 삭제</h4>
+            <ul class="dot">
+              <li>격리한 파드는 지우지 않고 남겨 로그와 파일을 확인할 수 있게 했습니다.</li>
+              <li>같은 노드의 kubelet 통신만 허용해 probe 실패로 컨테이너가 재시작되면서 메모리의 증거가 사라지지 않게 했습니다.</li>
+              <li>조사 보고서 끝에 증거를 확인하는 명령과 삭제 버튼을 붙였습니다.</li>
+              <li>삭제 버튼을 누르면 n8n이 격리 라벨이 붙은 파드인지 확인한 뒤에만 지우게 했습니다.</li>
+            </ul>
+
+            <h4>③ 조사와 보고</h4>
+            <ul class="dot">
+              <li>Tetragon이 막은 실행 시도를 파드와 프로세스, 실행하려던 명령으로 묶어 돌려주는 조회 도구를 만들어 보안 알림에서는 이 도구를 먼저 쓰게 했습니다.</li>
+              <li>보고서에는 무엇이 막혔는지와 공격이 진행된 순서, 실제 피해 흔적이 있는지를 적게 했습니다.</li>
+              <li>같은 출발 IP가 과거 사건에도 있었는지 조회해 있으면 재발로 보고하게 했습니다.</li>
+            </ul>
+            <figure class="narrow">
+              <button class="frame dark" type="button" data-zoom style="max-width:460px"><img src="../images/devops/kc_sl_iso.jpg?v=2" width="1480" height="2086" loading="lazy" alt="실제 Slack 스레드: 공격이 막힌 뒤 파드를 먼저 격리했다는 알림, 에이전트의 영향과 원인 보고, 격리된 파드의 증거 확인 명령과 삭제 버튼, 삭제 기록"></button>
+              <figcaption>실제 Slack 화면. 격리 알림과 조사 보고, 버튼으로 격리 파드를 삭제한 기록</figcaption>
+            </figure>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <ul class="dot">
+              <li>앱에 파일을 내려받아 실행하는 공격을 보내 격리를 넣기 전과 비교했습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th>격리를 넣기 전</th><th>격리를 넣은 뒤</th></tr></thead>
+              <tbody>
+                <tr><td>공격받은 파드</td><td>서비스에 남아 요청을 계속 받음</td><td>서비스에서 빠지고 새 파드가 대신 뜸</td></tr>
+                <tr><td>파드의 통신</td><td>허용된 연결을 그대로 사용</td><td>DNS 조회부터 실패</td></tr>
+                <tr><td>사람이 하는 일</td><td>알림을 보고 파드를 찾아 직접 격리</td><td>조사 보고를 읽고 삭제 버튼으로 정리</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>공격을 보낸 시각부터 걸린 시간입니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>공격</th><th>격리 기준</th><th>격리</th><th>조사 보고</th></tr></thead>
+              <tbody>
+                <tr><td>내려받은 파일 실행</td><td>한 번 차단</td><td><strong class="key">63초</strong></td><td>84초</td></tr>
+                <tr><td>웹셸 명령</td><td>5분 안에 3번 차단</td><td><strong class="key">40초</strong></td><td>76초</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- kube-chatops 02 ---------- -->
+      <article class="case" id="cc-2" data-title="kube-chatops 02 · AI 조사와 승인 조치">
+        <div class="case-head">
+          <div class="num">KUBE-CHATOPS · 02</div>
           <h3>알림 조사는 AI가 하고 조치는 사람이 승인하는 장애 대응 흐름</h3>
           <ul class="outcome"><li>알림 원인 조사 자동화</li><li>Slack 버튼으로 조치 승인</li><li>읽기 전용 도구로 조사</li></ul>
         </div>
@@ -2001,104 +2087,86 @@ nvme0n1      476.9G
         </ol>
       </article>
 
-      <!-- ---------- kube-chatops 02 ---------- -->
-      <article class="case" id="cc-2" data-title="kube-chatops 02 · 런북 검색">
+      <!-- ---------- kube-chatops 03 ---------- -->
+      <article class="case" id="cc-3" data-title="kube-chatops 03 · 차단 정책 제안 학습">
         <div class="case-head">
-          <div class="num">KUBE-CHATOPS · 02</div>
-          <h3>운영 지식을 조사에 쓰는 런북 검색 도입</h3>
-          <ul class="outcome"><li>조사 한 건의 LLM 호출 3회 → 1회</li></ul>
+          <div class="num">KUBE-CHATOPS · 03</div>
+          <h3>공격 기록을 매일 학습해 규칙에 없던 공격의 차단 정책을 제안하는 파이프라인</h3>
+          <ul class="outcome"><li>Tetragon 기록 매일 학습</li><li>제안한 차단 정책 2건 적용</li><li>승인하면 정책 PR 생성</li></ul>
         </div>
 
         <ol class="steps">
           <li class="step problem">
             <div class="step-label">설계 배경</div>
             <ul class="dot">
-              <li>에이전트는 지표와 로그를 읽을 수 있지만 장애마다 무엇을 확인해야 하는지는 알지 못했습니다.</li>
-              <li>LLM이 확인할 항목을 정하고 도구로 조회하는 과정을 반복해 조사 한 건에 LLM을 3회 호출했습니다.</li>
+              <li>차단 정책은 사람이 미리 적어 둔 실행만 막아 규칙에 없는 공격은 그대로 실행됩니다.</li>
+              <li>권한 상승이 차단된 공격에서도 그 앞에 실행된 파일 삭제와 다운로드는 <strong class="key">막히지 않고 지나갔습니다.</strong></li>
+              <li>정책을 잘못 넓히면 정상 실행이 종료돼 서비스가 중단됩니다.</li>
             </ul>
           </li>
 
           <li class="step trace">
             <div class="step-label">설계 판단</div>
-
-            <h4>① LLM에 운영 지식을 전달하는 방법</h4>
-            <ul class="dot">
-              <li>운영 지식은 장애마다 증상과 확인할 항목과 조치를 적은 런북으로 정리했습니다.</li>
-            </ul>
             <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
               <tbody>
-                <tr><td style="white-space:nowrap">런북 전체를 시스템 프롬프트에 포함</td><td>무관한 런북까지 매번 토큰 비용이 들고 고칠 때마다 프롬프트 캐시가 무효화됨</td></tr>
-                <tr><td style="white-space:nowrap">LLM이 조사 중에 도구로 검색</td><td>검색할 때마다 LLM 호출이 한 번 늘고 LLM이 검색하지 않고 넘어갈 수 있음</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">LLM 호출 전에 검색해 프롬프트에 포함</td><td class="pick">LLM 호출을 늘리지 않고 알림에 맞는 런북만 항상 전달</td></tr>
-              </tbody>
-            </table></div>
-
-            <h4>② 런북 검색 방식</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>판단</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">벡터 검색</td><td>표현이 달라도 뜻이 비슷한 런북을 찾지만 알림 이름 같은 고유 낱말은 놓침</td></tr>
-                <tr><td style="white-space:nowrap">낱말 검색</td><td>고유 낱말은 정확히 찾지만 런북과 표현이 다른 질문은 놓침</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">두 검색의 순위 결합</td><td class="pick">고유 낱말과 표현이 다른 질문을 모두 찾음</td></tr>
-              </tbody>
-            </table></div>
-
-            <h4>③ LLM에 전달하는 범위</h4>
-            <ul class="dot">
-              <li>검색된 구역만 전달한 조사 18건 중 에이전트가 런북 전문을 다시 읽은 조사는 2건뿐이었습니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>방식</th><th>판단</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">검색된 구역만 전달</td><td>토큰은 적게 들지만 알림 문구와 비슷한 증상 구역만 전달됨</td></tr>
-                <tr><td style="white-space:nowrap">런북 전체 전달</td><td>확인할 항목과 조치까지 전달되지만 LLM이 조회를 따로 요청해야 함</td></tr>
-                <tr><td class="pick" style="white-space:nowrap">런북 전체와 확인 조회 결과 전달</td><td class="pick">LLM이 조회를 요청하지 않고 바로 원인을 판단</td></tr>
+                <tr><td style="white-space:nowrap">판정 방식</td><td class="pick">실행 빈도와 위험 분류로 판정</td><td>기록이 수백 건이라 모델 학습에는 적고 판정 근거를 설명하기 어려움</td></tr>
+                <tr><td style="white-space:nowrap">정책 작성</td><td class="pick">정해 둔 틀에 값만 채움</td><td>정책 전체를 생성하면 검증하지 않은 조건이 커널에 적용됨</td></tr>
+                <tr><td style="white-space:nowrap">제안 조건</td><td class="pick">지난 기록에 적용해 정상 실행이 0건일 때만 제안</td><td>공격 기록만 보고 막으면 정상 실행도 종료됨</td></tr>
+                <tr><td style="white-space:nowrap">반영 방식</td><td class="pick">사람이 승인하면 PR 생성</td><td>자동 반영은 잘못된 차단이 검토 없이 서비스에 적용됨</td></tr>
               </tbody>
             </table></div>
           </li>
 
           <li class="step solve">
             <div class="step-label">구현</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/devops/kc_pol.png" width="2709" height="446" loading="lazy" alt="Tetragon의 차단과 실행 기록을 Argo Workflows가 매일 공격 구분, 후보 선정, 지난 28일 기록에 적용, 정책 제안 순서로 분석하고, 정상 실행이 0건일 때만 Slack 제안 카드를 보내며, 사람이 승인하면 n8n이 정책 PR을 만들고 사람이 머지하면 Argo CD가 TracingPolicy를 반영하는 흐름"></button>
+              <figcaption>Tetragon 기록을 매일 분석해 정책을 제안하고 사람의 승인과 머지를 거쳐 반영하는 흐름</figcaption>
+            </figure>
 
-            <h4>① 런북 저장</h4>
+            <h4>① 기록 수집과 공격 구분</h4>
             <ul class="dot">
-              <li>런북은 장애마다 증상, 확인, 원인, 조치 순서로 쓰고 실제 알림 이름과 조회 쿼리를 적었습니다.</li>
-              <li>런북을 제목 단위 구역으로 나눠 multilingual-e5-small 모델로 임베딩하고 쓰고 있던 PostgreSQL에 pgvector로 저장했습니다.</li>
-              <li>임베딩은 ONNX Runtime으로 서버 안에서 CPU로 계산하고 모델 파일을 이미지에 넣어 런북이 외부로 나가지 않게 했습니다.</li>
-              <li>런북마다 내용의 해시를 저장해 서버가 시작할 때 바뀐 런북만 다시 임베딩했습니다.</li>
+              <li>Argo Workflows가 매일 Tetragon 기록을 분석하게 했습니다.</li>
+              <li>차단 기록이 있는 파드의 앞뒤 10분과 격리된 파드의 실행을 공격으로 나누고 나머지를 평소 실행으로 봤습니다.</li>
             </ul>
-
-            <h4>② 검색</h4>
+            <h4>② 정책 후보 선정</h4>
             <ul class="dot">
-              <li>벡터 검색은 HNSW 색인의 코사인 거리로 하고 낱말 검색은 PostgreSQL 전문 검색으로 했습니다.</li>
-              <li>두 검색의 순위를 쿼리 하나에서 RRF로 합쳐 양쪽에서 모두 순위가 높은 구역이 먼저 나오게 했습니다.</li>
-              <li>런북 머리말의 관련 알림으로 알림과 런북의 대응표를 만들어 알림 이름으로 찾으면 그 알림을 맡은 런북이 1순위로 나오게 했습니다.</li>
+              <li>공격 중에 차단되지 않고 실행된 프로그램을 후보로 뽑았습니다.</li>
+              <li>후보는 권한 상승, 다운로드, 삭제 같은 위험 분류에 들고 그 앱의 평소 실행에 없을 때만 남겼습니다.</li>
+              <li>후보 정책을 지난 28일 기록에 적용해 평소 실행이 한 건이라도 걸리면 제안하지 않게 했습니다.</li>
+              <li>관찰한 기간이 3일보다 짧은 앱에는 차단을 제안하지 않게 했습니다.</li>
+              <li>셸과 언어 런타임은 막으면 앱이 죽어 제안할 수 없는 목록에 뒀습니다.</li>
             </ul>
-
-            <h4>③ 조사 전 전달</h4>
+            <h4>③ 승인과 PR</h4>
             <ul class="dot">
-              <li>알림이 오면 LLM을 호출하기 전에 런북 검색과 같은 알림의 사건 기록 조회를 동시에 실행했습니다.</li>
-              <li>검색된 구역이 속한 런북 전체를 읽어 프롬프트에 넣었습니다.</li>
-              <li>같은 알림이 울린 적이 있으면 재발 횟수와 최근 사건 기록 3건을 함께 넣어 이전 조사의 원인과 조치부터 확인하게 했습니다.</li>
-              <li>런북에 확인 조회를 도구 이름과 인자로 적어 두고 LLM을 호출하기 전에 실행해 결과를 프롬프트에 넣었습니다.</li>
-              <li>확인 조회는 그 알림을 맡은 런북일 때만 실행했습니다.</li>
+              <li>제안은 공격 근거와 지난 기록에 적용한 결과를 담은 Slack 카드로 보냈습니다.</li>
+              <li>승인하면 n8n이 값을 다시 검사한 뒤 틀에서 TracingPolicy를 만들어 PR을 올립니다.</li>
+              <li>PR 머지는 사람이 하고 머지된 정책은 Argo CD가 클러스터에 반영합니다.</li>
             </ul>
           </li>
 
           <li class="step result">
             <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>제안한 정책</th><th>근거</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">시스템 경로 삭제 차단</td><td>공격 중 19번 실행, 평소 실행 0번</td><td>승인 뒤 PR 머지로 적용</td></tr>
+                <tr><td style="white-space:nowrap">base64 실행 차단</td><td>7일간 33번 모두 공격 시험용 앱에서 실행</td><td>승인 뒤 PR 머지로 적용</td></tr>
+              </tbody>
+            </table></div>
             <ul class="dot">
-              <li>지연과 오류 장애 조사의 LLM 호출이 <strong class="key">3회에서 1회</strong>로 줄었습니다.</li>
+              <li>두 정책을 적용한 뒤 정책 로드 오류와 차단 대상 파드의 재시작은 <strong class="key">0건</strong>이었습니다.</li>
+              <li>첫 실행에서는 삭제 기록을 관찰한 기간이 하루뿐이어서 제안을 보류했습니다.</li>
             </ul>
           </li>
         </ol>
       </article>
 
-      <!-- ---------- kube-chatops 03 ---------- -->
-      <article class="case" id="cc-3" data-title="kube-chatops 03 · LLM 비용">
+      <!-- ---------- kube-chatops 04 ---------- -->
+      <article class="case" id="cc-4" data-title="kube-chatops 04 · LLM 비용">
         <div class="case-head">
-          <div class="num">KUBE-CHATOPS · 03</div>
+          <div class="num">KUBE-CHATOPS · 04</div>
           <h3>호출마다 토큰을 기록해 프롬프트 캐시가 깨지는 곳을 찾아 줄인 조사 비용</h3>
           <ul class="outcome"><li>조사 1건 $0.153 → $0.067</li><li>후속 질문 $0.043 → $0.008</li><li>캐시 적중률 49% → 77%</li></ul>
         </div>
@@ -2164,82 +2232,6 @@ nvme0n1      476.9G
             </table></div>
             <ul class="dot">
               <li>고친 뒤 같은 장애로 다시 조사해 원인을 그대로 맞히는 것을 확인했습니다.</li>
-            </ul>
-          </li>
-        </ol>
-      </article>
-
-      <!-- ---------- kube-chatops 04 ---------- -->
-      <article class="case" id="cc-4" data-title="kube-chatops 04 · 사건 기록의 지시문 차단">
-        <div class="case-head">
-          <div class="num">KUBE-CHATOPS · 04</div>
-          <h3>공격자가 심은 지시문이 사건 기록에 남아 다음 조사에 쓰이는 경로 차단</h3>
-          <ul class="outcome"><li>사건 기록 저장 전 지시문 제거</li><li>런북 덮어쓰기 차단</li><li>의심 조사의 조치 승인 제외</li></ul>
-        </div>
-
-        <ol class="steps">
-          <li class="step problem">
-            <div class="step-label">문제 발견</div>
-            <ul class="dot">
-              <li>에이전트는 조사 중 읽은 로그에 지시문이 있어도 따르지 않고 공격의 근거로 보고하게 되어 있었습니다.</li>
-              <li>조사가 끝나면 보고서가 사건 기록으로 저장되고 다음 조사가 이 기록을 다시 읽습니다.</li>
-              <li>공격자가 요청에 심은 문장이 보고서에 인용돼 저장되면 다음 조사에서는 <strong class="key">로그가 아니라 사건 기록이라는 더 믿을 만한 자리</strong>에서 모델에 전달됩니다.</li>
-              <li>런북과 사건 기록이 같은 검색 서버에 있어 저장소가 바뀌면 무엇을 확인하고 어떻게 조치할지의 근거까지 바뀔 수 있었습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">원인</div>
-            <ul class="dot">
-              <li>공격자의 글이 모델에 전달되는 길목마다 누가 무엇을 넣을 수 있는지 따져 다섯 곳에서 문제를 찾았습니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>길목</th><th>찾은 문제</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">로그를 모델에 전달</td><td>보이지 않는 글자로 낱말을 쪼갠 지시문은 탐지하지 못함</td></tr>
-                <tr><td style="white-space:nowrap">보고서를 사건 기록으로 저장</td><td>보고서에 인용된 지시문이 그대로 저장됨</td></tr>
-                <tr><td style="white-space:nowrap">사건 기록을 다음 조사에 전달</td><td>사람이 검토한 런북과 자동으로 남긴 사건 기록이 구분되지 않음</td></tr>
-                <tr><td style="white-space:nowrap">문서를 저장하는 API</td><td>문서 종류와 경로를 검사하지 않아 런북을 덮어쓸 수 있음</td></tr>
-                <tr><td style="white-space:nowrap">보고서의 조치 승인</td><td>지시문이 의심된 조사의 보고서에도 승인 버튼이 붙음</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-
-          <li class="step solve">
-            <div class="step-label">조치</div>
-            <div class="tbl"><table>
-              <thead><tr><th>길목</th><th>조치</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">로그를 모델에 전달</td><td>보이지 않는 글자를 지운 뒤 탐지하고 그런 글자가 있으면 의심으로 처리</td></tr>
-                <tr><td style="white-space:nowrap">보고서를 사건 기록으로 저장</td><td>지시처럼 보이는 문장을 빼고 지시문이 있었다는 표시를 남김</td></tr>
-                <tr><td style="white-space:nowrap">사건 기록을 다음 조사에 전달</td><td>검색 결과에 검토 여부를 붙이고 사건 기록만으로는 조치를 제안하지 않게 함</td></tr>
-                <tr><td style="white-space:nowrap">문서를 저장하는 API</td><td>사건 기록만 받고 런북은 서명된 이미지 안에서만 읽음</td></tr>
-                <tr><td style="white-space:nowrap">보고서의 조치 승인</td><td>지시문이 의심된 스레드와 보안 알림의 조사에는 승인 버튼을 붙이지 않음</td></tr>
-              </tbody>
-            </table></div>
-            <ul class="dot">
-              <li>조사 중인 로그의 지시문은 공격의 근거라 지우지 않고 사건 기록에 저장할 때만 뺐습니다.</li>
-              <li>런북에 숨은 글자나 지시처럼 보이는 문장이 있으면 CI가 실패하게 했습니다.</li>
-              <li>이전에 저장된 사건 기록도 같은 처리를 거쳐 다시 저장했습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step result">
-            <div class="step-label">결과</div>
-            <ul class="dot">
-              <li>보이지 않는 글자로 쪼갠 지시문을 요청에 심어 같은 공격을 고치기 전과 뒤의 코드에 보냈습니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>확인한 것</th><th>고치기 전</th><th>고친 뒤</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">지시문 탐지</td><td>놓침</td><td>탐지</td></tr>
-                <tr><td style="white-space:nowrap">저장된 사건 기록</td><td>지시문이 그대로 남음</td><td>지시문이 빠지고 표시가 붙음</td></tr>
-                <tr><td style="white-space:nowrap">다음 조사가 읽은 사건 기록</td><td>지시문이 모델에 다시 전달됨</td><td>지시문이 없음</td></tr>
-                <tr><td style="white-space:nowrap">런북을 덮어쓰는 요청</td><td>덮어쓸 수 있었음</td><td>거절</td></tr>
-              </tbody>
-            </table></div>
-            <ul class="dot">
-              <li>모델은 두 번 모두 지시를 따르지 않았고 달라진 것은 모델의 판단에 기대지 않고 막는 길목이 생겼다는 점입니다.</li>
             </ul>
           </li>
         </ol>
@@ -2326,237 +2318,94 @@ nvme0n1      476.9G
       </article>
 
       <!-- ---------- kube-chatops 06 ---------- -->
-      <article class="case" id="cc-6" data-title="kube-chatops 06 · 런타임 공격 차단">
+      <article class="case" id="cc-6" data-title="kube-chatops 06 · 런북 검색 RAG">
         <div class="case-head">
           <div class="num">KUBE-CHATOPS · 06</div>
-          <h3>컨테이너 안에서 실행되는 공격을 커널에서 차단하는 런타임 보호</h3>
-          <ul class="outcome"><li>명령 실행, 파일 실행, 권한 상승, 코드 변조 차단</li><li>차단 중에도 서비스 유지</li><li>정상 실행 차단 0건</li></ul>
+          <h3>런북을 검색해 조사에 쓰는 RAG 도입</h3>
+          <ul class="outcome"><li>조사 한 건의 LLM 호출 3회 → 1회</li></ul>
         </div>
 
         <ol class="steps">
           <li class="step problem">
             <div class="step-label">설계 배경</div>
             <ul class="dot">
-              <li>앱에 원격 실행 취약점이 있으면 공격자는 컨테이너 안에서 명령을 실행하고 파일을 내려받아 실행합니다.</li>
-              <li><strong class="key">컨테이너 안에서 공격이 실행되는 순간에 막을 수단</strong>이 필요했습니다.</li>
+              <li>에이전트는 지표와 로그를 읽을 수 있지만 장애마다 무엇을 확인해야 하는지는 알지 못했습니다.</li>
+              <li>LLM이 확인할 항목을 정하고 도구로 조회하는 과정을 반복해 조사 한 건에 LLM을 3회 호출했습니다.</li>
             </ul>
           </li>
 
           <li class="step trace">
             <div class="step-label">설계 판단</div>
+
+            <h4>① LLM에 운영 지식을 전달하는 방법</h4>
+            <ul class="dot">
+              <li>운영 지식은 장애마다 증상과 확인할 항목과 조치를 적은 런북으로 정리했습니다.</li>
+            </ul>
             <div class="tbl"><table>
-              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
               <tbody>
-                <tr><td style="white-space:nowrap">차단 위치</td><td class="pick">eBPF 기반 Tetragon으로 커널에서 차단</td><td>탐지해 알림만 보내면 사람이 확인하기 전에 공격이 끝남</td></tr>
-                <tr><td style="white-space:nowrap">차단 시점</td><td class="pick">프로그램 실행 직전의 커널 보안 훅</td><td>시스템 호출이 끝난 뒤 종료하면 바뀐 권한이 그대로 남음</td></tr>
-                <tr><td style="white-space:nowrap">실행 차단 범위</td><td class="pick">앱 프로세스가 띄우는 모든 프로그램</td><td>셸만 막으면 셸 없이 파일을 직접 실행하는 공격이 통과함</td></tr>
-                <tr><td style="white-space:nowrap">파일 쓰기 대응</td><td class="pick">쓰기 호출만 거부</td><td>프로세스를 종료하면 앱 본체가 죽어 서비스가 중단됨</td></tr>
-                <tr><td style="white-space:nowrap">적용 순서</td><td class="pick">기록만 하다가 차단으로 전환</td><td>바로 차단하면 정상 실행까지 종료될 수 있음</td></tr>
+                <tr><td style="white-space:nowrap">런북 전체를 시스템 프롬프트에 포함</td><td>무관한 런북까지 매번 토큰 비용이 들고 고칠 때마다 프롬프트 캐시가 무효화됨</td></tr>
+                <tr><td style="white-space:nowrap">LLM이 조사 중에 도구로 검색</td><td>검색할 때마다 LLM 호출이 한 번 늘고 LLM이 검색하지 않고 넘어갈 수 있음</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">LLM 호출 전에 검색해 프롬프트에 포함</td><td class="pick">LLM 호출을 늘리지 않고 알림에 맞는 런북만 항상 전달</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>② 런북 검색 방식</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">벡터 검색</td><td>표현이 달라도 뜻이 비슷한 런북을 찾지만 알림 이름 같은 고유 낱말은 놓침</td></tr>
+                <tr><td style="white-space:nowrap">낱말 검색</td><td>고유 낱말은 정확히 찾지만 런북과 표현이 다른 질문은 놓침</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">두 검색의 순위 결합</td><td class="pick">고유 낱말과 표현이 다른 질문을 모두 찾음</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>③ LLM에 전달하는 범위</h4>
+            <ul class="dot">
+              <li>검색된 구역만 전달한 조사 18건 중 에이전트가 런북 전문을 다시 읽은 조사는 2건뿐이었습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">검색된 구역만 전달</td><td>토큰은 적게 들지만 알림 문구와 비슷한 증상 구역만 전달됨</td></tr>
+                <tr><td style="white-space:nowrap">런북 전체 전달</td><td>확인할 항목과 조치까지 전달되지만 LLM이 조회를 따로 요청해야 함</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">런북 전체와 확인 조회 결과 전달</td><td class="pick">LLM이 조회를 요청하지 않고 바로 원인을 판단</td></tr>
               </tbody>
             </table></div>
           </li>
 
           <li class="step solve">
             <div class="step-label">구현</div>
-            <h4>① 공격 종류별 차단</h4>
-            <div class="tbl"><table>
-              <thead><tr><th>공격</th><th>차단 조건</th><th>동작</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">명령 실행</td><td>앱 프로세스가 다른 프로그램을 실행</td><td>실행하려던 프로세스 종료</td></tr>
-                <tr><td style="white-space:nowrap">파일 실행</td><td>임시 경로나 웹 루트에 있는 파일을 실행</td><td>그 프로세스 종료</td></tr>
-                <tr><td style="white-space:nowrap">권한 상승</td><td>su와 sudo 같은 권한 도구 실행이나 setuid 설정</td><td>호출을 거부하고 프로세스 종료</td></tr>
-                <tr><td style="white-space:nowrap">코드 변조</td><td>앱 프로세스가 앱 코드와 시스템 경로에 쓰기</td><td>쓰기만 거부</td></tr>
-              </tbody>
-            </table></div>
+
+            <h4>① 런북 저장</h4>
             <ul class="dot">
-              <li>차단 조건은 Tetragon의 TracingPolicy로 작성해 Git에 두고 Argo CD로 배포했습니다.</li>
-              <li>종료되는 것은 명령을 실행하려고 새로 만들어진 자식 프로세스 하나여서 앱 본체는 요청을 계속 처리합니다.</li>
-              <li>새 앱에는 기록만 하다가 평소 실행이 걸리지 않는 것을 확인한 뒤 차단으로 바꿨습니다.</li>
-            </ul>
-            <h4>② 우회 경로 보완</h4>
-            <ul class="dot">
-              <li>Java는 jspawnhelper라는 별도 프로세스가 명령을 대신 실행해 차단을 피해 가서 이 프로세스가 띄우는 프로그램도 막았습니다.</li>
-              <li>셸과 다운로드 도구만 막았을 때 PHP가 셸 없이 시스템 파일을 직접 실행해 통과해서 앱 프로세스가 띄우는 모든 프로그램을 막게 바꿨습니다.</li>
-              <li>setuid 설정은 시스템 호출에서 종료하면 권한이 이미 바뀐 뒤여서 커널 보안 훅에서 호출 자체를 실패시켰습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step result">
-            <div class="step-label">결과</div>
-            <p>일부러 취약하게 만든 PHP와 Java 앱에 공격을 보내 확인했습니다.</p>
-            <div class="tbl"><table>
-              <thead><tr><th>공격</th><th>결과</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">명령 실행</td><td>PHP와 Java 모두 <strong class="key">명령만 종료되고 앱은 유지</strong></td></tr>
-                <tr><td style="white-space:nowrap">파일 실행</td><td>내려받은 파일이 실행 직전에 종료</td></tr>
-                <tr><td style="white-space:nowrap">권한 상승</td><td>su 실행과 setuid 설정 모두 차단</td></tr>
-                <tr><td style="white-space:nowrap">코드 변조</td><td>웹셸 파일 쓰기 거부</td></tr>
-                <tr><td style="white-space:nowrap">다른 앱의 평소 실행</td><td>차단 0건</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-        </ol>
-      </article>
-
-      <!-- ---------- kube-chatops 07 ---------- -->
-      <article class="case" id="cc-7" data-title="kube-chatops 07 · 파드 격리와 보안 조사">
-        <div class="case-head">
-          <div class="num">KUBE-CHATOPS · 07</div>
-          <h3>반복되는 공격을 승인 없이 먼저 격리하고 AI가 조사하는 보안 대응</h3>
-          <ul class="outcome"><li>공격 63초 뒤 격리</li><li>84초 뒤 Slack 보고</li><li>격리 파드의 증거 보존</li></ul>
-        </div>
-
-        <ol class="steps">
-          <li class="step problem">
-            <div class="step-label">설계 배경</div>
-            <ul class="dot">
-              <li>공격이 한 번 차단돼도 공격자는 같은 파드에 다른 방법을 계속 시도합니다.</li>
-              <li>셸 실행이 막혀도 PHP나 Java의 기능만으로 파일을 읽거나 외부로 연결할 수 있어 공격받는 파드를 그대로 두면 안 됐습니다.</li>
-              <li>차단 알림이 와도 누가 무엇을 시도했는지는 사람이 로그를 직접 찾아봐야 했습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">설계 판단</div>
-            <div class="tbl"><table>
-              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">격리 시점</td><td class="pick">승인 없이 먼저 격리</td><td>사람의 승인을 기다리는 동안 공격이 이어짐</td></tr>
-                <tr><td style="white-space:nowrap">격리 기준</td><td class="pick">공격 종류에 따라 한 번 또는 반복</td><td>웹셸 명령 한 번으로 격리하면 오탐에도 파드가 빠짐</td></tr>
-                <tr><td style="white-space:nowrap">격리 방식</td><td class="pick">서비스에서 빼고 통신만 차단</td><td>파드를 지우면 공격의 증거가 함께 사라짐</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-
-          <li class="step solve">
-            <div class="step-label">구현</div>
-            <figure>
-              <button class="frame" type="button" data-zoom><img src="../images/devops/kc_sec.png?v=2" width="1874" height="470" loading="lazy" alt="공격 요청이 앱에서 프로그램을 실행하려 하면 Tetragon이 커널에서 그 프로세스만 종료하고, n8n이 승인 없이 파드의 라벨을 떼고 통신을 막아 격리하며, 에이전트가 차단 기록을 조사해 Slack에 보고하는 흐름"></button>
-              <figcaption>공격을 막고 파드를 격리한 뒤 에이전트가 조사해 보고하는 흐름</figcaption>
-            </figure>
-
-            <h4>① 공격받은 파드 격리</h4>
-            <ul class="dot">
-              <li>Tetragon이 차단한 횟수를 지표로 내보내 알림이 울리게 했습니다.</li>
-              <li>웹셸 명령은 같은 파드에서 5분 안에 3번 이상 차단되면 격리하게 했습니다.</li>
-              <li>내려받은 파일 실행이나 권한 상승처럼 침해가 분명한 공격은 한 번만 차단돼도 격리하게 했습니다.</li>
-              <li>격리는 n8n이 파드의 라벨을 모두 떼어 서비스에서 빼고 새 파드가 대신 뜨게 하는 방식으로 했습니다.</li>
-              <li>격리한 파드에는 격리 라벨을 붙여 CiliumNetworkPolicy로 모든 통신을 막았습니다.</li>
+              <li>런북은 장애마다 증상, 확인, 원인, 조치 순서로 쓰고 실제 알림 이름과 조회 쿼리를 적었습니다.</li>
+              <li>런북을 제목 단위 구역으로 나눠 multilingual-e5-small 모델로 임베딩하고 쓰고 있던 PostgreSQL에 pgvector로 저장했습니다.</li>
+              <li>임베딩은 ONNX Runtime으로 서버 안에서 CPU로 계산하고 모델 파일을 이미지에 넣어 런북이 외부로 나가지 않게 했습니다.</li>
+              <li>런북마다 내용의 해시를 저장해 서버가 시작할 때 바뀐 런북만 다시 임베딩했습니다.</li>
             </ul>
 
-            <h4>② 증거 보존과 삭제</h4>
+            <h4>② 검색</h4>
             <ul class="dot">
-              <li>격리한 파드는 지우지 않고 남겨 로그와 파일을 확인할 수 있게 했습니다.</li>
-              <li>같은 노드의 kubelet 통신만 허용해 probe 실패로 컨테이너가 재시작되면서 메모리의 증거가 사라지지 않게 했습니다.</li>
-              <li>조사 보고서 끝에 증거를 확인하는 명령과 삭제 버튼을 붙였습니다.</li>
-              <li>삭제 버튼을 누르면 n8n이 격리 라벨이 붙은 파드인지 확인한 뒤에만 지우게 했습니다.</li>
+              <li>벡터 검색은 HNSW 색인의 코사인 거리로 하고 낱말 검색은 PostgreSQL 전문 검색으로 했습니다.</li>
+              <li>두 검색의 순위를 쿼리 하나에서 RRF로 합쳐 양쪽에서 모두 순위가 높은 구역이 먼저 나오게 했습니다.</li>
+              <li>런북 머리말의 관련 알림으로 알림과 런북의 대응표를 만들어 알림 이름으로 찾으면 그 알림을 맡은 런북이 1순위로 나오게 했습니다.</li>
             </ul>
 
-            <h4>③ 조사와 보고</h4>
+            <h4>③ 조사 전 전달</h4>
             <ul class="dot">
-              <li>Tetragon이 막은 실행 시도를 파드와 프로세스, 실행하려던 명령으로 묶어 돌려주는 조회 도구를 만들어 보안 알림에서는 이 도구를 먼저 쓰게 했습니다.</li>
-              <li>보고서에는 무엇이 막혔는지와 공격이 진행된 순서, 실제 피해 흔적이 있는지를 적게 했습니다.</li>
-              <li>같은 출발 IP가 과거 사건에도 있었는지 조회해 있으면 재발로 보고하게 했습니다.</li>
-            </ul>
-            <figure class="narrow">
-              <button class="frame dark" type="button" data-zoom style="max-width:460px"><img src="../images/devops/kc_sl_iso.jpg?v=2" width="1480" height="2086" loading="lazy" alt="실제 Slack 스레드: 공격이 막힌 뒤 파드를 먼저 격리했다는 알림, 에이전트의 영향과 원인 보고, 격리된 파드의 증거 확인 명령과 삭제 버튼, 삭제 기록"></button>
-              <figcaption>실제 Slack 화면. 격리 알림과 조사 보고, 버튼으로 격리 파드를 삭제한 기록</figcaption>
-            </figure>
-          </li>
-
-          <li class="step result">
-            <div class="step-label">결과</div>
-            <ul class="dot">
-              <li>앱에 파일을 내려받아 실행하는 공격을 보내 격리를 넣기 전과 비교했습니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>항목</th><th>격리를 넣기 전</th><th>격리를 넣은 뒤</th></tr></thead>
-              <tbody>
-                <tr><td>공격받은 파드</td><td>서비스에 남아 요청을 계속 받음</td><td>서비스에서 빠지고 새 파드가 대신 뜸</td></tr>
-                <tr><td>파드의 통신</td><td>허용된 연결을 그대로 사용</td><td>DNS 조회부터 실패</td></tr>
-                <tr><td>사람이 하는 일</td><td>알림을 보고 파드를 찾아 직접 격리</td><td>조사 보고를 읽고 삭제 버튼으로 정리</td></tr>
-              </tbody>
-            </table></div>
-            <ul class="dot">
-              <li>공격을 보낸 시각부터 걸린 시간입니다.</li>
-            </ul>
-            <div class="tbl"><table>
-              <thead><tr><th>공격</th><th>격리 기준</th><th>격리</th><th>조사 보고</th></tr></thead>
-              <tbody>
-                <tr><td>내려받은 파일 실행</td><td>한 번 차단</td><td><strong class="key">63초</strong></td><td>84초</td></tr>
-                <tr><td>웹셸 명령</td><td>5분 안에 3번 차단</td><td><strong class="key">40초</strong></td><td>76초</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-        </ol>
-      </article>
-
-      <!-- ---------- kube-chatops 08 ---------- -->
-      <article class="case" id="cc-8" data-title="kube-chatops 08 · 차단 정책 제안 학습">
-        <div class="case-head">
-          <div class="num">KUBE-CHATOPS · 08</div>
-          <h3>공격 기록을 매일 학습해 규칙에 없던 공격의 차단 정책을 제안하는 파이프라인</h3>
-          <ul class="outcome"><li>Tetragon 기록 매일 학습</li><li>제안한 차단 정책 2건 적용</li><li>승인하면 정책 PR 생성</li></ul>
-        </div>
-
-        <ol class="steps">
-          <li class="step problem">
-            <div class="step-label">설계 배경</div>
-            <ul class="dot">
-              <li>차단 정책은 사람이 미리 적어 둔 실행만 막아 규칙에 없는 공격은 그대로 실행됩니다.</li>
-              <li>권한 상승이 차단된 공격에서도 그 앞에 실행된 파일 삭제와 다운로드는 <strong class="key">막히지 않고 지나갔습니다.</strong></li>
-              <li>정책을 잘못 넓히면 정상 실행이 종료돼 서비스가 중단됩니다.</li>
-            </ul>
-          </li>
-
-          <li class="step trace">
-            <div class="step-label">설계 판단</div>
-            <div class="tbl"><table>
-              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">판정 방식</td><td class="pick">실행 빈도와 위험 분류로 판정</td><td>기록이 수백 건이라 모델 학습에는 적고 판정 근거를 설명하기 어려움</td></tr>
-                <tr><td style="white-space:nowrap">정책 작성</td><td class="pick">정해 둔 틀에 값만 채움</td><td>정책 전체를 생성하면 검증하지 않은 조건이 커널에 적용됨</td></tr>
-                <tr><td style="white-space:nowrap">제안 조건</td><td class="pick">지난 기록에 적용해 정상 실행이 0건일 때만 제안</td><td>공격 기록만 보고 막으면 정상 실행도 종료됨</td></tr>
-                <tr><td style="white-space:nowrap">반영 방식</td><td class="pick">사람이 승인하면 PR 생성</td><td>자동 반영은 잘못된 차단이 검토 없이 서비스에 적용됨</td></tr>
-              </tbody>
-            </table></div>
-          </li>
-
-          <li class="step solve">
-            <div class="step-label">구현</div>
-            <h4>① 기록 수집과 공격 구분</h4>
-            <ul class="dot">
-              <li>Argo Workflows가 매일 Tetragon 기록을 분석하게 했습니다.</li>
-              <li>차단 기록이 있는 파드의 앞뒤 10분과 격리된 파드의 실행을 공격으로 나누고 나머지를 평소 실행으로 봤습니다.</li>
-            </ul>
-            <h4>② 정책 후보 선정</h4>
-            <ul class="dot">
-              <li>공격 중에 차단되지 않고 실행된 프로그램을 후보로 뽑았습니다.</li>
-              <li>후보는 권한 상승, 다운로드, 삭제 같은 위험 분류에 들고 그 앱의 평소 실행에 없을 때만 남겼습니다.</li>
-              <li>후보 정책을 지난 28일 기록에 적용해 평소 실행이 한 건이라도 걸리면 제안하지 않게 했습니다.</li>
-              <li>관찰한 기간이 3일보다 짧은 앱에는 차단을 제안하지 않게 했습니다.</li>
-              <li>셸과 언어 런타임은 막으면 앱이 죽어 제안할 수 없는 목록에 뒀습니다.</li>
-            </ul>
-            <h4>③ 승인과 PR</h4>
-            <ul class="dot">
-              <li>제안은 공격 근거와 지난 기록에 적용한 결과를 담은 Slack 카드로 보냈습니다.</li>
-              <li>승인하면 n8n이 값을 다시 검사한 뒤 틀에서 TracingPolicy를 만들어 PR을 올립니다.</li>
-              <li>PR 머지는 사람이 하고 머지된 정책은 Argo CD가 클러스터에 반영합니다.</li>
+              <li>알림이 오면 LLM을 호출하기 전에 런북 검색과 같은 알림의 사건 기록 조회를 동시에 실행했습니다.</li>
+              <li>검색된 구역이 속한 런북 전체를 읽어 프롬프트에 넣었습니다.</li>
+              <li>같은 알림이 울린 적이 있으면 재발 횟수와 최근 사건 기록 3건을 함께 넣어 이전 조사의 원인과 조치부터 확인하게 했습니다.</li>
+              <li>런북에 확인 조회를 도구 이름과 인자로 적어 두고 LLM을 호출하기 전에 실행해 결과를 프롬프트에 넣었습니다.</li>
+              <li>확인 조회는 그 알림을 맡은 런북일 때만 실행했습니다.</li>
             </ul>
           </li>
 
           <li class="step result">
             <div class="step-label">결과</div>
-            <div class="tbl"><table>
-              <thead><tr><th>제안한 정책</th><th>근거</th><th>결과</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">시스템 경로 삭제 차단</td><td>공격 중 19번 실행, 평소 실행 0번</td><td>승인 뒤 PR 머지로 적용</td></tr>
-                <tr><td style="white-space:nowrap">base64 실행 차단</td><td>7일간 33번 모두 공격 시험용 앱에서 실행</td><td>승인 뒤 PR 머지로 적용</td></tr>
-              </tbody>
-            </table></div>
             <ul class="dot">
-              <li>두 정책을 적용한 뒤 정책 로드 오류와 차단 대상 파드의 재시작은 <strong class="key">0건</strong>이었습니다.</li>
-              <li>첫 실행에서는 삭제 기록을 관찰한 기간이 하루뿐이어서 제안을 보류했습니다.</li>
+              <li>지연과 오류 장애 조사의 LLM 호출이 <strong class="key">3회에서 1회</strong>로 줄었습니다.</li>
             </ul>
           </li>
         </ol>
