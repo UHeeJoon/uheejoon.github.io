@@ -758,7 +758,7 @@
             <div class="step-label">후속 조치</div>
             <ul class="dot">
               <li>검증한 Probe와 리소스 설정을 <strong class="key">Helm 공통 values 기본값</strong>으로 넣어 새 서비스도 같은 기준으로 배포되게 했습니다.</li>
-              <li>requests와 limits가 빠진 배포는 <strong class="key">Admission Webhook에서 거절</strong>하도록 해 같은 문제가 다른 서비스에서 반복되지 않게 막았습니다. 이 Webhook은 <a href="#oc-3">03 사례</a>에서 다룹니다.</li>
+              <li>requests와 limits가 빠진 배포는 <strong class="key">Admission Webhook에서 거절</strong>하도록 해 같은 문제가 다른 서비스에서 반복되지 않게 막았습니다.</li>
             </ul>
           </li>
         </ol>
@@ -1284,7 +1284,7 @@ Error: <span class="d">...</span>
             <ul class="dot">
               <li>ALB로 가는 요청이 모두 <strong class="key">CloudFront와 WAF를 거치게</strong> 되어 막힌 요청은 VPC 안의 ALB까지 오지 않았습니다.</li>
               <li>오탐으로 막히던 카카오 로그인과 사진 업로드, 관리자 상품 등록이 <strong class="key">WAF 검사를 끄지 않고도</strong> 정상 처리되었습니다.</li>
-              <li>실제 사용자와 같은 CloudFront, WAF, ALB 경로로 보낸 판매 오픈 부하 시험에서 첫 1분 동안 <strong class="key">5xx 없이 초당 약 2,090건</strong>을 처리했습니다. (<a href="#nv-5">05 사례</a>)</li>
+              <li>실제 사용자와 같은 CloudFront, WAF, ALB 경로로 보낸 판매 오픈 부하 시험에서 첫 1분 동안 <strong class="key">5xx 없이 초당 약 2,090건</strong>을 처리했습니다.</li>
             </ul>
           </li>
 
@@ -1502,7 +1502,7 @@ Error: <span class="d">...</span>
               <li>NAT 방식, Multi-AZ, VPC 엔드포인트처럼 비용이 큰 항목을 <code>nat_mode</code>, <code>multi_az</code>, <code>enable_interface_endpoints</code> 같은 <strong class="key">Terraform 변수로 분리</strong>하고 기본값만 비용이 낮은 쪽으로 두었습니다.</li>
               <li>목표 구조 코드는 그대로 남아 있어 <strong class="key">변수 값만 바꾸면 목표 구조로 돌아가게</strong> 했습니다.</li>
               <li>NAT 인스턴스를 교체하는 동안 그 AZ의 외부 통신이 끊기는 점처럼 항목마다 감수할 점과 목표 구조로 되돌리는 방법을 문서에 남겼습니다.</li>
-              <li>모니터링 스택은 CloudWatch 대신 EC2 한 대에 Mimir, Loki, Tempo, Pyroscope를 올리고 S3에 저장했습니다. (<a href="#nv-4">04 사례</a>)</li>
+              <li>모니터링 스택은 CloudWatch 대신 EC2 한 대에 Mimir, Loki, Tempo, Pyroscope를 올리고 S3에 저장했습니다.</li>
             </ul>
           </li>
 
@@ -1687,7 +1687,6 @@ Error: <span class="d">...</span>
             <ul class="dot">
               <li>네 공격 모두 결과를 얻지 못했고 앱은 계속 응답했습니다.</li>
               <li>다른 앱의 정상 실행이 차단된 것은 <strong class="key">0건</strong>이었습니다.</li>
-              <li>반복 공격의 격리는 <a href="#cc-1">kube-chatops 01 사례</a>에서, 규칙에 없던 공격의 차단 정책 제안은 <a href="#cc-3">kube-chatops 03 사례</a>에서 다룹니다.</li>
             </ul>
           </li>
         </ol>
@@ -1949,7 +1948,7 @@ nvme0n1      476.9G
 
             <h4>① 공격받은 파드 격리</h4>
             <ul class="dot">
-              <li>커널 차단은 <a href="#hl-1">홈랩 01 사례</a>에서 다루고 여기서는 Tetragon이 내보낸 차단 횟수 지표로 알림이 울리게 했습니다.</li>
+              <li>Tetragon이 내보낸 차단 횟수 지표로 알림이 울리게 했습니다.</li>
               <li>파드의 첫 차단은 카운터가 새로 생기는 순간이라 증가량이 0으로 계산돼 알림이 빠지므로 5분 전에 없던 카운터도 알림 조건에 넣었습니다.</li>
               <li>웹셸 명령은 같은 파드에서 5분 안에 3번 이상 차단되면 격리하게 했습니다.</li>
               <li>내려받은 파일 실행이나 권한 상승처럼 침해가 분명한 공격은 한 번만 차단돼도 격리하게 했습니다.</li>
