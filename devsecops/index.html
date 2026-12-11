@@ -1,0 +1,2906 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>유희준 | DevSecOps Portfolio</title>
+  <meta name="description" content="운영 중 생기는 문제를 끝까지 따라가 원인을 찾고 다시 생기지 않게 구조로 막는 인프라 엔지니어 유희준의 DevSecOps 포트폴리오">
+  <meta property="og:title" content="유희준 | DevSecOps Portfolio">
+  <meta property="og:description" content="EKS 기반 SaaS 전환 실무와 커널 런타임 차단, 사람이 승인해야 실행되는 AI 장애 조사 서비스를 만든 기록">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://uheejoon.github.io/devsecops/">
+  <link rel="icon" href="../images/favicon.ico">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-sunk: #f5f5f3;
+      --bg-panel: #fafaf8;
+      --ink: #14110f;
+      --ink-2: #3d3733;
+      --ink-3: #736a62;
+      --line: #e7e5e1;
+      --accent: #4c6b48;
+      --accent-ink: #3b5638;
+      --accent-soft: #eef3ed;
+      --warn: #b4552d;
+      --warn-soft: #fbf0ea;
+      --ok: #3f7a4a;
+      --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --mono: "JetBrains Mono", "Pretendard Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --side: 248px;
+      --measure: 940px;
+      --gap: 64px;
+      --pad: 32px;
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] {
+      --bg: #111110; --bg-sunk: #1b1b1a; --bg-panel: #171716;
+      --ink: #ecebe8; --ink-2: #c2bfba; --ink-3: #8e8a84; --line: #2b2a28;
+      --accent: #d9969c; --accent-ink: #e3aeb3; --accent-soft: #2a1a1c;
+      --warn: #f08a5d; --warn-soft: #2a1d17; --ok: #d9969c;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 28px; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink-2);
+      font-family: var(--sans); font-size: 16.5px; line-height: 1.85;
+      letter-spacing: -0.003em; word-break: keep-all; overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    a.ext { font-weight: 600; text-decoration-thickness: 1.5px; white-space: nowrap; }
+    a.ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-size: .85em; text-decoration: none; }
+    pre.code { margin: 0; padding: 16px 18px; background: var(--bg-sunk); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.65; color: var(--ink); }
+    pre.code code { background: none; padding: 0; font-size: inherit; border-radius: 0; }
+    pre.code .c { color: var(--ink-3); font-style: italic; }
+    pre.code .k { color: var(--accent-ink); font-weight: 600; }
+    pre.code .v { color: var(--warn); }
+    pre.code .d { color: var(--ink-3); }
+    .code-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+    .code-cols pre.code { font-size: 12.5px; padding: 14px 16px; }
+    @media (max-width: 860px) { .code-cols { grid-template-columns: 1fr; } }
+    .point { margin: 18px 0 20px; padding: 14px 18px; background: var(--bg-sunk); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; color: var(--ink); font-weight: 650; }
+    strong { color: var(--ink); font-weight: 650; }
+    .key { color: var(--ink); font-weight: 650; background: linear-gradient(transparent 86%, color-mix(in srgb, var(--accent) 55%, transparent) 86%); padding: 0 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    code { font-family: var(--mono); font-size: .86em; background: var(--bg-sunk); padding: .08em .38em; border-radius: 5px; color: var(--ink); }
+    img { max-width: 100%; height: auto; display: block; }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 16px; top: 16px; background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 8px; z-index: 50; }
+
+    /* ---------- 전체 배치 ---------- */
+    /* 본문은 화면 가운데에 두고 사이드 메뉴는 본문 왼쪽에 붙인다. 화면이 좁으면 메뉴가 왼쪽 끝에 닿고 본문이 줄어든다. */
+    .shell { display: flex; align-items: flex-start; padding: 0 var(--pad); }
+    main { flex: 0 1 var(--measure); min-width: 0; padding: 72px 0 120px; margin-left: var(--gap); }
+
+    /* ---------- 사이트 맵 ---------- */
+    .sitemap {
+      position: sticky; top: 0; flex: none; width: var(--side); height: 100vh; overflow-y: auto;
+      margin-left: max(0px, calc((100% - var(--measure)) / 2 - var(--gap) - var(--side)));
+      padding: 72px 0 40px; scrollbar-width: thin;
+    }
+    .sitemap .sm-title { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 14px; }
+    .progress { height: 2px; background: var(--line); border-radius: 2px; margin: 0 0 22px; overflow: hidden; }
+    .progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .1s linear; }
+    .sitemap ol { list-style: none; margin: 0; padding: 0; }
+    .sitemap > nav > ol > li { margin: 0 0 6px; }
+    .sitemap a {
+      display: block; text-decoration: none; color: var(--ink-3);
+      font-size: 14px; line-height: 1.5; padding: 5px 10px; border-radius: 7px;
+      border-left: 2px solid transparent; transition: color .15s, background .15s;
+    }
+    .sitemap a:hover { color: var(--ink); background: var(--bg-sunk); }
+    .sitemap .lv1 > a { font-weight: 650; color: var(--ink-2); font-size: 14.5px; }
+    .sitemap .lv1 > a .meta { display: block; font-weight: 400; font-size: 12px; color: var(--ink-3); }
+    .sitemap .lv2 { margin: 2px 0 10px 10px; padding-left: 8px; border-left: 1px solid var(--line); }
+    .sitemap .lv2 a { font-size: 13.5px; padding: 4px 10px; display: flex; gap: 8px; }
+    .sitemap .lv2 a .n { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); padding-top: 2px; flex: none; }
+    .sitemap a.active { color: var(--accent-ink); background: var(--accent-soft); }
+    .sitemap a.active .n { color: var(--accent-ink); }
+    .sitemap .lv1 > a.within { color: var(--ink); }
+    .sm-foot { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; }
+    .sm-foot .sm-pdf { font-size: 13px; color: var(--accent-ink); margin-bottom: 6px; }
+    .theme-btn { margin: 0 10px; font: inherit; font-size: 12.5px; color: var(--ink-3); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+    .theme-btn:hover { color: var(--ink); border-color: var(--ink-3); }
+    /* 화면이 낮거나 확대했을 때 사이드 메뉴에 스크롤이 생기지 않도록 간격을 줄인다 */
+    @media (min-width: 861px) and (max-height: 1000px) {
+      .sitemap { padding: 28px 0 20px; }
+      .sitemap .lv2 { margin-bottom: 6px; }
+      .sitemap .lv2 a { padding: 3px 10px; }
+      .sm-foot { margin-top: 16px; padding-top: 14px; }
+    }
+
+    /* 모바일 상단 바 */
+    .mbar { display: none; }
+
+    /* ---------- 머리말 ---------- */
+    .hero { padding-bottom: 56px; border-bottom: 1px solid var(--line); }
+    .hero h1 { font-size: clamp(34px, 5vw, 46px); line-height: 1.2; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 6px; font-weight: 750; }
+    .hero .role { font-size: 18px; color: var(--ink-3); margin: 0 0 28px; }
+    .hero .intro { font-size: 18px; line-height: 1.85; color: var(--ink-2); margin: 0 0 28px; }
+    .contact { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
+    .contact a {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      font-size: 14px; color: var(--ink-2); background: var(--bg-sunk);
+      border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; line-height: 1.4;
+    }
+    .contact a:hover { border-color: var(--ink-3); color: var(--ink); }
+    .contact .k { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+
+    /* ---------- 섹션 공통 ---------- */
+    section.block { padding-top: 72px; }
+    .sec-label { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
+    h2 { font-size: 28px; line-height: 1.35; letter-spacing: -0.025em; color: var(--ink); margin: 0 0 20px; font-weight: 720; }
+    h3 { font-size: 22px; line-height: 1.45; letter-spacing: -0.02em; color: var(--ink); margin: 0; font-weight: 700; }
+    h4 { font-size: 17px; color: var(--ink); margin: 34px 0 10px; font-weight: 680; letter-spacing: -0.01em; }
+    p { margin: 0 0 16px; }
+    ul.dot { margin: 0 0 16px; padding: 0; list-style: none; }
+    ul.dot > li { position: relative; padding-left: 18px; margin: 0 0 10px; }
+    ul.dot > li::before { content: ""; position: absolute; left: 3px; top: .82em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3); }
+    ul.dot ul { margin: 8px 0 4px; padding: 0; list-style: none; }
+    ul.dot ul li { position: relative; padding-left: 16px; margin: 0 0 6px; color: var(--ink-2); font-size: 15.5px; }
+    ul.dot ul li::before { content: "–"; position: absolute; left: 0; color: var(--ink-3); }
+
+    /* 성과 요약 */
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 0; }
+    .stat { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--bg-panel); text-decoration: none; color: inherit; display: block; transition: border-color .15s; }
+    a.stat:hover { border-color: var(--accent); }
+    .stat .c { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 6px; }
+    .stat .k { font-size: 13px; color: var(--ink-3); margin-bottom: 2px; }
+    .stat .v { font-size: 20px; font-weight: 750; color: var(--ink); letter-spacing: -0.02em; line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .stat .v .from { color: var(--ink-3); font-weight: 500; }
+    .stat .v .arr { color: var(--accent); margin: 0 6px; font-weight: 500; }
+    .stat .d { font-size: 13.5px; color: var(--ink-2); margin-top: 4px; line-height: 1.55; }
+    .stat .p { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-top: 6px; }
+
+    /* ---------- 프로젝트 ---------- */
+    .project { padding-top: 96px; }
+    .proj-head { padding-bottom: 28px; border-bottom: 2px solid var(--ink); margin-bottom: 36px; }
+    .proj-head .sec-label { color: var(--accent-ink); }
+    .proj-head h2 { font-size: 32px; margin-bottom: 8px; }
+    .proj-head .sub { color: var(--ink-3); font-size: 15.5px; margin: 0; }
+    .facts { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px 20px; margin: 0 0 32px; padding: 22px 24px; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 14px; font-size: 15px; line-height: 1.7; }
+    .facts dt { color: var(--ink-3); font-size: 13.5px; padding-top: 1px; }
+    .facts dd { margin: 0; color: var(--ink-2); }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .tags li { font-family: var(--mono); font-size: 12px; padding: 2px 9px; border-radius: 6px; background: var(--bg-sunk); color: var(--ink-2); border: 1px solid var(--line); }
+    .lede { font-size: 17px; line-height: 1.9; }
+    .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 18px 22px; border-radius: 0 12px 12px 0; margin: 24px 0; font-size: 15.5px; color: var(--ink-2); }
+    .callout strong { color: var(--accent-ink); }
+
+    /* 사례 목차 */
+    .case-index { list-style: none; margin: 28px 0 0; padding: 0; counter-reset: c; border-top: 1px solid var(--line); }
+    .case-index li { border-bottom: 1px solid var(--line); }
+    .case-index a { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 14px 4px; text-decoration: none; color: var(--ink); font-size: 15.5px; line-height: 1.55; }
+    .case-index a:hover { background: var(--bg-sunk); }
+    .case-index .n { font-family: var(--mono); font-size: 12.5px; color: var(--accent-ink); }
+    .case-index .r { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+
+    /* 그림 */
+    figure { margin: 28px 0 32px; }
+    figure .frame { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: zoom-in; display: block; width: 100%; font: inherit; text-align: inherit; }
+    figure .frame.dark { background: #181b1f; padding: 0; overflow: hidden; }
+    figure .frame img { border-radius: 4px; }
+    figure.narrow .frame { max-width: 620px; margin: 0 auto; }
+    /* 화면 슬라이드 */
+    .slides-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .slides-bar p { margin: 0; }
+    .slides-head { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+    .slides-kind { font-size: 12px; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+    .slides-nav { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
+    .slides-nav button { font: inherit; font-size: 18px; line-height: 1; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+    .slides-nav button:hover { background: var(--bg-sunk); }
+    .slides-view { height: min(70vh, 620px); overflow-y: auto; background: #111217; border: 1px solid var(--line); border-radius: 12px; cursor: zoom-in; }
+    .slides-view img { display: block; width: 100%; height: auto; }
+    .slides-view img[hidden] { display: none; }
+    .slides-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+    .slides-tabs button { font: inherit; font-size: 12px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-3); cursor: pointer; }
+    .slides-tabs button[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+    dialog.zoom.tall { overflow-y: auto; }
+    dialog.zoom.tall img { max-height: none; width: min(96vw, 1680px); }
+    figcaption { font-size: 13.5px; color: var(--ink-3); margin-top: 10px; line-height: 1.6; padding: 0 2px; }
+    figcaption::before { content: "▲ "; font-size: 10px; color: var(--ink-3); }
+    @media (min-width: 1280px) {
+      figure.wide { margin-right: -120px; }
+    }
+
+    /* 사례 */
+    article.case { padding-top: 80px; }
+    article.case[hidden] { display: none !important; }
+    .case-head { margin-bottom: 28px; }
+    .case-head .num { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12.5px; color: var(--accent-ink); margin-bottom: 10px; letter-spacing: .04em; }
+    .case-head .num::after { content: ""; width: 32px; height: 1px; background: var(--accent); }
+    .outcome { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+    .outcome li { font-size: 13.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); border-radius: 999px; padding: 4px 12px; line-height: 1.5; }
+
+    .steps { position: relative; margin: 0; padding: 0; list-style: none; }
+    .step { position: relative; padding: 0 0 8px 34px; }
+    .step::before { content: ""; position: absolute; left: 7px; top: 30px; bottom: -4px; width: 1px; background: var(--line); }
+    .step:last-child::before { display: none; }
+    .step-label { position: relative; display: flex; align-items: center; gap: 10px; margin: 30px 0 12px; font-size: 15px; font-weight: 700; letter-spacing: .02em; color: var(--ink-3); }
+    .step:first-child .step-label { margin-top: 8px; }
+    .step-label::before { content: ""; position: absolute; left: -34px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink-3); }
+    .step.problem .step-label { color: var(--warn); }
+    .step.problem .step-label::before { border-color: var(--warn); background: var(--warn-soft); }
+    .step.trace .step-label::before { border-color: var(--ink-3); }
+    .step.solve .step-label { color: var(--ink); }
+    .step.solve .step-label::before { border-color: var(--ink); }
+    .step.result .step-label { color: var(--ok); }
+    .step.result .step-label::before { border-color: var(--ok); background: var(--accent-soft); }
+    .step.next .step-label::before { border-style: dashed; }
+    .step h4:first-of-type { margin-top: 18px; }
+
+    /* 표 */
+    .tbl { overflow-x: auto; margin: 18px 0 24px; border: 1px solid var(--line); border-radius: 12px; }
+    table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.6; }
+    th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+    th { font-size: 13px; font-weight: 650; color: var(--ink-3); background: var(--bg-panel); white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { color: var(--ink); font-weight: 600; }
+    td.pick { color: var(--accent-ink); }
+    tr.chosen td { background: var(--accent-soft); }
+    th.chosen-col { color: var(--accent-ink); font-weight: 700; box-shadow: inset 0 -3px 0 var(--accent); }
+    .muted { color: var(--ink-3); }
+
+    .result-box { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px 8px; margin: 4px 0 12px; }
+
+
+    .to-top { display: inline-block; margin-top: 64px; font-size: 14px; color: var(--ink-3); text-decoration: none; }
+    .to-top:hover { color: var(--ink); }
+
+    /* 확대 보기 */
+    dialog.zoom { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; }
+    dialog.zoom::backdrop { background: rgb(10 10 10 / .82); }
+    dialog.zoom img { max-width: 96vw; max-height: 88vh; width: auto; background: #fff; border-radius: 8px; }
+    dialog.zoom p { color: #ddd; font-size: 13.5px; text-align: center; margin: 10px 0 0; }
+    dialog.zoom button { position: fixed; top: 14px; right: 18px; font: inherit; font-size: 14px; color: #fff; background: rgb(255 255 255 / .14); border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+
+    /* PDF 구성 */
+    .sm-pick { display: block; margin: 0 0 8px; padding: 0; font: inherit; font-size: 13px; color: var(--accent-ink); background: none; border: 0; cursor: pointer; text-align: left; }
+    .sm-pick:hover, .sm-foot .sm-pdf:hover { text-decoration: underline; }
+    dialog.pp { width: min(940px, calc(100vw - 32px)); height: min(680px, calc(100vh - 48px)); max-width: none; max-height: none; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); box-shadow: 0 20px 60px rgb(0 0 0 / .25); }
+    dialog.pp[open] { display: flex; flex-direction: column; }
+    dialog.pp::backdrop { background: rgb(10 10 10 / .55); }
+    .pp-head { display: flex; align-items: flex-start; gap: 16px; padding: 20px 24px 14px; border-bottom: 1px solid var(--line); }
+    .pp-head h2 { font-size: 18px; margin: 0 0 4px; }
+    .pp-head p { margin: 0; font-size: 13.5px; color: var(--ink-3); }
+    .pp-x { margin-left: auto; flex: none; font: inherit; font-size: 13px; color: var(--ink-3); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+    .pp-x:hover { color: var(--ink); border-color: var(--ink-3); }
+    .pp-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+    .pp-col { min-height: 0; overflow-y: auto; padding: 14px 20px 18px; }
+    .pp-col + .pp-col { border-left: 1px solid var(--line); background: var(--bg-panel); }
+    .pp-col h3 { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--ink-3); margin: 0 0 10px; }
+    .pp-col h3 .pp-act { margin-left: auto; display: flex; gap: 6px; }
+    .pp-col h3 button { font: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--ink-3); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+    .pp-col h3 button:hover { color: var(--ink); border-color: var(--ink-3); }
+    .pp-tree, .pp-tree ul, .pp-order, .pp-order ol { list-style: none; margin: 0; padding: 0; }
+    .pp-tree > li { margin-bottom: 8px; }
+    .pp-tree ul { margin: 2px 0 0 26px; }
+    .pp-tree label { display: flex; align-items: flex-start; gap: 9px; padding: 4px 6px; border-radius: 6px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+    .pp-tree label:hover { background: var(--bg-sunk); }
+    .pp-tree > li > label { font-weight: 600; color: var(--ink); }
+    .pp-tree input { flex: none; width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--accent); cursor: pointer; }
+    .pp-tree .n { font-family: var(--mono); font-size: 12px; color: var(--ink-3); padding-top: 1px; }
+    .pp-intro { margin: 4px 0 4px 26px; }
+    .pp-intro[hidden] { display: none; }
+    .pp-intro .lb { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-3); margin: 0 0 4px; }
+    .pp-intro .lb button { margin-left: auto; font: inherit; font-size: 12px; color: var(--ink-3); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; cursor: pointer; }
+    .pp-intro .lb button:hover { color: var(--ink); border-color: var(--ink-3); }
+    .pp-intro textarea { display: block; width: 100%; box-sizing: border-box; min-height: 110px; resize: vertical; font: inherit; font-size: 13.5px; line-height: 1.6; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+    .pp-intro textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+    .pp-empty { font-size: 14px; color: var(--ink-3); padding: 24px 4px; text-align: center; }
+    .pp-order > li { margin-bottom: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+    .pp-order ol { padding: 0 8px 8px; }
+    .pp-order ol li { border-radius: 7px; }
+    .pp-order ol li + li { margin-top: 2px; }
+    .pp-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; font-size: 14px; }
+    .pp-order > li > .pp-row { font-weight: 600; padding: 9px 10px; }
+    .pp-order ol .pp-row { background: var(--bg-sunk); border-radius: 7px; color: var(--ink-2); }
+    .pp-row .grip { flex: none; width: 14px; color: var(--ink-3); cursor: grab; user-select: none; text-align: center; font-size: 13px; line-height: 1; }
+    .pp-row .t { flex: 1; min-width: 0; }
+    .pp-row .tools { flex: none; display: flex; gap: 2px; }
+    .pp-row .tools button { width: 26px; height: 26px; padding: 0; font: inherit; font-size: 12px; color: var(--ink-3); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+    .pp-row .tools button:hover:not(:disabled) { color: var(--ink); background: var(--line); }
+    .pp-row .tools button:disabled { opacity: .3; cursor: default; }
+    .pp-order li.fixed > .pp-row .grip { visibility: hidden; }
+    .pp-order li.dragging { opacity: .45; }
+    .pp-order li.drop-before { box-shadow: 0 -2px 0 var(--accent); }
+    .pp-order li.drop-after { box-shadow: 0 2px 0 var(--accent); }
+    .pp-foot { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-top: 1px solid var(--line); }
+    .pp-foot .cnt { font-size: 13.5px; color: var(--ink-3); }
+    .pp-foot .hint { font-size: 12.5px; color: var(--ink-3); margin-left: auto; text-align: right; }
+    .pp-go { flex: none; font: inherit; font-size: 14px; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 999px; padding: 8px 20px; cursor: pointer; }
+    .pp-go:hover { background: var(--accent-ink); }
+    .pp-go:disabled { opacity: .45; cursor: default; }
+    @media screen and (max-width: 700px) {
+      dialog.pp { height: calc(100vh - 24px); width: calc(100vw - 16px); }
+      .pp-head { padding: 16px 16px 12px; }
+      .pp-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+      .pp-col { padding: 12px 16px; }
+      .pp-col + .pp-col { border-left: 0; border-top: 1px solid var(--line); }
+      .pp-foot { padding: 12px 16px; flex-wrap: wrap; }
+      .pp-foot .hint { order: 3; flex-basis: 100%; margin: 0; text-align: left; }
+      .pp-go { margin-left: auto; }
+    }
+
+    /* ---------- 반응형 ---------- */
+    @media screen and (max-width: 1080px) {
+      :root { --side: 220px; --gap: 48px; --pad: 24px; }
+    }
+    @media screen and (max-width: 860px) {
+      body { font-size: 16px; }
+      .shell { display: block; padding: 0 16px; }
+      main { padding: 32px 0 96px; margin-left: 0; }
+      .mbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 16px; margin: 0 -16px;
+      }
+      .mbar .cur { font-size: 13.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+      .mbar .cur b { color: var(--ink); font-weight: 650; }
+      .mbar button { flex: none; font: inherit; font-size: 13px; color: var(--ink); background: var(--bg-sunk); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+      .mbar .progress { position: absolute; left: 0; right: 0; bottom: -1px; margin: 0; height: 2px; border-radius: 0; background: transparent; }
+      .sitemap {
+        position: fixed; inset: 0 0 0 auto; margin-left: 0; width: min(320px, 86vw); height: 100vh; z-index: 40;
+        background: var(--bg); border-left: 1px solid var(--line); padding: 24px 18px 40px;
+        transform: translateX(100%); visibility: hidden; transition: transform .22s ease, visibility .22s; box-shadow: -20px 0 40px -20px rgb(0 0 0 / .3);
+      }
+      .sitemap .progress { display: none; }
+      body.sm-open .sitemap { transform: none; visibility: visible; }
+      .scrim { position: fixed; inset: 0; background: rgb(0 0 0 / .35); z-index: 30; opacity: 0; pointer-events: none; transition: opacity .2s; }
+      body.sm-open .scrim { opacity: 1; pointer-events: auto; }
+      section.block { padding-top: 56px; }
+      .project { padding-top: 72px; }
+      article.case { padding-top: 60px; }
+      .stats { grid-template-columns: minmax(0, 1fr); }
+      .facts { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 18px; }
+      .facts dd { margin-bottom: 10px; }
+      .case-index a { grid-template-columns: 30px minmax(0, 1fr); }
+      .case-index .r { display: none; }
+      .step { padding-left: 26px; }
+      .step-label::before { left: -26px; width: 13px; height: 13px; }
+      .step::before { left: 6px; }
+      h2 { font-size: 24px; }
+      .proj-head h2 { font-size: 27px; }
+      h3 { font-size: 20px; }
+      figure .frame { padding: 8px; }
+      /* 표는 행마다 카드로 쌓는다 */
+      .tbl { border: 0; overflow: visible; }
+      .tbl table, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+      .tbl thead { display: none; }
+      .tbl tr { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; background: var(--bg-panel); }
+      .tbl tr.chosen td { background: transparent; }
+      .tbl tr.chosen { background: var(--accent-soft); border-color: var(--accent); }
+      .tbl td { border: 0; padding: 3px 0; }
+      .tbl td:first-child { font-size: 15.5px; padding-bottom: 6px; }
+      .tbl td[data-label]:not(:first-child)::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); margin-top: 4px; }
+    }
+    @media screen and (min-width: 861px) { .scrim { display: none; } }
+
+    /* ---------- PDF 출력 ---------- */
+    @page { size: A4; margin: 14mm 15mm 16mm; }
+    .print-only { display: none; }
+    @media print {
+      .print-only { display: block !important; }
+      .pdf-skip { display: none !important; }
+      html:root:root, html:root:root[data-theme] {
+        --bg: #ffffff; --bg-sunk: #f4f4f2; --bg-panel: #fafaf8;
+        --ink: #14110f; --ink-2: #3d3733; --ink-3: #6f665e; --line: #dedbd6;
+        --accent: #4c6b48; --accent-ink: #3b5638; --accent-soft: #eef3ed;
+        --warn: #b4552d; --warn-soft: #fbf0ea; --ok: #3f7a4a;
+        color-scheme: light;
+      }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      html { scroll-padding-top: 0; }
+      body { font-size: 10pt; line-height: 1.7; background: #fff; }
+      .sitemap, .mbar, .scrim, .to-top, .no-print, dialog, .sec-label, .case-head .num, .stat .p { display: none !important; }
+      .shell { display: block; padding: 0; }
+      main { max-width: none; padding: 0; margin: 0; }
+      a { color: inherit; text-decoration: none; }
+      .hero { padding-bottom: 18px; }
+      .hero h1 { font-size: 26pt; }
+      .hero .role, .hero .intro { font-size: 11pt; }
+      .contact a { background: none; border-color: var(--line); padding: 3px 10px; font-size: 9pt; }
+      section.block { padding-top: 22px; }
+      h2 { font-size: 17pt; }
+      h3 { font-size: 13.5pt; }
+      h4 { font-size: 11pt; margin: 18px 0 6px; }
+      h2, h3, h4, .step-label, .case-head, .proj-head { break-after: avoid; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .stat { padding: 12px 14px; break-inside: avoid; }
+      .stat .v { font-size: 16pt; }
+      .stat .d { font-size: 9pt; }
+      .project { padding-top: 0; break-before: page; }
+      .proj-head { padding-bottom: 14px; margin-bottom: 18px; }
+      .proj-head h2 { font-size: 20pt; }
+      .facts { padding: 12px 16px; font-size: 9.5pt; margin-bottom: 18px; break-inside: avoid; }
+      .lede { font-size: 10.5pt; }
+      .case-index a { padding: 7px 4px; font-size: 10pt; }
+      /* 표지: 한 쪽을 다 쓴다 */
+      .hero { min-height: 250mm; display: flex; flex-direction: column; padding: 58mm 0 0; border-bottom: 0; break-after: page; }
+      .hero .cover-k { display: block !important; font-family: var(--mono); font-size: 9pt; letter-spacing: .18em; color: var(--accent-ink); margin: 0 0 6mm; }
+      .hero .cover-k::after { content: ""; display: block; width: 14mm; height: 2px; background: var(--accent); margin-top: 4mm; }
+      .hero h1 { font-size: 34pt; margin: 0 0 2mm; }
+      .hero .role { font-size: 13pt; margin: 0 0 12mm; }
+      .hero .intro { font-size: 11pt; line-height: 1.9; max-width: 150mm; margin: 0; }
+      .hero .intro.custom { white-space: pre-line; }
+      .hero .contact { margin-top: auto; padding-top: 6mm; border-top: 1px solid var(--line); }
+      /* 목차: 한 쪽 */
+      .ptoc { padding-top: 0; break-after: page; }
+      .ptoc .pt-k { display: block; font-family: var(--mono); font-size: 9pt; letter-spacing: .18em; color: var(--accent-ink); margin: 0 0 2mm; }
+      .ptoc > h2 { font-size: 20pt; margin: 0 0 2mm; padding-bottom: 3mm; border-bottom: 2px solid var(--ink); }
+      .ptoc .pt-proj { display: grid; grid-template-columns: 13mm minmax(0, 1fr); margin-top: 5mm; break-inside: avoid; }
+      .ptoc .pt-no { font-family: var(--mono); font-size: 15pt; font-weight: 600; color: var(--accent); line-height: 1.25; }
+      .ptoc h3 { font-size: 12.5pt; margin: 0; line-height: 1.35; }
+      .ptoc .sub { color: var(--ink-3); font-size: 8.5pt; margin: 1mm 0 0; }
+      .ptoc .case-index { margin-top: 1.8mm; border-top: 1px solid var(--line); }
+      .ptoc .case-index a { grid-template-columns: 8mm minmax(0, 1fr); gap: 0; padding: 1.05mm 0; font-size: 9.2pt; line-height: 1.55; color: var(--ink-2); }
+      .ptoc .case-index li { border-bottom: 1px dotted var(--line); }
+      .ptoc .case-index .n { font-size: 8.5pt; color: var(--ink-3); }
+      article.case { padding-top: 30px; }
+      .outcome li { font-size: 8.5pt; padding: 2px 9px; }
+      figure, figure.wide { margin: 14px 0 16px; break-inside: avoid; }
+      figure .frame { padding: 8px; cursor: default; }
+      figure .frame img { max-height: 120mm; width: auto; margin: 0 auto; }
+      figcaption { font-size: 8.5pt; }
+      .slides-nav, .slides-tabs { display: none; }
+      .slides-view { height: auto; max-height: 120mm; overflow: hidden; }
+      .tbl { overflow: visible; margin: 10px 0 14px; }
+      table { font-size: 9pt; }
+      th, td { padding: 7px 10px; }
+      tr { break-inside: avoid; }
+      ul.dot > li, ul.dot ul li { break-inside: avoid; }
+      ul.dot ul li { font-size: 9.5pt; }
+      .step-label { margin: 18px 0 8px; font-size: 9.5pt; }
+      .callout { font-size: 10pt; padding: 12px 16px; margin: 16px 0; }
+      code { font-size: .85em; }
+    }
+  </style>
+  <script>
+    (function () {
+      try { var t = localStorage.getItem('devsecops-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<div class="shell">
+  <!-- 사이트 맵 -->
+  <aside class="sitemap" id="sitemap" aria-label="페이지 구성">
+    <p class="sm-title">On this page</p>
+    <div class="progress" aria-hidden="true"><span></span></div>
+    <nav>
+      <ol>
+        <li class="lv1"><a href="#top">소개</a></li>
+        <li class="lv1">
+          <a href="#octaco">(주)옥타코 SSO<span class="meta">실무 · 2025.04 ~ 2026.02</span></a>
+          <ol class="lv2">
+            <li><a href="#oc-1"><span class="n">01</span><span>서비스별 AWS 권한 분리</span></a></li>
+            <li><a href="#oc-2"><span class="n">02</span><span>Pod 재시작 수백 번 → 0번</span></a></li>
+            <li><a href="#oc-3"><span class="n">03</span><span>Admission Webhook 배포 기준</span></a></li>
+            <li><a href="#oc-4"><span class="n">04</span><span>GitOps 전환과 무중단 배포</span></a></li>
+            <li hidden><a href="#oc-5"><span class="n">05</span><span>Redis 장애 대응 Circuit Breaker</span></a></li><!-- 비활성: hidden 을 지우면 다시 보임 -->
+          </ol>
+        </li>
+        <li class="lv1">
+          <a href="#chatops">kube-chatops<span class="meta">개인 프로젝트 · 2026.11 ~ 현재</span></a>
+          <ol class="lv2">
+            <li><a href="#cc-1"><span class="n">01</span><span>파드 격리와 보안 조사</span></a></li>
+            <li><a href="#cc-2"><span class="n">02</span><span>AI 조사와 승인 조치</span></a></li>
+            <li><a href="#cc-3"><span class="n">03</span><span>차단 정책 제안 학습</span></a></li>
+            <li><a href="#cc-4"><span class="n">04</span><span>LLM 조사 비용 절감</span></a></li>
+            <li><a href="#cc-5"><span class="n">05</span><span>이상 탐지 MLOps</span></a></li>
+            <li><a href="#cc-6"><span class="n">06</span><span>런북 검색 RAG 도입</span></a></li>
+          </ol>
+        </li>
+        <li class="lv1">
+          <a href="#homelab">홈랩 Kubernetes<span class="meta">개인 프로젝트 · 2026.05 ~ 현재</span></a>
+          <ol class="lv2">
+            <li><a href="#hl-1"><span class="n">01</span><span>Tetragon 런타임 차단</span></a></li>
+            <li><a href="#hl-2"><span class="n">02</span><span>CNI 전환 중 DNS 장애 분석</span></a></li>
+            <li><a href="#hl-3"><span class="n">03</span><span>Longhorn 디스크 장애 해결</span></a></li>
+          </ol>
+        </li>
+        <li class="lv1">
+          <a href="#nova">사전예약 서비스 NOVA<span class="meta">팀 프로젝트 · 2026.09 ~ 2026.10</span></a>
+          <ol class="lv2">
+            <li><a href="#nv-1"><span class="n">01</span><span>YAML 기반 인프라 자동화</span></a></li>
+            <li><a href="#nv-2"><span class="n">02</span><span>Atlantis 인프라 변경 관리</span></a></li>
+            <li><a href="#nv-3"><span class="n">03</span><span>CloudFront · WAF 엣지 구성</span></a></li>
+            <li><a href="#nv-4"><span class="n">04</span><span>통합 모니터링과 개선</span></a></li>
+            <li><a href="#nv-5"><span class="n">05</span><span>k6 부하 시험 플랫폼</span></a></li>
+            <li><a href="#nv-6"><span class="n">06</span><span>월 운영비 73% 절감</span></a></li>
+          </ol>
+        </li>
+      </ol>
+    </nav>
+    <div class="sm-foot">
+      <button class="sm-pick" type="button" id="ppOpen" aria-haspopup="dialog">골라서 PDF 만들기</button>
+      <button class="theme-btn" type="button" id="themeBtn">테마 전환</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main id="main">
+    <div class="mbar" aria-hidden="false">
+      <span class="cur" id="mcur"><b>소개</b></span>
+      <button type="button" id="smOpen" aria-controls="sitemap" aria-expanded="false">목차</button>
+      <div class="progress" aria-hidden="true"><span></span></div>
+    </div>
+
+    <!-- ================= 소개 ================= -->
+    <header class="hero" id="top" data-title="소개">
+      <p class="cover-k print-only">DEVSECOPS PORTFOLIO</p>
+      <h1>유희준</h1>
+      <p class="role">DevSecOps Engineer</p>
+      <p class="intro">
+        운영 중 생기는 문제를 끝까지 따라가 원인을 찾고 다시 생기지 않게 구조로 막는 인프라 엔지니어입니다.
+        EKS 기반 SaaS 전환 실무와 AWS 인프라를 혼자 설계하고 운영한 프로젝트에서 Kubernetes 운영, Terraform과 GitOps 자동화,
+        서비스별 권한 분리, 모니터링 구축을 경험했습니다.
+        개인 프로젝트에서는 컨테이너 안의 공격을 커널에서 차단하고 AI가 장애와 공격을 조사하되 조치는 사람이 승인해야 실행되는 운영 자동화를 만들었습니다.
+      </p>
+      <ul class="contact">
+        <li><a href="mailto:yhjyhj3855@gmail.com"><span class="k">Email</span>yhjyhj3855@gmail.com</a></li>
+        <li><a href="https://github.com/UHeeJoon" target="_blank" rel="noopener"><span class="k">GitHub</span>UHeeJoon</a></li>
+        <li class="print-only"><a href="https://uheejoon.github.io/devsecops/"><span class="k">Web</span>uheejoon.github.io/devsecops</a></li>
+      </ul>
+    </header>
+
+    <!-- PDF 첫 장 목차: 각 프로젝트의 사례 목록을 스크립트로 복사해 채운다 -->
+    <section class="block ptoc print-only" id="ptoc" aria-hidden="true">
+      <span class="pt-k">CONTENTS</span>
+      <h2>목차</h2>
+    </section>
+
+    <!-- ================= 옥타코 ================= -->
+    <section class="project" id="octaco" data-title="(주)옥타코 SSO">
+      <div class="proj-head">
+        <p class="sec-label">Project 01 · 실무</p>
+        <h2>(주)옥타코 멀티테넌트 SSO 인증 서비스</h2>
+        <p class="sub">온프레미스 SSO를 AWS EKS 기반 멀티테넌트 SaaS로 전환하는 프로젝트</p>
+      </div>
+
+      <div id="oc-overview" data-title="옥타코 · 개요">
+        <dl class="facts">
+          <dt>기간</dt><dd>2025.04 ~ 2026.02, 11개월, 정규직</dd>
+          <dt>소속과 역할</dt><dd>백엔드 3명으로 구성된 초기 TF, DevOps와 Backend 엔지니어</dd>
+          <dt>담당</dt><dd>AWS EKS 기반 인프라 구축<br>Java/Spring 기반 사용자와 세션 인증 도메인 개발</dd>
+          <dt>기술</dt>
+          <dd>
+            <ul class="tags">
+              <li>AWS EKS</li><li>Helm</li><li>Argo CD</li><li>Argo Rollouts</li><li>GitHub Actions</li><li>Amazon ECR</li><li>IRSA</li>
+              <li>NetworkPolicy</li><li>Admission Webhook</li><li>Secrets Manager</li><li>Resilience4j</li><li>Chaos Monkey</li><li>k6</li>
+            </ul>
+          </dd>
+        </dl>
+
+        <h3>서비스 개요</h3>
+        <p class="lede" style="margin-top:14px">
+          여러 고객사가 함께 쓰는 SSO 인증 서비스입니다. 고객사 직원은 회사 계정으로 한 번 로그인하면 연결된 업무 앱을 다시 로그인하지 않고 씁니다.
+          온프레미스로 운영하던 SSO를 AWS EKS 위의 멀티테넌트 구조로 새로 만드는 프로젝트였고 출시 전 단계의 초기 TF에 합류했습니다.
+        </p>
+
+        <figure class="wide">
+          <button class="frame" type="button" data-zoom><img src="../images/devops/oc_ov2.png" width="1915" height="1126" loading="lazy" alt="옥타코 전체 아키텍처: GitHub Actions와 ECR, Helm 배포 저장소를 Argo CD가 감지해 EKS에 배포하고, ALB에서 Gateway, Resolve Server, 인증 서비스로 요청이 흐르며 ElastiCache Redis와 RDS PostgreSQL, Secrets Manager, IAM Role, SQS를 사용하는 구성"></button>
+          <figcaption>업무를 바탕으로 재구성한 옥타코의 요청 경로와 배포, 플랫폼 구성 요소, 데이터 구성</figcaption>
+        </figure>
+
+      </div>
+
+      <!-- ---------- 옥타코 01 ---------- -->
+      <article class="case" id="oc-1" data-title="옥타코 01 · 권한 분리">
+        <div class="case-head">
+          <div class="num">OCTACO · 01</div>
+          <h3>서비스별 AWS 권한 분리로 탈취 피해를 한 서비스 안으로 제한</h3>
+          <ul class="outcome"><li>서비스마다 IAM Role 분리</li><li>Pod 통신과 DB 접속 제한</li><li>비밀 값은 중앙 저장소에서 주입</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">문제 발견</div>
+            <p>클러스터를 점검해 보니 서비스 하나가 탈취됐을 때 피해가 그 서비스에서 멈추지 않는 경로가 세 군데 있었습니다.</p>
+            <ul class="dot">
+              <li>모든 Pod가 노드의 IAM Role을 공유해 한 서비스가 탈취되면 <strong class="key">다른 서비스의 AWS 권한과 비밀 값까지 쓸 수 있었습니다</strong>.</li>
+              <li>Pod 사이 통신이 Kubernetes 기본값대로 모두 열려 있어 한 Pod에서 다른 서비스를 바로 호출할 수 있었습니다.</li>
+              <li>RDS와 ElastiCache 접속 허용 규칙이 CIDR 기준이라 같은 대역의 어떤 리소스든 DB와 캐시에 접근할 수 있었습니다.</li>
+            </ul>
+            <p>비밀 값도 각자 로컬에서 ConfigMap과 Secret으로 직접 만들어 <strong class="key">한곳에서 관리되지 않았습니다</strong>.</p>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">해결 과정</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/devops/irsa2.png" width="2641" height="1351" loading="lazy" alt="서비스마다 IRSA로 IAM Role을 받고, NetworkPolicy로 Pod 통신과 노드 메타데이터를 차단하며, Security Groups for Pods로 DB와 캐시 접근을 제한하고, Secrets Store CSI Driver로 비밀 값을 주입하는 구조"></button>
+              <figcaption>서비스마다 IAM Role을 받는 IRSA 흐름과 Pod 통신, 노드 메타데이터, DB와 캐시, 비밀 값 접근 제한</figcaption>
+            </figure>
+
+            <h4>① 서비스마다 IAM Role 분리</h4>
+            <ul class="dot">
+              <li><strong class="key">IRSA로 서비스마다 Role을 나누고</strong> 자기 비밀 값 조회처럼 그 서비스가 실제로 쓰는 AWS API만 허용했습니다.</li>
+              <li>Worker Node Role에는 노드 운영에 필요한 권한만 남겼습니다.</li>
+            </ul>
+
+            <h4>② Pod 통신과 DB 접속 제한</h4>
+            <ul class="dot">
+              <li>VPC CNI NetworkPolicy로 Pod의 <strong class="key">Ingress와 Egress를 Default Deny</strong>로 두고 필요한 경로만 열었습니다.</li>
+              <li>Egress가 기본 차단이 되면서 Pod가 노드 메타데이터에 접근해 Worker Node Role 권한을 받아 가는 <strong class="key">우회 경로도 함께 막혔습니다</strong>.</li>
+              <li>Security Groups for Pods로 서비스마다 Security Group을 붙이고 RDS와 ElastiCache는 <strong class="key">그 그룹을 가진 Pod에만 접속을 허용</strong>했습니다.</li>
+            </ul>
+
+            <h4>③ 비밀 값은 중앙 저장소에서 주입</h4>
+            <ul class="dot">
+              <li>JWT 서명키, DB 접속 정보, 설정 값은 Secrets Manager와 Parameter Store에 두고 <strong class="key">Secrets Store CSI Driver로 Pod에 주입</strong>했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">검증과 결과</div>
+            <p>Pod에 접속해 직접 요청을 보내 차단되는지 확인했습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>시도한 요청</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td>다른 서비스의 비밀 값 조회</td><td class="pick">AccessDenied로 거절</td></tr>
+                <tr><td>노드 메타데이터 호출</td><td class="pick">차단</td></tr>
+                <tr><td>허용하지 않은 Pod로의 요청</td><td class="pick">차단</td></tr>
+                <tr><td>Security Group이 없는 Pod의 DB 접속</td><td class="pick">차단</td></tr>
+              </tbody>
+            </table></div>
+            <p>비밀 값은 Secrets Manager와 Parameter Store에서만 관리해 <strong class="key">로컬에서 Secret을 만들지 않고 배포</strong>합니다.</p>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- 옥타코 02 ---------- -->
+      <article class="case" id="oc-2" data-title="옥타코 02 · Pod 재시작">
+        <div class="case-head">
+          <div class="num">OCTACO · 02</div>
+          <h3>Probe와 CPU limit 조정으로 수백 번 반복되던 Pod 재시작을 0번으로 해소</h3>
+          <ul class="outcome"><li>Pod 재시작 수백 번에서 0번으로</li><li>20번 이상 재생성 테스트에서 Probe 실패 0건</li><li>공통 기본값과 배포 기준으로 재발 방지</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">문제 발견</div>
+            <p>주말 동안 <strong class="key">Pod가 수백 번 재시작</strong>한 것을 발견했습니다.</p>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">원인 분석</div>
+            <ul class="dot">
+              <li>로그를 확인하니 애플리케이션 <strong class="key">기동이 끝나기 전에 liveness Probe가 실패</strong>해 기동 중인 정상 Pod가 재시작되고 있었습니다.</li>
+              <li>Pod spec을 보니 기동이 끝날 때까지 liveness 검사를 미루는 <strong class="key">startupProbe가 없었습니다</strong>.</li>
+            </ul>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">1차 조치</div>
+            <ul class="dot">
+              <li>liveness Probe는 그대로 두고 로컬에서 잰 기동 시간을 기준으로 <strong class="key">startupProbe를 설정</strong>했습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>설정</th><th>정한 값</th><th>근거</th></tr></thead>
+              <tbody>
+                <tr><td>startupProbe <code>initialDelaySeconds</code></td><td>가장 짧은 기동 시간</td><td>로컬에서 20번가량 잰 기동 시간 중 최솟값</td></tr>
+                <tr><td><code>periodSeconds</code>와 <code>failureThreshold</code></td><td>5초 주기로 평균 기동 시간의 2배까지 대기</td><td>같은 실측의 평균 기동 시간</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">재발과 원인 분석</div>
+            <p>적용 뒤에도 CPU 부하가 높을 때 startupProbe가 실패해 재시작되는 현상을 발견했습니다. 앱 로그에는 로컬에서 잰 것보다 훨씬 느린 기동 시간이 찍혀 있었습니다.</p>
+            <p>Grafana에서 그 시점의 CPU 지표를 보니 기동 중 CPU 사용량이 <strong class="key">limit 1 core에 닿으면서 throttling이 급증</strong>하고 있었습니다.</p>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">2차 조치</div>
+            <p><strong class="key">CPU limit을 1 core에서 2 core로</strong> 올려 기동 중 throttling이 생기지 않게 했습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>설정</th><th>정한 값</th><th>근거</th></tr></thead>
+              <tbody>
+                <tr><td>CPU limit</td><td>2 core</td><td>기동 중 throttling 해소, limit은 없애지 않아 과도한 CPU 사용 방지</td></tr>
+                <tr><td>CPU requests</td><td>평상시 사용량 그대로</td><td>노드에 예약하는 자원은 늘리지 않음</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">검증과 결과</div>
+            <ul class="dot">
+              <li>조치 뒤 근무하는 동안 평시와 CPU 작업이 몰릴 때 모두 <strong class="key">Probe 실패와 Pod 재시작이 발생하지 않았습니다</strong>.</li>
+              <li>Pod를 20번 이상 다시 만드는 테스트에서도 <strong class="key">Probe 실패는 0건</strong>이었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step next">
+            <div class="step-label">후속 조치</div>
+            <ul class="dot">
+              <li>검증한 Probe와 리소스 설정을 <strong class="key">Helm 공통 values 기본값</strong>으로 넣어 새 서비스도 같은 기준으로 배포되게 했습니다.</li>
+              <li>requests와 limits가 빠진 배포는 <strong class="key">Admission Webhook에서 거절</strong>하도록 해 같은 문제가 다른 서비스에서 반복되지 않게 막았습니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- 옥타코 03 ---------- -->
+      <article class="case" id="oc-3" data-title="옥타코 03 · Admission Webhook">
+        <div class="case-head">
+          <div class="num">OCTACO · 03</div>
+          <h3>Admission Webhook 개발로 배포 경로와 관계없이 같은 배포 기준 적용</h3>
+          <ul class="outcome"><li>빠진 환경 변수와 보안 설정 자동 삽입</li><li>requests와 limits 누락 배포 거절</li><li>default Namespace 배포 거절</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>시간대, JVM 메모리, 보안 설정 같은 기본값이 Helm 공통 Template에만 들어 있어 차트를 거치지 않고 kubectl로 직접 적용한 배포에는 <strong class="key">기준이 빠질 수 있는 구조</strong>였습니다.</li>
+              <li>02 사례의 CPU limit 문제처럼 리소스 기준이 빠지면 운영 장애로 이어질 수 있었습니다.</li>
+              <li><strong class="key">배포 경로와 상관없이 클러스터 입구에서 리소스와 보안 기준을 지킬 방법</strong>이 필요했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <div class="tbl"><table>
+              <thead><tr><th>검토한 방식</th><th>장점</th><th>단점</th></tr></thead>
+              <tbody>
+                <tr><td>Kyverno, OPA Gatekeeper</td><td>정책 표현이 풍부하고 예제가 많음</td><td>정책 문법을 새로 익히고 컨트롤러와 CRD를 추가로 운영</td></tr>
+                <tr class="chosen"><td>Admission Webhook 직접 개발</td><td>삽입과 검사를 코드로 자유롭게 작성</td><td>Webhook 서버를 직접 개발하고 운영</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">필요한 규칙이 몇 개뿐이라 참고할 예제 코드를 바탕으로 Admission Webhook을 직접 개발하는 쪽을 택했습니다.</p>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <p>기준은 <a class="ext" href="https://kubernetes.io/docs/concepts/security/pod-security-standards/" target="_blank" rel="noopener">Pod Security Standards</a>를 참고해 보안 항목을 고르고 시간대와 JVM 메모리처럼 회사에서 필요한 항목을 더해 정했습니다.</p>
+            <p>Webhook 서버는 Pod 여러 개로 띄워 Pod 하나에 장애가 나도 요청 처리가 이어지게 했습니다.</p>
+
+            <h4>Mutating Webhook으로 빠진 기본값만 삽입</h4>
+            <ul class="dot">
+              <li>Pod가 만들어질 때 <code>TZ=Asia/Seoul</code>, JVM 메모리 옵션, 환경 이름과 서비스 이름 환경 변수가 <strong class="key">Pod spec에 없으면 넣도록</strong> 했습니다.</li>
+              <li><code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code> 같은 보안 설정도 지정하지 않은 경우에만 넣고 서비스가 직접 지정한 값은 덮어쓰지 않게 했습니다.</li>
+              <li>Webhook이 멈춰도 기본값이 빠지지 않도록 Helm Chart에도 같은 기본값을 그대로 뒀습니다.</li>
+            </ul>
+
+            <h4>Validating Webhook으로 기준이 빠진 배포 거절</h4>
+            <ul class="dot">
+              <li>requests와 limits가 없는 Pod는 CPU limit 때문에 재시작한 적이 있어 <strong class="key">자동으로 넣지 않고 거절해 직접 지정하게</strong> 했습니다.</li>
+              <li>default Namespace 배포는 Namespace를 빠뜨린 배포를 막고 <strong class="key">서비스와 환경을 Namespace로 구분</strong>하려고 거절하게 했습니다.</li>
+              <li>거절할 때는 배포한 사람이 바로 고칠 수 있도록 아래처럼 빠진 항목을 메시지로 알려 주게 했습니다.</li>
+            </ul>
+            <figure class="codefig">
+<pre class="code"><code><span class="c"># requests와 limits 없이 default Namespace에 배포한 경우</span>
+$ kubectl apply -f pod.yaml
+Error from server: admission webhook <span class="d">"..."</span> denied the request:
+  <span class="v">default Namespace에는 배포할 수 없습니다</span>
+  <span class="v">resources.requests와 resources.limits를 지정해야 합니다</span></code></pre>
+              <figcaption>거절될 때 kubectl에 나오는 모양. 메시지 문구는 예시입니다.</figcaption>
+            </figure>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">검증과 결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th>이전</th><th>이후</th></tr></thead>
+              <tbody>
+                <tr><td>기본 환경 변수, 보안 설정</td><td>Helm 기본값이라 차트 밖 배포에는 빠질 수 있음</td><td class="pick">빠져 있으면 Pod 생성 때 자동 삽입</td></tr>
+                <tr><td>리소스, Namespace</td><td>차트 밖 배포는 기준이 없어도 그대로 생성</td><td class="pick">requests와 limits 누락, default Namespace 배포 거절</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>환경 변수와 보안 설정을 뺀 Pod를 적용해 생성된 Pod spec에 <strong class="key">빠진 값이 들어간 것을 확인</strong>했습니다.</li>
+              <li>requests와 limits가 없는 Pod를 kubectl로 직접 적용하고 default Namespace에 배포를 시도해 <strong class="key">두 경우 모두 거절되는 것을 확인</strong>했습니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- 옥타코 04 ---------- -->
+      <article class="case" id="oc-4" data-title="옥타코 04 · GitOps">
+        <div class="case-head">
+          <div class="num">OCTACO · 04</div>
+          <h3>GitOps 전환으로 배포 덮어쓰기를 없애고 Argo Rollouts로 무중단 배포 구성</h3>
+          <ul class="outcome"><li>배포 경로를 Git 하나로 통일</li><li>Argo Rollouts로 무중단 배포</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">문제 발견</div>
+            <ul class="dot">
+              <li>개발자마다 자기 PC에서 직접 배포하고 있어 올라가는 코드가 PC마다 달랐습니다.</li>
+              <li>여러 명이 배포하면 <strong class="key">서로의 배포를 덮어써</strong> 서버에 어떤 버전이 올라가 있는지 알 수 없었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">해결 과정</div>
+            <figure class="wide">
+              <button class="frame" type="button" data-zoom><img src="../images/devops/gitops2.png" width="2825" height="821" loading="lazy" alt="push부터 GitHub Actions 빌드와 Trivy 검사, ECR 등록, Helm 배포 저장소 태그 커밋, Argo CD 동기화와 Argo Rollouts의 Pod 교체, Git Revert 롤백까지의 배포 흐름"></button>
+              <figcaption>push부터 GitHub Actions, ECR, Helm 배포 저장소, Argo CD 동기화와 Argo Rollouts의 Pod 교체, Git Revert 롤백까지의 배포 흐름</figcaption>
+            </figure>
+
+            <h4>① 배포 경로를 Git 하나로 통일</h4>
+            <p>PC에서 직접 배포하던 것을 <strong class="key">main에 push하면 아래 순서로 배포되도록</strong> 바꿨습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th style="white-space:nowrap">단계</th><th style="white-space:nowrap">구성 요소</th><th>하는 일</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">1. 빌드와 검사</td><td style="white-space:nowrap">GitHub Actions, Trivy</td><td>이미지를 빌드하고 HIGH 이상 취약점이 나오면 배포 중단</td></tr>
+                <tr><td style="white-space:nowrap">2. 이미지 등록</td><td style="white-space:nowrap">ECR</td><td>Commit SHA 태그로 올려 이미지가 어느 커밋에서 나왔는지 추적</td></tr>
+                <tr><td style="white-space:nowrap">3. 설정 갱신</td><td style="white-space:nowrap">Helm 배포 저장소</td><td>이미지 태그를 Commit SHA로 자동 커밋해 배포 이력을 Git 커밋으로 관리</td></tr>
+                <tr><td style="white-space:nowrap">4. 동기화</td><td style="white-space:nowrap">Argo CD</td><td>Auto Sync로 반영하고 클러스터를 직접 수정하면 Self-Heal이 Git 상태로 복구</td></tr>
+                <tr><td style="white-space:nowrap">5. 롤백</td><td style="white-space:nowrap">Git Revert</td><td>배포 저장소 커밋을 되돌리면 Argo CD가 이전 이미지 태그로 복구</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>Helm 배포 저장소의 공통 Template 하나로 Rollout, Service, HPA를 만들고 서비스별 설정 값은 values 파일로 override했습니다.</li>
+              <li>새 서비스는 <strong class="key">Helm values 파일과 Argo CD Application 등록만으로 배포</strong>되도록 구성했습니다.</li>
+            </ul>
+
+            <h4>② Argo Rollouts로 배포 중 끊김 없이 Pod 교체</h4>
+            <p>배포 중에도 서비스가 끊기지 않도록 세 가지 배포 방식을 비교했습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th style="white-space:nowrap">배포 방식</th><th style="white-space:nowrap">동작</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">Blue/Green</td><td style="white-space:nowrap">새 버전을 통째로 띄운 뒤 전환</td><td>교체 중 Pod가 두 배가 되어 노드가 늘어날 수 있음</td></tr>
+                <tr><td style="white-space:nowrap">Canary</td><td style="white-space:nowrap">일부 요청부터 단계별로 확대</td><td>단계별 값을 테스트로 실측해 정해야 해 준비에 시간이 오래 걸림</td></tr>
+                <tr class="chosen"><td style="white-space:nowrap">Rolling Update</td><td style="white-space:nowrap">Pod를 하나씩 새 버전으로 교체</td><td>따로 정할 값이 적어 바로 적용 가능</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">출시 전에는 빨리 적용하는 것이 중요해 가장 단순한 Rolling Update를 우선 선택했습니다.</p>
+            <p>Canary 전략에 steps를 두지 않아 지금은 Rolling Update로 동작하고 <strong class="key">출시 뒤 steps만 더하면 Canary로 바뀌도록</strong> 설정했습니다.</p>
+            <figure class="codefig">
+<pre class="code"><code><span class="c"># Rollout</span>
+<span class="k">spec</span>:
+  <span class="d">...</span>
+  <span class="k">strategy</span>:
+    <span class="k">canary</span>: <span class="v">{}</span>   <span class="c"># 지금: steps가 없어 Rolling Update로 동작</span>
+    <span class="c"># 출시 뒤: steps만 더하면 Canary</span>
+    <span class="c"># canary:</span>
+    <span class="c">#   steps:</span>
+    <span class="c">#     - setWeight: 20</span>
+    <span class="c">#     - pause: { duration: 5m }</span>
+  <span class="d">...</span></code></pre>
+              <figcaption>Rollout의 배포 전략 부분. 주석의 20%와 5분은 예시 값입니다.</figcaption>
+            </figure>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">검증과 결과</div>
+            <ul class="dot">
+              <li>배포 경로가 하나로 모여 <strong class="key">서로 덮어쓰는 일이 없어졌고</strong> 올라간 버전은 Git 이력과 이미지 태그로 확인합니다.</li>
+              <li>배포 중 k6로 부하를 걸어 <strong class="key">실패한 요청 없이 Pod가 교체되는 것을 확인</strong>했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step next">
+            <div class="step-label">후속 조치</div>
+            <ul class="dot">
+              <li>배포와 롤백 절차를 문서로 남겨 다른 개발자도 혼자 배포하고 되돌릴 수 있게 했습니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- 옥타코 05 (비활성: article 과 사이드 메뉴의 hidden 을 지우면 다시 보임) ---------- -->
+      <article class="case" id="oc-5" hidden data-title="옥타코 05 · Redis 장애 대응">
+        <div class="case-head">
+          <div class="num">OCTACO · 05</div>
+          <h3>장애 주입 시험으로 미리 찾은 Redis SPOF를 Circuit Breaker와 DB 우회로 해결</h3>
+          <ul class="outcome"><li>Redis 장애 중에도 로그인과 인증 처리</li><li>복제가 못 막는 지연과 연결 끊김 대응</li><li>감지부터 복귀까지 자동 전환</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">문제 발견</div>
+            <ul class="dot">
+              <li>출시 전 k6 부하 중 Chaos Monkey for Spring Boot로 Redis 호출에 timeout을 주입하자 <strong class="key">모든 고객사의 세션 인증이 실패</strong>했습니다.</li>
+              <li>세션을 Redis에만 두고 있어 Redis 하나가 모든 고객사 인증의 <strong class="key">SPOF가 되는 구조</strong>였습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <p>장애 유형별로 나눠 보니 ElastiCache 복제는 노드 장애만 막고 서버와 Redis 사이 <strong class="key">지연이나 연결 끊김에는 대응하지 못했습니다</strong>.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>장애 유형</th><th>ElastiCache 복제</th><th class="chosen-col">Circuit Breaker와 DB 우회</th></tr></thead>
+              <tbody>
+                <tr><td>Redis 노드 장애</td><td>복제본으로 전환</td><td class="pick">DB로 우회</td></tr>
+                <tr><td>서버와 Redis 사이 지연</td><td class="muted">대응 불가</td><td class="pick">느린 호출로 집계해 DB로 우회</td></tr>
+                <tr><td>서버와 Redis 사이 연결 끊김</td><td class="muted">대응 불가</td><td class="pick">실패한 호출로 집계해 DB로 우회</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">장애의 원인과 상관없이 호출 결과로 판단하는 Circuit Breaker를 애플리케이션에 두기로 했습니다.</p>
+            <p>우회할 저장소는 서비스가 이미 쓰고 있고 여러 Pod가 함께 조회할 수 있는 PostgreSQL로 정했습니다.</p>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <figure class="wide">
+              <button class="frame" type="button" data-zoom><img src="../images/devops/redis2.png" width="2781" height="801" loading="lazy" alt="k6 부하와 Chaos Monkey 장애 주입, Redis 장애 때 Circuit Breaker가 세션을 DB로 우회하고 일정 시간 뒤 일부 요청으로 Redis를 시험해 복귀하는 상태 전환 흐름"></button>
+              <figcaption>장애 주입 시험과 Redis 장애 때 Circuit Breaker가 DB로 우회하는 흐름과 상태 전환</figcaption>
+            </figure>
+
+            <h4>차단 기준과 복귀 방식</h4>
+            <p>Resilience4j Circuit Breaker로 Redis 호출을 감싸고 상태마다 세션을 처리하는 저장소와 전환 기준을 아래처럼 설정했습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th style="white-space:nowrap">상태</th><th>세션 처리</th><th>다음 상태로 넘어가는 기준</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">Closed</td><td>Redis</td><td>최근 100건 중 300ms를 넘긴 느린 호출과 실패가 30% 이상이면 Open</td></tr>
+                <tr><td style="white-space:nowrap">Open</td><td>PostgreSQL</td><td>30초 뒤 Half-Open</td></tr>
+                <tr><td style="white-space:nowrap">Half-Open</td><td>PostgreSQL로 응답하고 요청 10건은 Redis에도 전송</td><td>실패율이 30% 미만이면 Closed, 이상이면 다시 Open</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>Redis 호출 timeout은 500ms로 두고 그보다 짧은 300ms를 느린 호출 기준으로 잡아 timeout 전의 지연도 집계하게 했습니다.</li>
+              <li>Redis에 보낸 요청이 실패해도 <strong class="key">응답은 PostgreSQL이 맡아</strong> 복귀를 확인하는 동안 사용자 요청에는 영향이 없도록 했습니다.</li>
+            </ul>
+
+            <h4>세션은 옮기지 않고 재로그인으로 처리</h4>
+            <p>Redis와 DB 사이에 세션을 옮기다 다시 장애가 나면 처리가 복잡해지고 두 저장소의 세션이 섞일 수 있어 <strong class="key">세션은 옮기지 않고</strong> 기존 사용자가 장애 시작과 복구 때 한 번씩 다시 로그인하게 했습니다.</p>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">검증과 결과</div>
+            <ul class="dot">
+              <li>k6 부하 중 Redis timeout 주입과 해제를 반복해 차단, DB 우회, 복귀를 상태 전환 기록으로 확인했고 k6 요청은 차단 전 잠깐만 실패한 뒤 정상 처리됐습니다.</li>
+              <li>Redis 장애 중에도 <strong class="key">로그인과 인증이 계속 처리</strong>되고 감지부터 복귀까지 사람이 개입하지 않습니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- ================= kube-chatops ================= -->
+    <section class="project" id="chatops" data-title="kube-chatops">
+      <div class="proj-head">
+        <p class="sec-label">Project 02 · 개인 프로젝트</p>
+        <h2>Slack 기반 AI 장애 조사 서비스 kube-chatops</h2>
+        <p class="sub">장애 원인 조사는 AI가 하고 재시작이나 롤백은 사람이 승인해야 실행되는 ChatOps 서비스</p>
+      </div>
+
+      <div id="cc-overview" data-title="kube-chatops · 개요">
+        <dl class="facts">
+          <dt>기간</dt><dd>2026.11 ~ 현재, 1인</dd>
+          <dt>저장소</dt>
+          <dd>
+            <a href="https://github.com/UHeeJoon/kube-chatops" target="_blank" rel="noopener">UHeeJoon/kube-chatops</a>,
+            <a href="https://github.com/UHeeJoon/kube-chatops-deploy" target="_blank" rel="noopener">UHeeJoon/kube-chatops-deploy</a>
+          </dd>
+          <dt>기술</dt>
+          <dd>
+            <ul class="tags">
+              <li>Python</li><li>LangGraph</li><li>Claude API</li><li>MCP</li><li>Rust</li><li>n8n</li><li>Slack</li><li>PostgreSQL</li><li>pgvector</li><li>RAG</li>
+              <li>MLflow</li><li>Argo Workflows</li><li>KServe</li><li>Tetragon</li><li>Cilium</li><li>cosign</li><li>GitHub Actions</li>
+            </ul>
+          </dd>
+        </dl>
+
+        <h3>프로젝트 개요</h3>
+        <p class="lede" style="margin-top:14px">
+          장애가 나면 대시보드와 로그, 최근 배포를 차례로 확인하던 일을 AI가 대신하도록 만든 서비스입니다.
+          Slack에서 봇에게 묻거나 장애 알림이 오면 에이전트가 지표와 로그, 파드 상태를 조회해 원인과 근거를 같은 스레드에 보고합니다.
+          AI는 틀릴 수 있어 에이전트에는 읽기 전용 도구만 주고 재시작이나 롤백 같은 조치는 사람이 Slack 버튼으로 승인해야 n8n이 실행하게 했습니다.
+          조사에는 운영 지식을 정리한 런북과 이상 탐지 모델의 판정을 함께 씁니다.
+          컨테이너 안에서 실행되는 공격은 Tetragon이 커널에서 막고 공격이 반복되는 파드는 먼저 격리한 뒤 조사합니다.
+          차단 기록은 매일 학습해 규칙에 없던 공격을 막는 정책을 제안합니다.
+          장애와 공격을 직접 넣어 원인 적중과 조사 비용, 걸린 시간을 재면서 고쳤습니다.
+          소스와 이미지 빌드는 kube-chatops 저장소가 맡고 배포 매니페스트는 kube-chatops-deploy 저장소가 맡습니다.
+        </p>
+        <figure class="wide">
+          <button class="frame" type="button" data-zoom><img src="../images/devops/kc_ov.png?v=2" width="2522" height="1286" loading="lazy" alt="kube-chatops 구성: 운영자가 Slack에서 질문하면 chat-gateway가 Socket Mode로 받아 n8n에 넘기고, n8n이 agent에 조사를 요청하면 agent는 Claude API와 읽기 전용 MCP 서버(지표, 로그, 파드, 이상 탐지)와 Rust 런북 검색을 써서 보고하며, Alertmanager 알림도 n8n으로 들어오고, 조치는 승인 뒤 n8n이 demo-app 재시작이나 배포 저장소 커밋으로만 실행하는 구조. mlops 네임스페이스에는 Argo Workflows, MLflow, MinIO, KServe가 있다"></button>
+          <figcaption>Slack 질문과 장애 알림이 n8n을 거쳐 에이전트 조사로 이어지고 조치는 승인 뒤 n8n만 실행하는 구성</figcaption>
+        </figure>
+
+        <h3>구성 요소와 역할</h3>
+        <div class="tbl"><table>
+          <thead><tr><th style="white-space:nowrap">구성 요소</th><th>역할</th><th>구현</th></tr></thead>
+          <tbody>
+            <tr><td style="white-space:nowrap">chat-gateway</td><td>Slack 이벤트를 받아 n8n에 넘기고 답을 스레드에 올림</td><td>Python, Socket Mode</td></tr>
+            <tr><td style="white-space:nowrap">n8n</td><td>요청 접수와 조사 작업 등록, 승인된 조치 실행, 공격받은 파드 격리, 감사 기록</td><td>워크플로를 코드로 생성해 배포</td></tr>
+            <tr><td style="white-space:nowrap">작업 대기열</td><td>조사 요청을 쌓아 보안 알림부터 꺼내고 에이전트가 재시작해도 이어서 처리</td><td>PostgreSQL</td></tr>
+            <tr><td style="white-space:nowrap">agent</td><td>대기열에서 작업을 꺼내 조사하고 원인과 근거, 조치 제안을 담은 보고서 작성</td><td>Python, LangGraph, Claude API</td></tr>
+            <tr><td style="white-space:nowrap">MCP 서버</td><td>지표, 로그, 파드 상태, 이상 판정, 런북과 사건 기록을 조회하는 읽기 전용 도구</td><td>Python, Rust</td></tr>
+            <tr><td style="white-space:nowrap">이상 탐지 모델</td><td>1분마다 전체와 파드별로 이상 여부와 가장 크게 벗어난 지표를 판정</td><td>scikit-learn, MLflow, KServe</td></tr>
+            <tr><td style="white-space:nowrap">Tetragon</td><td>컨테이너 안에서 실행되는 공격을 커널에서 차단하고 차단 횟수를 지표로 내보냄</td><td>eBPF, TracingPolicy</td></tr>
+            <tr><td style="white-space:nowrap">정책 제안 학습</td><td>Tetragon 기록에서 공격과 평소 실행을 나눠 새 차단 정책을 제안</td><td>Python, Argo Workflows</td></tr>
+            <tr><td style="white-space:nowrap">demo</td><td>장애를 켜고 끄는 시험용 앱과 부하 생성기, 일부러 취약하게 만든 공격 시험용 앱</td><td>Python, PHP, Java</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>주요 흐름</h3>
+        <div class="tbl"><table>
+          <thead><tr><th style="white-space:nowrap">흐름</th><th>순서</th></tr></thead>
+          <tbody>
+            <tr><td style="white-space:nowrap">Slack 질문</td><td>봇 멘션 → chat-gateway → n8n이 사용자 확인과 의도 분류 → 작업 대기열 → 에이전트 조사 → 같은 스레드에 답</td></tr>
+            <tr><td style="white-space:nowrap">장애 알림</td><td>Alertmanager → n8n → 작업 대기열 → 런북과 사건 기록을 붙여 에이전트 조사 → 알림 스레드에 보고</td></tr>
+            <tr><td style="white-space:nowrap">조치</td><td>보고서의 조치 제안 → Slack 승인 버튼 → n8n이 권한과 조치 허용 앱, 보고서 시각 확인 → 실행 결과를 스레드에</td></tr>
+            <tr><td style="white-space:nowrap">공격 대응</td><td>Tetragon 차단 → 알림 → n8n이 파드 격리 → 에이전트 조사 → Slack 보고 → 사람이 버튼으로 격리 파드 삭제</td></tr>
+            <tr><td style="white-space:nowrap">정책 제안</td><td>매일 Tetragon 기록 분석 → Slack 제안 카드 → 사람이 승인 → n8n이 정책 PR 생성 → 사람이 머지</td></tr>
+            <tr><td style="white-space:nowrap">모델 재학습</td><td>매주 Argo Workflows가 추출, 학습, 평가, 등록 → Slack 결과 카드 → 사람이 교체 승인 → 배포 저장소 커밋</td></tr>
+            <tr><td style="white-space:nowrap">배포</td><td>main push → 바뀐 서비스만 이미지 빌드 → cosign 서명 → 배포 저장소에 digest 커밋 → 서명 확인 뒤 release 승격 → Argo CD</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <!-- ---------- kube-chatops 01 ---------- -->
+      <article class="case" id="cc-1" data-title="kube-chatops 01 · 파드 격리와 보안 조사">
+        <div class="case-head">
+          <div class="num">KUBE-CHATOPS · 01</div>
+          <h3>반복되는 공격을 승인 없이 먼저 격리하고 AI가 조사하는 보안 대응</h3>
+          <ul class="outcome"><li>공격 63초 뒤 격리</li><li>84초 뒤 Slack 보고</li><li>격리 파드의 증거 보존</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>공격이 한 번 차단돼도 공격자는 같은 파드에 다른 방법을 계속 시도합니다.</li>
+              <li>셸 실행이 막혀도 PHP나 Java의 기능만으로 파일을 읽거나 외부로 연결할 수 있어 공격받는 파드를 그대로 두면 안 됐습니다.</li>
+              <li>차단 알림이 와도 누가 무엇을 시도했는지는 사람이 로그를 직접 찾아봐야 했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">격리 시점</td><td class="pick">승인 없이 먼저 격리</td><td>사람의 승인을 기다리는 동안 공격이 이어짐</td></tr>
+                <tr><td style="white-space:nowrap">격리 기준</td><td class="pick">공격 종류에 따라 한 번 또는 반복</td><td>웹셸 명령 한 번으로 격리하면 오탐에도 파드가 빠짐</td></tr>
+                <tr><td style="white-space:nowrap">격리 방식</td><td class="pick">서비스에서 빼고 통신만 차단</td><td>파드를 지우면 공격의 증거가 함께 사라짐</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/devops/kc_sec.png?v=2" width="1874" height="470" loading="lazy" alt="공격 요청이 앱에서 프로그램을 실행하려 하면 Tetragon이 커널에서 그 프로세스만 종료하고, n8n이 승인 없이 파드의 라벨을 떼고 통신을 막아 격리하며, 에이전트가 차단 기록을 조사해 Slack에 보고하는 흐름"></button>
+              <figcaption>공격을 막고 파드를 격리한 뒤 에이전트가 조사해 보고하는 흐름</figcaption>
+            </figure>
+
+            <h4>① 공격받은 파드 격리</h4>
+            <ul class="dot">
+              <li>Tetragon이 내보낸 차단 횟수 지표로 알림이 울리게 했습니다.</li>
+              <li>파드의 첫 차단은 카운터가 새로 생기는 순간이라 증가량이 0으로 계산돼 알림이 빠지므로 5분 전에 없던 카운터도 알림 조건에 넣었습니다.</li>
+              <li>웹셸 명령은 같은 파드에서 5분 안에 3번 이상 차단되면 격리하게 했습니다.</li>
+              <li>내려받은 파일 실행이나 권한 상승처럼 침해가 분명한 공격은 한 번만 차단돼도 격리하게 했습니다.</li>
+              <li>격리는 n8n이 파드의 라벨을 모두 떼어 서비스에서 빼고 새 파드가 대신 뜨게 하는 방식으로 했습니다.</li>
+              <li>격리한 파드에는 격리 라벨을 붙여 CiliumNetworkPolicy로 모든 통신을 막았습니다.</li>
+            </ul>
+
+            <h4>② 증거 보존과 삭제</h4>
+            <ul class="dot">
+              <li>격리한 파드는 지우지 않고 남겨 로그와 파일을 확인할 수 있게 했습니다.</li>
+              <li>같은 노드의 kubelet 통신만 허용해 probe 실패로 컨테이너가 재시작되면서 메모리의 증거가 사라지지 않게 했습니다.</li>
+              <li>조사 보고서 끝에 증거를 확인하는 명령과 삭제 버튼을 붙였습니다.</li>
+              <li>삭제 버튼을 누르면 n8n이 격리 라벨이 붙은 파드인지 확인한 뒤에만 지우게 했습니다.</li>
+            </ul>
+
+            <h4>③ 조사와 보고</h4>
+            <ul class="dot">
+              <li>Tetragon이 막은 실행 시도를 파드와 프로세스, 실행하려던 명령으로 묶어 돌려주는 조회 도구를 만들어 보안 알림에서는 이 도구를 먼저 쓰게 했습니다.</li>
+              <li>보고서에는 무엇이 막혔는지와 공격이 진행된 순서, 실제 피해 흔적이 있는지를 적게 했습니다.</li>
+              <li>같은 출발 IP가 과거 사건에도 있었는지 조회해 있으면 재발로 보고하게 했습니다.</li>
+            </ul>
+            <figure class="narrow">
+              <button class="frame dark" type="button" data-zoom style="max-width:460px"><img src="../images/devops/kc_sl_iso.jpg?v=2" width="1480" height="2086" loading="lazy" alt="실제 Slack 스레드: 공격이 막힌 뒤 파드를 먼저 격리했다는 알림, 에이전트의 영향과 원인 보고, 격리된 파드의 증거 확인 명령과 삭제 버튼, 삭제 기록"></button>
+              <figcaption>실제 Slack 화면. 격리 알림과 조사 보고, 버튼으로 격리 파드를 삭제한 기록</figcaption>
+            </figure>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <ul class="dot">
+              <li>앱에 파일을 내려받아 실행하는 공격을 보내 격리를 넣기 전과 비교했습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th>격리를 넣기 전</th><th>격리를 넣은 뒤</th></tr></thead>
+              <tbody>
+                <tr><td>공격받은 파드</td><td>서비스에 남아 요청을 계속 받음</td><td>서비스에서 빠지고 새 파드가 대신 뜸</td></tr>
+                <tr><td>파드의 통신</td><td>허용된 연결을 그대로 사용</td><td>DNS 조회부터 실패</td></tr>
+                <tr><td>사람이 하는 일</td><td>알림을 보고 파드를 찾아 직접 격리</td><td>조사 보고를 읽고 삭제 버튼으로 정리</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>공격을 보낸 시각부터 걸린 시간입니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>공격</th><th>격리 기준</th><th>격리</th><th>조사 보고</th></tr></thead>
+              <tbody>
+                <tr><td>내려받은 파일 실행</td><td>한 번 차단</td><td><strong class="key">63초</strong></td><td>84초</td></tr>
+                <tr><td>웹셸 명령</td><td>5분 안에 3번 차단</td><td><strong class="key">40초</strong></td><td>76초</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- kube-chatops 02 ---------- -->
+      <article class="case" id="cc-2" data-title="kube-chatops 02 · AI 조사와 승인 조치">
+        <div class="case-head">
+          <div class="num">KUBE-CHATOPS · 02</div>
+          <h3>알림 조사는 AI가 하고 조치는 사람이 승인하는 장애 대응 흐름</h3>
+          <ul class="outcome"><li>알림 원인 조사 자동화</li><li>Slack 버튼으로 조치 승인</li><li>읽기 전용 도구로 조사</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>알림이 오면 대시보드와 로그, 최근 배포를 차례로 확인해 원인을 찾는 일을 매번 반복했습니다.</li>
+              <li>이 조사를 AI에 맡기고 재시작이나 롤백 같은 조치도 Slack에서 처리할 수 있어야 했습니다.</li>
+              <li>AI는 틀릴 수 있어 <strong class="key">클러스터를 바꾸는 권한까지 줄 수는 없었습니다.</strong></li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">조사 권한</td><td class="pick">읽기 전용 도구로만 조회</td><td>에이전트에 kubectl 권한을 주면 틀렸을 때 클러스터가 바뀜</td></tr>
+                <tr><td style="white-space:nowrap">실행 조건</td><td class="pick">사람이 승인한 조치만 실행</td><td>자동 실행은 AI가 틀린 판단도 그대로 반영함</td></tr>
+                <tr><td style="white-space:nowrap">실행 주체</td><td class="pick">n8n이 코드에 정한 조치만 실행</td><td>AI가 쓴 명령문을 실행하면 무엇이든 실행될 수 있음</td></tr>
+                <tr><td style="white-space:nowrap">조치 대상</td><td class="pick">앱이 어노테이션으로 조치 허용을 선언</td><td>코드에 이름 목록을 두면 앱이 늘 때마다 워크플로를 고쳐야 함</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <h4>① 알림이 오면 조사 시작</h4>
+            <ul class="dot">
+              <li>Alertmanager 알림을 n8n이 받아 Slack에 올리고 조사 작업을 대기열에 넣습니다.</li>
+              <li>에이전트는 대기열에서 작업을 꺼내 조사하고 결과를 n8n에 보냅니다.</li>
+            </ul>
+
+            <h4>② 읽기 전용 도구로 조회</h4>
+            <ul class="dot">
+              <li>지표와 로그, 파드 상태는 읽기 전용 MCP 도구로만 조회하고 에이전트 파드에는 Kubernetes 토큰을 주지 않았습니다.</li>
+              <li>조회 도구는 허용한 네임스페이스만 조회하고 그 밖을 조회하는 요청은 거절하게 했습니다.</li>
+            </ul>
+
+            <h4>③ 승인 버튼과 실행</h4>
+            <ul class="dot">
+              <li>에이전트는 원인과 근거, 신뢰도, 조치 제안을 정해진 항목에 채워 보고서를 냅니다.</li>
+              <li>n8n은 보고서를 알림 스레드에 올리고 조치 제안이 있는 보고서에만 승인 버튼을 붙입니다.</li>
+            </ul>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/devops/kc_act.png?v=3" width="2809" height="691" loading="lazy" alt="에이전트가 조치 종류와 대상 이름만 담은 보고서를 내면 Slack 카드에 승인 버튼이 생기고, operator가 누르면 n8n이 사람과 대상, 보고서 유효 시간을 확인한 뒤 restart는 파드 어노테이션으로, scale과 rollback은 배포 저장소 커밋과 CI, Argo CD를 거쳐 실행하는 흐름"></button>
+              <figcaption>AI는 보고서까지만 만들고 실행은 사람이 승인한 뒤 n8n이 맡는 경로</figcaption>
+            </figure>
+
+            <ul class="dot">
+              <li>버튼을 누르면 n8n이 누른 사람의 권한을 확인하고 보고서가 1시간 안의 것인지 확인합니다.</li>
+              <li>조치는 Deployment에 조치 허용 어노테이션이 있는 앱에만 실행합니다.</li>
+              <li>n8n 계정이 바꿀 수 있는 범위도 ValidatingAdmissionPolicy로 어노테이션이 있는 앱에 묶었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <p>장애를 직접 넣고 버튼을 눌러 단계마다 확인했습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>확인한 것</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td>메모리 누수, 응답 지연, 오류 증가, 잘못된 배포의 원인</td><td>4종 모두 적중</td></tr>
+                <tr><td>알림 발생부터 Slack 보고까지</td><td>45초 안팎</td></tr>
+                <tr><td>허용하지 않은 네임스페이스 조회</td><td><strong class="key">거절</strong></td></tr>
+                <tr><td>재시작 승인</td><td>클릭 6초 뒤 파드 2개를 하나씩 교체</td></tr>
+                <tr><td>이미 되돌린 뒤 롤백 승인</td><td>최근 커밋을 확인하고 거절</td></tr>
+              </tbody>
+            </table></div>
+            <figure>
+              <button class="frame dark" type="button" data-zoom><img src="../images/devops/kc_sl_act.jpg" width="2992" height="2196" loading="lazy" alt="실제 Slack 스레드 두 개: 왼쪽은 DemoMemoryNearLimit 알림에 에이전트가 원인과 restart 조치 제안을 보고하고 사람이 승인해 demo-app이 재시작된 기록, 오른쪽은 DemoPodRestarting 알림에서 rev3 배포의 환경 변수 누락을 찾아 롤백 승인 버튼을 붙였고 버튼을 누르자 마지막 변경이 이미 되돌리기라 실행하지 않았다고 답한 기록"></button>
+              <figcaption>실제 Slack 화면. 왼쪽은 승인한 재시작이 실행된 스레드, 오른쪽은 이미 되돌린 변경이라 롤백 버튼을 거절한 스레드</figcaption>
+            </figure>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- kube-chatops 03 ---------- -->
+      <article class="case" id="cc-3" data-title="kube-chatops 03 · 차단 정책 제안 학습">
+        <div class="case-head">
+          <div class="num">KUBE-CHATOPS · 03</div>
+          <h3>공격 기록을 매일 학습해 규칙에 없던 공격의 차단 정책을 제안하는 파이프라인</h3>
+          <ul class="outcome"><li>Tetragon 기록 매일 학습</li><li>제안한 차단 정책 2건 적용</li><li>승인하면 정책 PR 생성</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>차단 정책은 사람이 미리 적어 둔 실행만 막아 규칙에 없는 공격은 그대로 실행됩니다.</li>
+              <li>권한 상승이 차단된 공격에서도 그 앞에 실행된 파일 삭제와 다운로드는 <strong class="key">막히지 않고 지나갔습니다.</strong></li>
+              <li>정책을 잘못 넓히면 정상 실행이 종료돼 서비스가 중단됩니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">판정 방식</td><td class="pick">실행 빈도와 위험 분류로 판정</td><td>기록이 수백 건이라 모델 학습에는 적고 판정 근거를 설명하기 어려움</td></tr>
+                <tr><td style="white-space:nowrap">정책 작성</td><td class="pick">정해 둔 틀에 값만 채움</td><td>정책 전체를 생성하면 검증하지 않은 조건이 커널에 적용됨</td></tr>
+                <tr><td style="white-space:nowrap">제안 조건</td><td class="pick">지난 기록에 적용해 정상 실행이 0건일 때만 제안</td><td>공격 기록만 보고 막으면 정상 실행도 종료됨</td></tr>
+                <tr><td style="white-space:nowrap">반영 방식</td><td class="pick">사람이 승인하면 PR 생성</td><td>자동 반영은 잘못된 차단이 검토 없이 서비스에 적용됨</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/devops/kc_pol.png" width="2709" height="446" loading="lazy" alt="Tetragon의 차단과 실행 기록을 Argo Workflows가 매일 공격 구분, 후보 선정, 지난 28일 기록에 적용, 정책 제안 순서로 분석하고, 정상 실행이 0건일 때만 Slack 제안 카드를 보내며, 사람이 승인하면 n8n이 정책 PR을 만들고 사람이 머지하면 Argo CD가 TracingPolicy를 반영하는 흐름"></button>
+              <figcaption>Tetragon 기록을 매일 분석해 정책을 제안하고 사람의 승인과 머지를 거쳐 반영하는 흐름</figcaption>
+            </figure>
+
+            <h4>① 기록 수집과 공격 구분</h4>
+            <ul class="dot">
+              <li>Argo Workflows가 매일 Tetragon 기록을 분석하게 했습니다.</li>
+              <li>차단 기록이 있는 파드의 앞뒤 10분과 격리된 파드의 실행을 공격으로 나누고 나머지를 평소 실행으로 봤습니다.</li>
+            </ul>
+            <h4>② 정책 후보 선정</h4>
+            <ul class="dot">
+              <li>공격 중에 차단되지 않고 실행된 프로그램을 후보로 뽑았습니다.</li>
+              <li>후보는 권한 상승, 다운로드, 삭제 같은 위험 분류에 들고 그 앱의 평소 실행에 없을 때만 남겼습니다.</li>
+              <li>후보 정책을 지난 28일 기록에 적용해 평소 실행이 한 건이라도 걸리면 제안하지 않게 했습니다.</li>
+              <li>관찰한 기간이 3일보다 짧은 앱에는 차단을 제안하지 않게 했습니다.</li>
+              <li>셸과 언어 런타임은 막으면 앱이 죽어 제안할 수 없는 목록에 뒀습니다.</li>
+            </ul>
+            <h4>③ 승인과 PR</h4>
+            <ul class="dot">
+              <li>제안은 공격 근거와 지난 기록에 적용한 결과를 담은 Slack 카드로 보냈습니다.</li>
+              <li>승인하면 n8n이 값을 다시 검사한 뒤 틀에서 TracingPolicy를 만들어 PR을 올립니다.</li>
+              <li>PR 머지는 사람이 하고 머지된 정책은 Argo CD가 클러스터에 반영합니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>제안한 정책</th><th>근거</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">시스템 경로 삭제 차단</td><td>공격 중 19번 실행, 평소 실행 0번</td><td>승인 뒤 PR 머지로 적용</td></tr>
+                <tr><td style="white-space:nowrap">base64 실행 차단</td><td>7일간 33번 모두 공격 시험용 앱에서 실행</td><td>승인 뒤 PR 머지로 적용</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>두 정책을 적용한 뒤 정책 로드 오류와 차단 대상 파드의 재시작은 <strong class="key">0건</strong>이었습니다.</li>
+              <li>첫 실행에서는 삭제 기록을 관찰한 기간이 하루뿐이어서 제안을 보류했습니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- kube-chatops 04 ---------- -->
+      <article class="case" id="cc-4" data-title="kube-chatops 04 · LLM 비용">
+        <div class="case-head">
+          <div class="num">KUBE-CHATOPS · 04</div>
+          <h3>호출마다 토큰을 기록해 프롬프트 캐시가 깨지는 곳을 찾아 줄인 조사 비용</h3>
+          <ul class="outcome"><li>조사 1건 $0.153 → $0.067</li><li>후속 질문 $0.043 → $0.008</li><li>캐시 적중률 49% → 77%</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">문제 발견</div>
+            <ul class="dot">
+              <li>"지금 p95 얼마야?" 같은 한 줄 질문에도 $0.06이 들었습니다.</li>
+              <li>보고서 형식을 짧게 줄였는데도 장애 조사 한 건은 여전히 $0.16이었습니다.</li>
+              <li>매번 같은 시스템 프롬프트와 도구 목록을 보내는데 <strong class="key">캐시 적중률이 49%</strong>에 그쳤습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">원인 분석</div>
+            <ul class="dot">
+              <li>조사 한 건의 합계만으로는 어느 호출이 비싼지 알 수 없어 호출마다 캐시 쓰기와 읽기 토큰을 기록했습니다.</li>
+            </ul>
+            <figure class="codefig">
+<pre class="code"><code>llm_call stage=<span class="v">report</span> input=4 cache_write=<span class="v">11106</span> cache_read=<span class="v">0</span> output=598 cost_usd=0.06751</code></pre>
+              <figcaption>보고서 호출이 앞 대화를 캐시에서 읽지 못하고 다시 쓴 기록</figcaption>
+            </figure>
+            <ul class="dot">
+              <li>정상이라면 앞 호출까지의 내용은 캐시에서 읽고 늘어난 부분만 새로 써야 하는데 보고서 호출은 앞 대화 전체를 다시 쓰고 있었습니다.</li>
+              <li>기록 8건 중 이렇게 벗어난 호출이 3건이었고 각각 직전 호출과 무엇이 달랐는지 Claude API 문서의 캐시 무효화 조건으로 확인했습니다.</li>
+              <li>시스템 프롬프트의 바뀌는 값과 도구 목록 순서는 원인이 아니었고 달랐던 것은 호출마다 바꾼 <code>tool_choice</code>와 모델이 생각하는 양을 정하는 effort 값이었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">원인</div>
+            <p>프롬프트 캐시는 요청 앞부분이 앞선 호출과 완전히 같아야 읽히는데 세 곳에서 앞부분이 달라지고 있었습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>원인</th><th>캐시에 생긴 일</th></tr></thead>
+              <tbody>
+                <tr><td>보고서를 받으려고 <code>tool_choice</code>와 effort를 바꿔 한 번 더 호출</td><td>앞 대화 1.1만 토큰을 읽지 못하고 다시 씀</td></tr>
+                <tr><td>질문 호출만 effort를 낮게 둠</td><td>후속 질문이 앞 조사 대화를 다시 씀</td></tr>
+                <tr><td>캐시할 범위의 끝을 요청 끝에만 표시</td><td>질문마다 끝이 달라 공통 앞부분을 공유하지 못함</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">조치</div>
+            <ul class="dot">
+              <li><strong class="key">조사 비용의 44%</strong>를 쓰던 보고서용 호출을 없애고 보고서를 <code>submit_report</code> 도구로 받아 조사 마지막 호출에서 바로 나오게 했습니다.</li>
+              <li>질문 호출만 낮춰 둔 effort는 아낀 출력 토큰보다 다시 쓴 입력 토큰이 더 비싸 조사와 같게 맞췄습니다.</li>
+              <li>시스템 프롬프트 끝에도 캐시할 범위의 끝을 표시해 어떤 질문이 와도 공통 앞부분을 읽게 했습니다.</li>
+              <li>호출 설정이 하나라도 달라지면 실패하는 테스트를 넣었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>측정</th><th>이전</th><th>이후</th><th>개선</th></tr></thead>
+              <tbody>
+                <tr><td>장애 조사</td><td>$0.153</td><td>$0.067</td><td><strong class="key">57% 감소</strong></td></tr>
+                <tr><td>같은 스레드 후속 질문</td><td>$0.043</td><td>$0.008</td><td>82% 감소</td></tr>
+                <tr><td>캐시 적중률</td><td>49%</td><td>77%</td><td>28%p 상승</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>고친 뒤 같은 장애로 다시 조사해 원인을 그대로 맞히는 것을 확인했습니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- kube-chatops 05 ---------- -->
+      <article class="case" id="cc-5" data-title="kube-chatops 05 · 이상 탐지 MLOps">
+        <div class="case-head">
+          <div class="num">KUBE-CHATOPS · 05</div>
+          <h3>학습부터 서빙까지 직접 운영하는 이상 탐지 모델</h3>
+          <ul class="outcome"><li>메모리 누수를 기존 알림보다 22분 먼저 판정</li><li>이상 탐지 모델 재학습 자동화</li><li>Slack 승인으로 서빙 모델 교체</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>장애를 조사하는 AI 에이전트는 언제부터 어느 지표가 이상했는지 찾으려고 조사마다 PromQL을 여러 번 조회해야 했습니다.</li>
+              <li>이상 구간을 미리 판정해 두는 모델이 있으면 에이전트는 조회 한 번으로 그 구간과 지표를 알 수 있습니다.</li>
+              <li>모델은 평소 지표가 바뀌면 다시 학습해야 해서 재학습과 평가, 교체를 계속 돌릴 구조가 필요했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">학습과 서빙의 계산</td><td class="pick">지표를 입력으로 바꾸는 계산까지 모델 파일 하나에 담음</td><td>따로 구현하면 학습과 서빙의 계산이 어긋남</td></tr>
+                <tr><td style="white-space:nowrap">서빙 모델 교체</td><td class="pick">등록까지 자동, 교체는 사람이 승인</td><td>평가 데이터가 작아 점수만으로는 믿기 어려움</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/devops/kc_ml.png?v=2" width="2958" height="759" loading="lazy" alt="Prometheus의 1분 단위 지표와 장애를 넣은 시간을 Argo Workflows가 매주 추출, 학습, 평가, 등록 순서로 처리해 지표는 MinIO에 저장하고 모델은 MLflow에 등록하며, 사람이 Slack에서 승인하면 배포 저장소에 모델 주소 커밋이 올라가 Argo CD가 KServe 예측 서버에 반영하고, 에이전트는 mcp-anomaly를 통해 예측을 부르는 흐름"></button>
+              <figcaption>학습 파이프라인과 사람의 승격 커밋, 에이전트 도구로 이어지는 이상 탐지 모델의 흐름</figcaption>
+            </figure>
+
+            <h4>① 학습과 평가</h4>
+            <ul class="dot">
+              <li>요청 수, 5xx 비율, p95 지연, 메모리 사용률, 메모리 증가 속도를 1분마다 모아 모델 입력으로 사용했습니다.</li>
+              <li>여러 지표를 함께 봤을 때 평소와 다른지는 IsolationForest로, 지표 하나가 평소보다 얼마나 벗어났는지는 z-score로 판정해 이상 여부와 가장 크게 벗어난 지표를 함께 알려 주게 했습니다.</li>
+              <li>평가에서는 학습에 쓰지 않은 정상 지표를 이상으로 잘못 판정하는지와 장애를 주입한 시간을 놓치는지를 확인했습니다.</li>
+              <li>Prometheus는 지표를 7일만 보관해 매일 오브젝트 스토리지에 옮겨 두고 7일보다 오래된 지표도 학습에 사용했습니다.</li>
+            </ul>
+
+            <h4>② 재학습과 모델 교체</h4>
+            <ul class="dot">
+              <li>Argo Workflows가 매주 지표 추출부터 학습, 평가, 등록까지 실행하고 결과를 MLflow에 기록하게 했습니다.</li>
+              <li>지표의 평소 수준이 학습 때와 달라지면 재학습을 권하는 알림이 오게 했습니다.</li>
+              <li>새 모델은 서빙 중인 모델보다 평가 점수가 높고 오탐이 늘지 않을 때만 등록했습니다.</li>
+              <li>재학습이 끝나면 최근 24시간 동안 두 모델의 판정이 달랐던 시간을 Slack 카드에 보여 줘 교체 여부를 판단할 수 있게 했습니다.</li>
+              <li>카드에서 승인하면 KServe의 모델이 교체되게 했습니다.</li>
+            </ul>
+            <figure class="narrow">
+              <button class="frame dark" type="button" data-zoom><img src="../images/devops/kc_sl_ml.jpg?v=2" width="1470" height="960" loading="lazy" alt="실제 Slack 스레드: 재학습이 끝나 v8이 등록됐고 F1 0.93, 오탐 0분, 지금 서빙 중인 v5와의 비교가 적힌 결과 카드에 교체 승인 버튼이 붙어 있으며, 사람이 승인하자 교체 커밋이 올라갔다는 답이 달린 기록"></button>
+              <figcaption>실제 Slack 화면. 재학습 결과 카드와 사람의 교체 승인으로 올라간 커밋</figcaption>
+            </figure>
+
+            <h4>③ 판정 결과 활용</h4>
+            <ul class="dot">
+              <li>모델은 1분마다 전체와 파드별로 이상 여부를 판정하게 했습니다.</li>
+              <li>다른 알림은 없는데 모델이 이상으로 판정하면 알림을 보내 에이전트가 실제 문제인지 조사해 Slack에 보고하게 했습니다.</li>
+              <li>에이전트가 장애를 조사할 때는 이 판정을 조회해 언제부터 어느 지표가 이상했는지를 한 번에 받게 했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>확인한 것</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td>평가 데이터의 장애 15건</td><td>모두 판정</td></tr>
+                <tr><td>느린 메모리 누수</td><td><strong class="key">기존 알림보다 22분 먼저 판정</strong></td></tr>
+                <tr><td>지연과 오류 장애</td><td>기존 알림과 같은 시각에 판정</td></tr>
+                <tr><td>파드 하나에만 오류를 넣어 전체 오류율이 알림 기준 아래인 경우</td><td>4분 만에 그 파드를 판정해 조사가 원인을 보고</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- kube-chatops 06 ---------- -->
+      <article class="case" id="cc-6" data-title="kube-chatops 06 · 런북 검색 RAG">
+        <div class="case-head">
+          <div class="num">KUBE-CHATOPS · 06</div>
+          <h3>런북을 검색해 조사에 쓰는 RAG 도입</h3>
+          <ul class="outcome"><li>조사 한 건의 LLM 호출 3회 → 1회</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>에이전트는 지표와 로그를 읽을 수 있지만 장애마다 무엇을 확인해야 하는지는 알지 못했습니다.</li>
+              <li>LLM이 확인할 항목을 정하고 도구로 조회하는 과정을 반복해 조사 한 건에 LLM을 3회 호출했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+
+            <h4>① LLM에 운영 지식을 전달하는 방법</h4>
+            <ul class="dot">
+              <li>운영 지식은 장애마다 증상과 확인할 항목과 조치를 적은 런북으로 정리했습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">런북 전체를 시스템 프롬프트에 포함</td><td>무관한 런북까지 매번 토큰 비용이 들고 고칠 때마다 프롬프트 캐시가 무효화됨</td></tr>
+                <tr><td style="white-space:nowrap">LLM이 조사 중에 도구로 검색</td><td>검색할 때마다 LLM 호출이 한 번 늘고 LLM이 검색하지 않고 넘어갈 수 있음</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">LLM 호출 전에 검색해 프롬프트에 포함</td><td class="pick">LLM 호출을 늘리지 않고 알림에 맞는 런북만 항상 전달</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>② 런북 검색 방식</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">벡터 검색</td><td>표현이 달라도 뜻이 비슷한 런북을 찾지만 알림 이름 같은 고유 낱말은 놓침</td></tr>
+                <tr><td style="white-space:nowrap">낱말 검색</td><td>고유 낱말은 정확히 찾지만 런북과 표현이 다른 질문은 놓침</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">두 검색의 순위 결합</td><td class="pick">고유 낱말과 표현이 다른 질문을 모두 찾음</td></tr>
+              </tbody>
+            </table></div>
+
+            <h4>③ LLM에 전달하는 범위</h4>
+            <ul class="dot">
+              <li>검색된 구역만 전달한 조사 18건 중 에이전트가 런북 전문을 다시 읽은 조사는 2건뿐이었습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>방식</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">검색된 구역만 전달</td><td>토큰은 적게 들지만 알림 문구와 비슷한 증상 구역만 전달됨</td></tr>
+                <tr><td style="white-space:nowrap">런북 전체 전달</td><td>확인할 항목과 조치까지 전달되지만 LLM이 조회를 따로 요청해야 함</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">런북 전체와 확인 조회 결과 전달</td><td class="pick">LLM이 조회를 요청하지 않고 바로 원인을 판단</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+
+            <h4>① 런북 저장</h4>
+            <ul class="dot">
+              <li>런북은 장애마다 증상, 확인, 원인, 조치 순서로 쓰고 실제 알림 이름과 조회 쿼리를 적었습니다.</li>
+              <li>런북을 제목 단위 구역으로 나눠 multilingual-e5-small 모델로 임베딩하고 쓰고 있던 PostgreSQL에 pgvector로 저장했습니다.</li>
+              <li>임베딩은 ONNX Runtime으로 서버 안에서 CPU로 계산하고 모델 파일을 이미지에 넣어 런북이 외부로 나가지 않게 했습니다.</li>
+              <li>런북마다 내용의 해시를 저장해 서버가 시작할 때 바뀐 런북만 다시 임베딩했습니다.</li>
+            </ul>
+
+            <h4>② 검색</h4>
+            <ul class="dot">
+              <li>벡터 검색은 HNSW 색인의 코사인 거리로 하고 낱말 검색은 PostgreSQL 전문 검색으로 했습니다.</li>
+              <li>두 검색의 순위를 쿼리 하나에서 RRF로 합쳐 양쪽에서 모두 순위가 높은 구역이 먼저 나오게 했습니다.</li>
+              <li>런북 머리말의 관련 알림으로 알림과 런북의 대응표를 만들어 알림 이름으로 찾으면 그 알림을 맡은 런북이 1순위로 나오게 했습니다.</li>
+            </ul>
+
+            <h4>③ 조사 전 전달</h4>
+            <ul class="dot">
+              <li>알림이 오면 LLM을 호출하기 전에 런북 검색과 같은 알림의 사건 기록 조회를 동시에 실행했습니다.</li>
+              <li>검색된 구역이 속한 런북 전체를 읽어 프롬프트에 넣었습니다.</li>
+              <li>같은 알림이 울린 적이 있으면 재발 횟수와 최근 사건 기록 3건을 함께 넣어 이전 조사의 원인과 조치부터 확인하게 했습니다.</li>
+              <li>런북에 확인 조회를 도구 이름과 인자로 적어 두고 LLM을 호출하기 전에 실행해 결과를 프롬프트에 넣었습니다.</li>
+              <li>확인 조회는 그 알림을 맡은 런북일 때만 실행했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <ul class="dot">
+              <li>지연과 오류 장애 조사의 LLM 호출이 <strong class="key">3회에서 1회</strong>로 줄었습니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- ================= 홈랩 ================= -->
+    <section class="project" id="homelab" data-title="홈랩 Kubernetes">
+      <div class="proj-head">
+        <p class="sec-label">Project 03 · 개인 프로젝트</p>
+        <h2>홈랩 Kubernetes 플랫폼</h2>
+        <p class="sub">서버 두 대에 Kubernetes를 설치해 플랫폼과 앱을 나눠 운영하는 홈랩</p>
+      </div>
+
+      <div id="hl-overview" data-title="홈랩 · 개요">
+        <dl class="facts">
+          <dt>기간</dt><dd>2026.05 ~ 현재, 1인</dd>
+          <dt>저장소</dt>
+          <dd><a href="https://github.com/UHeeJoon/homelab" target="_blank" rel="noopener">UHeeJoon/homelab</a></dd>
+          <dt>기술</dt>
+          <dd>
+            <ul class="tags">
+              <li>kubeadm</li><li>Cilium</li><li>Hubble</li><li>Gateway API</li><li>Cloudflare Tunnel</li><li>Longhorn</li><li>Argo CD</li><li>GitHub Actions</li>
+              <li>Vault</li><li>External Secrets</li><li>Kyverno</li><li>Tetragon</li><li>Prometheus</li><li>Grafana</li><li>Loki</li>
+            </ul>
+          </dd>
+        </dl>
+
+        <h3>프로젝트 개요</h3>
+        <p class="lede" style="margin-top:14px">
+          Rocky Linux 서버 두 대에 kubeadm으로 설치한 클러스터를 여러 앱이 나눠 쓰는 플랫폼으로 운영합니다.
+          네트워크, 스토리지, 비밀 값, 모니터링, 보안 같은 플랫폼 구성은 homelab 저장소에 두고 Argo CD가 Git 상태로 맞춥니다.
+          개인 프로젝트는 각자의 저장소에서 이 클러스터에 배포합니다.
+        </p>
+
+        <figure>
+          <button class="frame" type="button" data-zoom><img src="../images/devops/hl_ov.png?v=4" width="2214" height="1160" loading="lazy" alt="홈랩 클러스터 구조: 사용자 요청은 Cloudflare Tunnel을 거쳐 공개용 public-gateway와 Cloudflare Access 인증을 거친 관리용 admin-gateway로 들어오고, 프로젝트 애플리케이션은 앱 저장소마다 네임스페이스를 나눠 GitHub release 브랜치를 읽는 Argo CD가 배포하며, 플랫폼 네임스페이스에는 Vault, External Secrets, Kyverno와 PostgreSQL, Redis, Kafka, Elasticsearch, MongoDB, MinIO, 모니터링 스택이 있고, 노드마다 Cilium, Tetragon, Longhorn이 실행되는 구성"></button>
+          <figcaption>공개용과 관리용 Gateway로 나뉜 진입 경로, 애플리케이션과 플랫폼 네임스페이스, 노드마다 실행되는 구성</figcaption>
+        </figure>
+
+        <h3>플랫폼 구성</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>영역</th><th>구성</th><th>역할</th></tr></thead>
+          <tbody>
+            <tr><td>클러스터</td><td>kubeadm, 노드 2대</td><td>Rocky Linux 서버에 control-plane 1대와 worker 1대</td></tr>
+            <tr><td>네트워크</td><td>Cilium, Hubble</td><td>kube-proxy 대체, LoadBalancer IP 할당, Gateway API, 통신 기록</td></tr>
+            <tr><td>외부 접속</td><td>Cloudflare Tunnel</td><td>포트를 열지 않고 공개용과 관리용 Gateway로 요청 전달, 관리 도구는 Cloudflare Access 인증</td></tr>
+            <tr><td>배포</td><td>Argo CD, GitHub Actions</td><td>검사를 통과해 release로 승격된 커밋만 클러스터에 반영</td></tr>
+            <tr><td>스토리지</td><td>Longhorn</td><td>두 노드의 디스크를 묶어 노드 간 복제 볼륨 제공</td></tr>
+            <tr><td>비밀 값</td><td>Vault, External Secrets</td><td>값은 Vault에만 두고 Git에는 가져올 위치만 기록</td></tr>
+            <tr><td>데이터</td><td>CloudNativePG, Strimzi, ECK, MinIO</td><td>PostgreSQL, Kafka, Elasticsearch, 오브젝트 스토리지를 오퍼레이터로 운영</td></tr>
+            <tr><td>관측</td><td>Prometheus, Grafana, Loki, Tempo</td><td>지표, 로그, 트레이스 수집과 알림</td></tr>
+            <tr><td>보안</td><td>Kyverno, Tetragon, NetworkPolicy</td><td>배포 시 이미지 서명 확인, 실행 시 프로세스 감시, 네임스페이스 기본 차단</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <!-- ---------- 홈랩 01 ---------- -->
+      <article class="case" id="hl-1" data-title="홈랩 01 · Tetragon 런타임 보안">
+        <div class="case-head">
+          <div class="num">HOMELAB · 01</div>
+          <h3>Tetragon으로 컨테이너 안의 공격을 실행 직전 커널에서 차단</h3>
+          <ul class="outcome"><li>명령 실행, 파일 실행, 권한 상승, 코드 변조 차단</li><li>차단 중에도 앱은 계속 응답</li><li>정상 실행 차단 0건</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>웹 앱 취약점으로 컨테이너 안에서 셸이나 내려받은 파일이 실행돼도 <strong class="key">이를 보거나 막을 곳이 없었습니다</strong>.</li>
+              <li>네트워크 정책은 허용된 연결 안에서 일어나는 프로세스 실행과 파일 변경을 보지 못합니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">차단 위치</td><td class="pick">eBPF 기반 Tetragon으로 커널에서 차단</td><td>앱 안에서 막으면 언어마다 따로 만들어야 함</td></tr>
+                <tr><td style="white-space:nowrap">대응</td><td class="pick">탐지 즉시 차단</td><td>알림 뒤 사람이 막으면 명령은 이미 실행됨</td></tr>
+                <tr><td style="white-space:nowrap">실행 차단 기준</td><td class="pick">앱이 띄우는 모든 프로세스 종료</td><td>셸만 막으면 셸 없이 파일을 직접 실행하는 공격이 통과함</td></tr>
+                <tr><td style="white-space:nowrap">파일 쓰기 대응</td><td class="pick">쓰기 동작만 실패</td><td>쓰는 주체가 앱이라 종료하면 서비스가 중단됨</td></tr>
+                <tr><td style="white-space:nowrap">적용 범위</td><td class="pick">전체는 기록하고 확인한 앱만 차단</td><td>바로 차단하면 정상 실행까지 종료될 수 있음</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <h4>① 공격별 차단 지점과 방식</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>공격</th><th>차단 지점</th><th>대응</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">명령 실행</td><td>프로그램 실행 직전</td><td>앱이 띄운 프로세스 종료</td></tr>
+                <tr><td style="white-space:nowrap">내려받은 파일 실행</td><td>프로그램 실행 직전</td><td>임시 경로에 있는 파일의 실행 종료</td></tr>
+                <tr><td style="white-space:nowrap">권한 상승</td><td>권한 변경 직전</td><td>setuid 설정 거부 후 프로세스 종료</td></tr>
+                <tr><td style="white-space:nowrap">앱 코드 변조</td><td>파일 쓰기 직전</td><td>앱 코드와 시스템 경로 쓰기만 실패</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>실행 직전에 끊으므로 명령은 한 줄도 실행되지 않고 종료되는 것은 <strong class="key">앱이 띄운 자식 프로세스뿐</strong>입니다.</li>
+            </ul>
+            <h4>② 재현하며 보완한 것</h4>
+            <ul class="dot">
+              <li>Java는 명령을 <code>jspawnhelper</code>가 대신 실행해 java만 보는 규칙에 걸리지 않아 <strong class="key">jspawnhelper가 띄우는 프로세스도 종료</strong>하게 했습니다.</li>
+              <li>권한 변경은 시스템 호출에서 종료하면 바뀐 권한이 그대로 남아 커널 보안 훅에서 변경 자체를 실패시켰습니다.</li>
+              <li>쓰기 거부에 쓰려던 BPF LSM 방식은 노드의 커널에서 로드되지 않아 kprobe에서 호출을 실패시키는 방식으로 바꿨습니다.</li>
+            </ul>
+            <h4>③ 정책 적용 범위</h4>
+            <ul class="dot">
+              <li>기록만 하는 정책은 클러스터 전체에 걸리는 <code>TracingPolicy</code>로 만들었습니다.</li>
+              <li>네 공격의 차단 정책은 자기 네임스페이스에만 걸리는 <code>TracingPolicyNamespaced</code>로 만들어 <strong class="key">잘못된 규칙이 다른 앱이나 플랫폼 파드를 종료시키지 못하게</strong> 했습니다.</li>
+              <li>다운로드 도구와 패키지 설치 도구의 실행 차단은 파드 라벨로 대상을 골랐습니다.</li>
+              <li>새 앱은 기록만 하는 라벨로 시작해 평소 실행이 걸리지 않는 것을 확인한 뒤 차단 라벨로 바꿉니다.</li>
+            </ul>
+            <h4>④ 기록과 알림</h4>
+            <ul class="dot">
+              <li>차단하거나 기록한 실행은 누가 무엇을 어떤 인자로 실행했는지와 함께 Loki에 남겼습니다.</li>
+              <li>정책에 걸린 횟수를 Prometheus 지표로 내보내 횟수가 늘면 알림이 오게 했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <p>PHP와 Java로 일부러 취약하게 만든 데모 앱에 재현 스크립트로 네 공격을 보냈습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>공격</th><th>공격 결과</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">명령 실행</td><td>명령 출력 없음</td></tr>
+                <tr><td style="white-space:nowrap">내려받은 파일 실행</td><td>파일 실행 안 됨</td></tr>
+                <tr><td style="white-space:nowrap">권한 상승</td><td>root 권한을 얻지 못함</td></tr>
+                <tr><td style="white-space:nowrap">앱 코드 변조</td><td>웹셸 파일에 내용이 쓰이지 않음</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>네 공격 모두 결과를 얻지 못했고 앱은 계속 응답했습니다.</li>
+              <li>다른 앱의 정상 실행이 차단된 것은 <strong class="key">0건</strong>이었습니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- 홈랩 02 ---------- -->
+      <article class="case" id="hl-2" data-title="홈랩 02 · DNS 장애">
+        <div class="case-head">
+          <div class="num">HOMELAB · 02</div>
+          <h3>Calico를 Cilium으로 바꾸는 중 멈춘 DNS 장애의 원인 추적</h3>
+          <ul class="outcome"><li>Calico에서 Cilium으로 CNI 전환</li><li>전환 중 DNS 장애 해결</li><li>네트워크 정책 · 패킷 흐름 · 노드 순으로 추적</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">문제 발견</div>
+            <ul class="dot">
+              <li>Keycloak이 메일을 보내지 못해 확인해 보니 <strong class="key">대부분의 Pod에서 DNS 조회가 timeout</strong>됐습니다.</li>
+              <li>외부 통신을 도메인 단위로 허용하려고 CNI를 Calico에서 Cilium으로 바꾼 날부터였습니다.</li>
+              <li>이때 Service 처리는 아직 kube-proxy가 맡고 있었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">원인 분석</div>
+
+            <h4>① 네트워크 정책 확인</h4>
+            <ul class="dot">
+              <li>전환과 함께 넣은 도메인 허용 정책이 DNS 조회까지 막는다고 보고 정책을 지운 뒤 조회했지만 timeout이었습니다.</li>
+              <li><strong class="key">정책이 하나도 없는 네임스페이스에서도 똑같이 timeout</strong>돼 정책은 원인이 아니라고 판단했습니다.</li>
+            </ul>
+
+            <h4>② 패킷 흐름 확인</h4>
+            <ul class="dot">
+              <li>정책이 아니라면 DNS 서버로 가는 경로 어딘가에서 끊긴 것이므로 Cilium의 통신 기록 도구 Hubble로 DNS 조회를 봤습니다.</li>
+              <li>실패한 조회는 <strong class="key">차단 기록조차 없어</strong> 패킷이 Cilium에 닿기 전에 노드에서 막힌다고 보고 노드를 조사했습니다.</li>
+            </ul>
+
+            <h4>③ 노드 구성 요소 확인</h4>
+            <ul class="dot">
+              <li>노드 네트워크를 직접 쓰는 Pod만 추려 보니 지웠어야 할 <strong class="key">calico-node가 두 노드에서 실행 중</strong>이었습니다.</li>
+              <li>Cilium도 다른 CNI와 함께 도는 것을 허용하는 전환용 설정(<code>exclusive: false</code>)에 머물러 있었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">원인</div>
+            <ul class="dot">
+              <li>전환 절차의 마지막 단계인 <strong class="key">Calico 제거와 Cilium 단독 설정을 빠뜨린 채</strong> 모든 Pod가 Cilium으로 넘어가 있었습니다.</li>
+              <li>남은 calico-node는 관리하는 Pod가 하나도 없는데도 두 노드의 iptables 규칙을 계속 고쳐 썼습니다.</li>
+              <li>Service 주소로 가는 DNS 요청은 노드의 iptables를 거치는데 이 규칙들에 막혀 Cilium에 닿지 못했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">조치</div>
+            <ul class="dot">
+              <li>남아 있던 <strong class="key">Calico를 지우고 Cilium이 노드의 CNI를 혼자 맡도록</strong> 전환용 설정을 풀었습니다.</li>
+              <li>명령으로만 바꾼 값은 다음 upgrade 때 Git의 values 파일 값으로 되돌아가므로 values 파일에도 같은 값을 넣었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step next">
+            <div class="step-label">배운 점</div>
+            <ul class="dot">
+              <li>전환이 끝났는지는 절차를 따랐다는 기억이 아니라 클러스터의 실제 상태로 확인해야 한다는 것을 배웠습니다.</li>
+            </ul>
+          </li>
+
+        </ol>
+      </article>
+
+      <!-- ---------- 홈랩 03 ---------- -->
+      <article class="case" id="hl-3" data-title="홈랩 03 · Longhorn 디스크">
+        <div class="case-head">
+          <div class="num">HOMELAB · 03</div>
+          <h3>Longhorn 볼륨이 만들어지지 않던 스토리지 장애 해결</h3>
+          <ul class="outcome"><li>볼륨이 필요한 Pod 시작 실패 해결</li><li>볼륨 · 노드 · 디스크 순으로 추적</li><li>비어 있던 파티션을 Longhorn 디스크로 추가</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">문제 발견</div>
+            <ul class="dot">
+              <li>볼륨이 필요한 Pod들이 <strong class="key">시작되지 못하고 Pending과 ContainerCreating에 머물렀습니다</strong>.</li>
+              <li>모니터링 Pod도 함께 멈춰 다른 장애가 나도 알림이 오지 않는 상태였습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">원인 분석</div>
+
+            <h4>① 볼륨 상태 확인</h4>
+            <ul class="dot">
+              <li>Pod 이벤트에 <code>FailedAttachVolume</code> 경고가 반복돼 Longhorn 볼륨 상태를 확인했습니다.</li>
+              <li>새 볼륨은 쓸 수 있는 복제본이 하나도 없는 <strong class="key">faulted</strong> 상태로 어느 노드에도 붙지 못했습니다.</li>
+            </ul>
+            <figure class="codefig">
+<pre class="code"><code>VOL          STATE      ROBUST     NODE          SIZE
+pvc-87ab...  <span class="v">detached   faulted    &lt;none&gt;</span>        5Gi</code></pre>
+              <figcaption>Longhorn 볼륨 상태 출력 일부</figcaption>
+            </figure>
+
+            <h4>② 노드와 디스크 확인</h4>
+            <ul class="dot">
+              <li>두 노드 모두 Ready이고 Longhorn 노드 설정도 복제본 배치를 허용하고 있어 복제본을 둘 디스크 공간을 확인했습니다.</li>
+              <li>Longhorn 데이터 경로는 <strong class="key">70GB root 파티션</strong>에 있었고 같은 디스크의 <strong class="key">391GB /home 파티션은 등록되지 않은 채 비어 있었습니다</strong>.</li>
+            </ul>
+            <figure class="codefig">
+<pre class="code"><code>$ lsblk
+nvme0n1      476.9G
+├─ rl-root      70G   /
+└─ rl-home     <span class="v">391G</span>   /home</code></pre>
+              <figcaption>한 노드의 디스크 출력 일부</figcaption>
+            </figure>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">원인</div>
+            <ul class="dot">
+              <li>Longhorn이 쓸 수 있는 공간은 <strong class="key">노드마다 root 파티션 70GB</strong>뿐이었습니다.</li>
+              <li>그마저 앱을 다시 설치하며 Released로 남은 옛 볼륨이 차지하고 있었습니다.</li>
+              <li>복제본 2개를 서로 다른 노드에 둬야 하는데 <strong class="key">두 노드 모두 자리가 없어</strong> 새 볼륨이 faulted가 됐습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">조치</div>
+            <ul class="dot">
+              <li>두 노드의 <strong class="key">/home 파티션에서 약 180GB를 Longhorn 디스크로 추가</strong>하고 root 파티션에는 새 볼륨이 배치되지 않게 했습니다.</li>
+              <li>Released로 남은 옛 볼륨과 faulted 볼륨을 지운 뒤 PVC를 다시 만들었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th>이전</th><th>이후</th></tr></thead>
+              <tbody>
+                <tr><td>Longhorn 디스크</td><td>노드마다 root 파티션 70GB</td><td class="pick">노드마다 /home 파티션 약 180GB</td></tr>
+                <tr><td>새 볼륨</td><td>faulted</td><td class="pick">모두 정상</td></tr>
+                <tr><td style="white-space:nowrap">볼륨이 필요한 Pod</td><td>Pending, ContainerCreating</td><td class="pick">Running</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+        </ol>
+      </article>
+    </section>
+
+    <!-- ================= NOVA ================= -->
+    <section class="project" id="nova" data-title="사전예약 서비스 NOVA">
+      <div class="proj-head">
+        <p class="sec-label">Project 04 · 팀 프로젝트</p>
+        <h2>사전예약 서비스 NOVA</h2>
+        <p class="sub">판매가 열리면 10초 사이에 예약 5,000건이 몰리는 사전예약 서비스를 AWS에 구축한 프로젝트</p>
+      </div>
+
+      <div id="nv-overview" data-title="NOVA · 개요">
+        <dl class="facts">
+          <dt>기간</dt><dd>2026.09 ~ 2026.10, LG U+ 유레카 부트캠프</dd>
+          <dt>소속과 역할</dt><dd>백엔드 5명과 프론트엔드 2명으로 구성된 7인 팀, 인프라 단독 담당과 백엔드 개발</dd>
+          <dt>담당</dt><dd>AWS 인프라 설계와 구축, 운영<br>사전예약 접수 서버와 대기열, 외부 연동 worker 개발</dd>
+          <dt>저장소</dt>
+          <dd>
+            <a href="https://github.com/Nova-Grandis/nova-infra" target="_blank" rel="noopener">Nova-Grandis/nova-infra</a>,
+            <a href="https://github.com/Nova-Grandis/atlantis-deploy" target="_blank" rel="noopener">Nova-Grandis/atlantis-deploy</a>
+          </dd>
+          <dt>기술</dt>
+          <dd>
+            <ul class="tags">
+              <li>ECS Fargate</li><li>SQS</li><li>CloudFront</li><li>WAF</li><li>Terraform</li><li>Atlantis</li><li>IAM</li><li>OIDC</li>
+              <li>Secrets Manager</li><li>SOPS</li><li>KMS</li><li>OpenTelemetry</li><li>Grafana</li><li>Mimir</li><li>Loki</li><li>Tempo</li><li>k6</li>
+            </ul>
+          </dd>
+        </dl>
+
+        <h3>서비스 개요</h3>
+        <p class="lede" style="margin-top:14px">
+          회차마다 정해진 시각에 판매가 열리는 사전예약 서비스입니다. 판매가 열리면 10초 사이에 예약 5,000건이 몰리기 때문에 그 순간의 요청을 받아 내는 구조를 AWS에 구축하는 프로젝트였습니다.
+          7인 팀에서 인프라를 혼자 맡아 설계부터 구축, 운영까지 담당했습니다.
+        </p>
+
+        <figure class="wide">
+          <button class="frame" type="button" data-zoom><img src="../images/devops/nova_ov2.png" width="2118" height="1027" loading="lazy" alt="NOVA AWS 아키텍처: CloudFront와 WAF, ALB를 거쳐 ECS Fargate 서비스들로 요청이 들어오고 RDS, ElastiCache, SQS와 worker, Atlantis 배포, 관측 서버로 구성된 구조"></button>
+          <figcaption>CloudFront와 ALB를 거쳐 ECS Fargate로 들어오는 요청 경로와 데이터, 배포, 모니터링 구성</figcaption>
+        </figure>
+
+      </div>
+
+      <!-- ---------- NOVA 01 ---------- -->
+      <article class="case" id="nv-1" data-title="NOVA 01 · 인프라 자동화">
+        <div class="case-head">
+          <div class="num">NOVA · 01</div>
+          <h3>YAML 설정 하나로 AWS 인프라가 만들어지는 Terraform 자동화</h3>
+          <ul class="outcome"><li>YAML 설정 하나로 인프라 선언</li><li>잘못된 값은 plan에서 차단</li><li>로컬 에뮬레이터로 먼저 검증</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>서비스의 경로, 보안 그룹, 확장 설정을 바꿀 때마다 <strong class="key">인프라 담당 한 명에게 요청해야 하는 구조</strong>였습니다.</li>
+              <li>백엔드 팀원은 Terraform과 AWS를 몰라 직접 고치기 어려웠고 고치더라도 잘못된 값이 그대로 적용될 위험이 있었습니다.</li>
+              <li>팀원이 이미 아는 방식으로 입력하고 잘못된 값은 적용 전에 막는 구조가 필요했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">해결 과정</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/diagrams/nv-tf-all.png" width="3830" height="1711" loading="lazy" alt="terraform 저장소의 application 폴더에 서비스마다 service.yml이 있고 그 항목마다 ECR과 ECS 서비스, ALB 리스너 규칙, 보안 그룹, IAM 역할이 만들어지며 secrets.sops.yml은 Secrets Manager로 들어가는 구조"></button>
+              <figcaption>저장소 폴더 구조와 service.yml 한 파일에서 AWS 자원이 만들어지는 흐름</figcaption>
+            </figure>
+
+            <h4>① service.yml 선언 하나로 서비스 인프라 생성</h4>
+            <ul class="dot">
+              <li>팀원이 <code>application.yml</code>로 매일 쓰던 YAML 형식으로 서비스마다 <strong class="key"><code>service.yml</code> 하나만 작성</strong>하게 했습니다.</li>
+              <li>항목 이름은 보안 그룹, ALB 규칙 같은 AWS 용어 대신 <code>routes</code>, <code>calls</code>, <code>queues</code>, <code>scaling</code>처럼 서비스가 하는 일로 정의했습니다.</li>
+              <li>팀원이 묻지 않고도 작성할 수 있게 README에 필수 항목, 기본값, 항목마다 만들어지는 자원을 예시와 함께 정리했습니다.</li>
+            </ul>
+            <p>선언한 내용은 모든 service.yml을 한곳에서 읽고 각 스택이 그 파일을 심볼릭 링크로 가져와 <strong class="key">서비스마다 자원을 만들도록</strong> 구성했습니다.</p>
+            <figure class="codefig">
+              <div class="code-cols">
+<pre class="code"><code><span class="c"># terraform/variables/locals_services.tf</span>
+<span class="c"># 모든 service.yml을 읽어 서비스 목록 생성</span>
+<span class="k">locals</span> {
+  <span class="k">_service_raw</span> = {
+    for f in <span class="k">fileset</span>(
+      local.application_dir, <span class="v">"*/service.yml"</span>
+    ) :
+    dirname(f) =&gt; <span class="k">yamldecode</span>(
+      file(<span class="v">"${local.application_dir}/${f}"</span>)
+    )
+    <span class="d">...</span>
+  }
+  <span class="d">...</span>
+}</code></pre>
+<pre class="code"><code><span class="c"># terraform/aws/ecs/nova_apnortheast2/services.tf</span>
+<span class="c"># 왼쪽 파일을 심볼릭 링크로 가져와 서비스마다 모듈 실행</span>
+<span class="k">module</span> <span class="v">"service"</span> {
+  <span class="c"># 직접 만든 모듈. ECS 서비스, 태스크 정의,</span>
+  <span class="c"># ALB 규칙, 오토스케일링 생성</span>
+  <span class="k">source</span>   = <span class="v">"../_modules/service"</span>
+  <span class="c"># service.yml에서 읽은 서비스 목록</span>
+  <span class="k">for_each</span> = local.deployed_services
+
+  <span class="k">name</span>   = <span class="v">"${local.name_prefix}-${each.value.name}"</span>
+  <span class="k">cpu</span>    = each.value.cpu
+  <span class="c"># service.yml의 routes가 ALB 리스너 규칙이 됨</span>
+  <span class="k">routes</span> = each.value.routes
+  <span class="d">...</span>
+}</code></pre>
+              </div>
+              <figcaption>왼쪽은 service.yml을 읽는 부분, 오른쪽은 읽은 값을 서비스마다 모듈에 넘겨 자원을 만드는 부분</figcaption>
+            </figure>
+
+            <h4>② 잘못 적은 값을 plan에서 차단</h4>
+            <ul class="dot">
+              <li>apply 전 plan 단계에서 service.yml 값을 검사해 틀리면 아래처럼 <strong class="key">어느 파일의 무엇이 틀렸는지 오류 메시지로 알려 주게</strong> 했습니다.</li>
+              <li>모르는 필드나 오타, 없는 호출 대상, 다른 규칙과 겹치는 ALB 우선순위, RDS 연결 한도를 넘는 최대 대수를 검사하게 했습니다.</li>
+            </ul>
+            <figure class="codefig">
+<pre class="code"><code><span class="c"># order의 service.yml에 scaling을 scalling으로 잘못 적은 경우</span>
+$ terraform plan
+Error: <span class="d">...</span>
+<span class="v">"application/order/service.yml — 모르는 필드 'scalling'"</span></code></pre>
+              <figcaption>오타를 넣은 service.yml로 plan을 실행한 출력에서 핵심 줄만 남겼습니다.</figcaption>
+            </figure>
+
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">로컬 검증</div>
+            <p>Terraform 코드를 실제 AWS에서 바로 시험하면 요금이 들고 실수가 운영 환경에 그대로 반영되기 때문에 <strong class="key">AWS 에뮬레이터 Floci를 활용해 로컬에서 먼저 apply</strong>해 검증했습니다.</p>
+            <ul class="dot">
+              <li>가짜 자격 증명으로만 연결해 실제 AWS 계정에는 적용되지 않게 했습니다.</li>
+              <li>스택마다 state를 로컬 파일로 두고 앞 스택의 출력을 이어 받아 VPC, 보안 그룹, ECR, IAM, ECS의 실제 순서대로 적용했습니다.</li>
+              <li><code>terraform validate</code>는 통과하지만 <strong class="key">실제로 apply하면 AWS가 거절하는 설정을 미리 찾아 고쳤고</strong> <code>calls</code>와 <code>routes</code>대로 보안 그룹과 ALB 규칙이 생기는지 확인했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <p>팀원이 인프라 담당자를 거치지 않고 ALB 경로, 서비스 간 호출 허용, 큐 권한, 최소 대수를 <strong class="key">service.yml과 PR로 직접 변경</strong>했습니다.</p>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- NOVA 02 ---------- -->
+      <article class="case" id="nv-2" data-title="NOVA 02 · Atlantis">
+        <div class="case-head">
+          <div class="num">NOVA · 02</div>
+          <h3>Atlantis를 활용한 AWS 인프라 변경 관리</h3>
+          <ul class="outcome"><li>AWS 쓰기 권한은 Atlantis에만</li><li>팀원은 읽기 전용으로 plan까지</li><li>apply 성공 뒤에만 병합</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>7명이 AWS 계정 하나를 함께 쓰는데 콘솔이나 로컬에서 바꾸면 코드에 남지 않아 <strong class="key">누가 무엇을 바꿨는지 알 수 없고</strong> 지우지 않은 자원에 요금이 계속 나가는 구조였습니다.</li>
+              <li>인프라를 바꾸는 경로를 하나만 두고 모든 변경이 PR에 남는 절차가 필요했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <p>PR에서 plan과 apply를 실행하는 방법으로 GitHub Actions와 Atlantis를 비교했습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>필요한 기능</th><th>GitHub Actions</th><th class="chosen-col">Atlantis</th></tr></thead>
+              <tbody>
+                <tr><td>PR에 plan 결과 표시</td><td>워크플로 직접 작성</td><td class="pick">PR을 열면 자동 plan 후 댓글</td></tr>
+                <tr><td>PR에서 apply 실행</td><td class="muted">직접 구현</td><td class="pick">apply 댓글로 실행</td></tr>
+                <tr><td>스택 잠금</td><td class="muted">직접 구현</td><td class="pick">plan한 PR이 병합될 때까지 잠금</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">GitHub Actions로는 apply와 스택 잠금을 따로 만들어야 해서 둘을 기본 제공하는 Atlantis를 택했습니다.</p>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">운영 방식</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/devops/atlantis2.png" width="2507" height="1109" loading="lazy" alt="PR 하나로 Atlantis가 plan, apply, 자동 병합까지 이어서 처리하는 경로와 팀원은 읽기 전용 역할로만 AWS에 접근하는 경로"></button>
+              <figcaption>PR 하나로 plan, apply, 자동 병합이 이어지는 경로와 팀원의 읽기 전용 경로</figcaption>
+            </figure>
+
+            <h4>① AWS 쓰기 권한을 Atlantis에만 부여</h4>
+            <p>팀원에게는 콘솔과 로컬 모두 plan까지만 되는 읽기 전용 역할을 주고 <strong class="key">쓰기 역할은 Atlantis에만 부여</strong>했습니다.</p>
+            <h4>② 바뀌는 스택만 plan하고 잠금</h4>
+            <ul class="dot">
+              <li>PR이 올라오면 <strong class="key">Atlantis가 GitHub webhook을 받아 바뀐 스택만 plan</strong>하고 결과를 PR 댓글로 남기게 했습니다.</li>
+              <li>공용 변수와 모듈이 바뀌면 그 파일을 읽는 스택까지 plan해 빠지는 스택이 없게 했습니다.</li>
+              <li>plan한 스택은 <strong class="key">PR이 병합될 때까지 잠가</strong> 다른 PR의 apply 때문에 앞선 plan 결과가 달라지지 않게 했습니다.</li>
+            </ul>
+            <h4>③ plan을 통과한 PR만 순서대로 apply하고 병합</h4>
+            <ul class="dot">
+              <li>팀원이 PR에 apply 댓글을 달면 Atlantis가 적용하고 plan이 실패했거나 main과 충돌한 PR은 거절하게 했습니다.</li>
+              <li>ECS 서비스는 VPC와 보안 그룹이 먼저 있어야 하듯 스택 사이에 순서가 있어 Atlantis 설정 파일 <code>atlantis.yaml</code>에 <strong class="key">스택마다 적용 순서를 적고</strong> 앞 스택이 실패하면 뒤 스택은 멈추게 했습니다.</li>
+              <li>병합을 먼저 하면 apply가 실패해도 main에 적용되지 않은 변경이 남기 때문에 <strong class="key">apply가 모두 성공한 뒤에만 자동 병합</strong>되게 하고 브랜치 보호 규칙으로 직접 병합도 막았습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <ul class="dot">
+              <li>모든 인프라 변경이 Atlantis에서만 PR을 거쳐 적용되어 <strong class="key">누가 무엇을 바꿨는지 plan과 apply 결과와 함께 PR에 남았습니다</strong>.</li>
+              <li>콘솔에서 따로 만든 자원이 없어 코드에 없는 자원이 요금으로 남지 않았습니다.</li>
+              <li>AWS 쓰기 권한 없이도 팀원이 PR 안에서 plan 확인부터 apply와 병합까지 직접 처리했습니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- NOVA 03 ---------- -->
+      <article class="case" id="nv-3" data-title="NOVA 03 · CloudFront · WAF">
+        <div class="case-head">
+          <div class="num">NOVA · 03</div>
+          <h3>ALB 앞에 CloudFront를 붙여 엣지에서 거르는 WAF 구성과 경로별 규칙 조정</h3>
+          <ul class="outcome"><li>연결과 차단을 ALB 앞 엣지에서 처리</li><li>ALB는 CloudFront를 거친 요청만 허용</li><li>정상 요청을 막던 규칙은 경로별로 조정</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>처음에는 ALB가 인터넷에서 API를 직접 받아 <strong class="key">연결과 공격 요청을 모두 서울 리전의 ALB가 받아 낸 뒤에야</strong> ALB에 붙인 WAF로 걸러지는 구조였습니다.</li>
+              <li>판매가 열리면 10초 사이에 예약 5,000건이 몰리기 때문에 이 순간의 연결과 과한 요청을 ALB보다 앞에서 받아 낼 곳이 필요했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <p>처음 구성과 ALB 앞에 CloudFront를 붙인 구성을 비교했습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th>처음 구성</th><th class="chosen-col">바꾼 구성</th></tr></thead>
+              <tbody>
+                <tr><td>API 경로</td><td>사용자 → ALB(+WAF) → ECS</td><td class="pick">사용자 → CloudFront + WAF → ALB → ECS</td></tr>
+                <tr><td>사용자 TLS 연결</td><td>ALB가 사용자마다 새로 맺음</td><td class="pick">엣지에서 끝나고 ALB 구간은 연결 재사용</td></tr>
+                <tr><td>공개 조회 요청</td><td>모두 ECS까지 전달</td><td class="pick">백엔드가 허용한 응답은 엣지 캐시가 응답</td></tr>
+                <tr><td>막힌 요청이 닿는 곳</td><td>VPC 안 ALB까지 들어온 뒤 차단</td><td class="pick">VPC 밖 엣지에서 차단</td></tr>
+                <tr><td>새로 생기는 위험</td><td class="muted">없음</td><td>ALB를 직접 부르면 WAF를 우회, ④에서 차단</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">CloudFront는 API의 단일 진입점으로 두어 연결과 차단을 엣지에서 처리하게 했고 ALB를 아예 내부에 두는 VPC origin은 구성을 새로 검증해야 해서 다음 단계로 남겼습니다.</p>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <h4>① 사용자 연결은 엣지에서 끝내고 ALB와는 연결 재사용</h4>
+            <p>사용자가 맺는 연결과 CloudFront가 ALB로 여는 연결을 나눴습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>구간</th><th>주소</th><th>인증서</th><th>연결</th></tr></thead>
+              <tbody>
+                <tr><td>사용자 → CloudFront</td><td><code>api</code></td><td>us-east-1 ACM</td><td>엣지에서 TLS 종료, HTTP/2와 HTTP/3</td></tr>
+                <tr><td>CloudFront → ALB</td><td><code>origin.api</code></td><td>서울 리전 ACM</td><td>열어 둔 HTTPS 연결 재사용</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>판매 오픈에 몰리는 <strong class="key">새 TLS 연결은 엣지가 받고</strong> ALB에는 CloudFront가 재사용하는 연결만 들어옵니다.</li>
+              <li>CloudFront는 원본 주소로 ALB 인증서를 검증하기 때문에 ALB 기본 주소 대신 <code>origin.api</code> 이름과 인증서를 따로 만들었습니다.</li>
+              <li>CloudFront가 원본 응답을 60초까지 기다리므로 ALB 유휴 제한은 65초로 늘려 ALB가 먼저 연결을 끊지 않게 했습니다.</li>
+            </ul>
+
+            <h4>② 공개 조회는 엣지 캐시가 원본 대신 응답</h4>
+            <ul class="dot">
+              <li>상품, 홍보, 배너, 카테고리, 리뷰처럼 로그인과 상관없이 누구에게나 같은 응답을 주는 조회만 엣지에서 캐시했습니다.</li>
+              <li>캐시 시간은 <strong class="key">백엔드가 붙인 Cache-Control</strong>을 따라 상품 5초, 리뷰 60초, 카테고리 5분입니다.</li>
+              <li>대기 순번과 예약, 주문처럼 지난 값이 보이면 안 되는 API와 5xx 응답은 캐시하지 않았습니다.</li>
+            </ul>
+
+            <h4>③ 엣지 WAF는 라벨을 붙인 뒤 경로별로 차단 결정</h4>
+            <p>관리형 규칙을 그대로 차단에 쓰면 정상 경로까지 막혀 규칙이 판단하는 순서를 나눴습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>순서</th><th>규칙</th><th>하는 일</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>AWS 관리형 규칙 3종</td><td>Common, Known Bad Inputs, IP Reputation을 Count 모드로 두고 라벨만 붙임</td></tr>
+                <tr><td>2</td><td>경로별 예외 규칙</td><td>예외 경로는 라벨 대신 경로마다 정한 본문 크기 상한으로 검사</td></tr>
+                <tr><td>3</td><td>라벨 차단</td><td>예외가 아닌 경로에서 라벨이 붙은 요청 차단</td></tr>
+                <tr><td>4</td><td>요청 수 제한</td><td><code>/api/</code>는 IP당 5분 3,000건, 대기열은 300,000건</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>예외는 실제로 막혔던 카카오 로그인 콜백(SSRF 오탐)과 상품 사진 업로드(XSS, LFI 오탐과 8KB 상한), 관리자 상품 등록(8KB 상한)에만 두었습니다.</li>
+              <li>예외 경로도 검사 없이 열지 않고 <strong class="key">업로드 10MiB, 관리자 API 512KB 같은 본문 크기 상한</strong>을 걸었습니다.</li>
+              <li>대기열은 통신사 CGNAT처럼 공인 IP 하나 뒤에 대기자가 몰려도 막히지 않도록 2~4초마다 순번을 조회하는 <strong class="key">대기자 약 3,000명</strong>을 IP 하나의 기준으로 잡았습니다.</li>
+            </ul>
+
+            <h4>④ ALB를 직접 부르는 우회 경로 차단</h4>
+            <ul class="dot">
+              <li>ALB 보안 그룹은 <strong class="key">CloudFront 관리형 prefix list만 허용</strong>해 다른 IP에서는 연결부터 맺어지지 않게 했습니다.</li>
+              <li>prefix list에는 다른 사람의 CloudFront 배포도 포함되므로 NOVA 배포가 붙이는 무작위 40자 <strong class="key">비밀 헤더가 없으면 ALB가 404</strong>를 돌려주게 했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <ul class="dot">
+              <li>ALB로 가는 요청이 모두 <strong class="key">CloudFront와 WAF를 거치게</strong> 되어 막힌 요청은 VPC 안의 ALB까지 오지 않았습니다.</li>
+              <li>오탐으로 막히던 카카오 로그인과 사진 업로드, 관리자 상품 등록이 <strong class="key">WAF 검사를 끄지 않고도</strong> 정상 처리되었습니다.</li>
+              <li>실제 사용자와 같은 CloudFront, WAF, ALB 경로로 보낸 판매 오픈 부하 시험에서 첫 1분 동안 <strong class="key">5xx 없이 초당 약 2,090건</strong>을 처리했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step next">
+            <div class="step-label">개선할 점</div>
+            <ul class="dot">
+              <li>ALB가 아직 public subnet에서 prefix list와 비밀 헤더에 기대고 있으므로 CloudFront VPC origin으로 <strong class="key">ALB를 private subnet에 옮겨야 합니다</strong>.</li>
+              <li>WAF 로그를 모으지 않아 오탐 원인을 샘플 요청으로만 확인했으므로 <strong class="key">WAF 로그를 S3에 모아</strong> 차단된 요청을 규칙과 경로별로 확인할 수 있어야 합니다.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- NOVA 04 ---------- -->
+      <article class="case" id="nv-4" data-title="NOVA 04 · 모니터링">
+        <div class="case-head">
+          <div class="num">NOVA · 04</div>
+          <h3>원인 분석을 수십 분에서 수 분으로 줄인 OpenTelemetry와 Grafana 통합 모니터링</h3>
+          <ul class="outcome"><li>지표 · 로그 · 트레이스를 한곳에 수집</li><li>요청 시작부터 DB까지 한 화면에서 추적</li><li>원인 분석 수십 분 → 수 분</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>지표는 CloudWatch에, 로그는 서비스마다 흩어져 있어 장애가 발생했을 때 둘을 오가며 <strong class="key">원인을 찾는 데 수십 분이 걸렸습니다</strong>.</li>
+              <li>한 요청이 여러 서비스를 거치는데 서비스별 로그만으로는 요청의 흐름을 이어 볼 수 없었습니다.</li>
+              <li>사용자 영향이 생기면 알림을 받고 요청 시작부터 DB까지 한 화면에서 따라갈 수 있는 구조가 필요했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구축 방식</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/devops/obs2.png" width="3773" height="1615" loading="lazy" alt="앱의 OpenTelemetry 에이전트, 브라우저, 엣지 로그가 OTel 게이트웨이를 거쳐 Mimir, Loki, Tempo, Pyroscope에 저장되고 Grafana 경보가 Slack으로 가는 모니터링 구성"></button>
+              <figcaption>앱, 브라우저, 엣지 로그가 OTel 게이트웨이를 거쳐 각 저장소에 모이고 Grafana 경보가 Slack으로 가는 구성</figcaption>
+            </figure>
+
+            <h4>① 지표 · 로그 · 트레이스 · 프로파일을 한곳에 수집</h4>
+            <ul class="dot">
+              <li>OpenTelemetry Java Agent와 Pyroscope 확장으로 <strong class="key">앱 코드 수정 없이</strong> 지표, 로그, 트레이스, 프로파일을 수집하고 브라우저 오류와 속도는 Faro RUM으로 모았습니다.</li>
+              <li>CloudWatch 대신 EC2 한 대에 Mimir, Loki, Tempo, Pyroscope를 올리고 S3에 저장해 Grafana 한곳에서 조회하게 했습니다.</li>
+              <li>트레이스는 <strong class="key">오류와 느린 요청은 전부, 나머지는 일부만 저장</strong>해 서버 부담을 줄이고 지표는 모든 요청으로 계산해 정확도를 유지했습니다.</li>
+            </ul>
+
+            <h4>② 사용자 영향에서 원인 순서로 대시보드 배치</h4>
+            <figure class="slides" data-slides>
+              <div class="slides-bar">
+                <p class="slides-head"><strong class="slides-title"></strong><span class="slides-kind"></span></p>
+                <p class="slides-nav"><button type="button" data-dir="-1" aria-label="이전 화면">‹</button><span class="slides-count"></span><button type="button" data-dir="1" aria-label="다음 화면">›</button></p>
+              </div>
+              <div class="slides-view" tabindex="0">
+                <img src="../images/devops/mon_overview.jpg" width="1920" height="1300" loading="lazy" alt="Grafana 개요 화면" data-title="개요" data-kind="실제" data-cap="요청 수와 5xx, 0.5초 넘은 요청, 지금 5xx를 내는 서비스, 서비스별 5xx와 CPU, 인스턴스 수, p95">
+                <img src="../images/devops/mon_slo.jpg" width="1920" height="1183" loading="lazy" alt="Grafana SLO 화면" data-title="SLO" data-kind="실제" data-cap="서비스별 가용성과 응답 시간 SLO, 남은 예산, 소진 속도" hidden>
+                <img src="../images/devops/mon_open.jpg" width="1920" height="2536" loading="lazy" alt="Grafana 오픈 상황판 화면" data-title="오픈 상황판" data-kind="실제" data-cap="판매 오픈 때 사용자가 겪은 오류, 서비스 포화와 증설 시점, Redis, 대기열과 접수, 캐시" hidden>
+                <img src="../images/devops/mon_service.jpg?v=4" width="1920" height="2910" loading="lazy" alt="Grafana 서비스 상세 화면" data-title="서비스 상세" data-kind="예시" data-cap="접수 서비스의 오류와 포화, API별 응답, 의존 대상, 오류 로그와 트레이스" hidden>
+                <img src="../images/devops/mon_api.jpg?v=4" width="1920" height="2200" loading="lazy" alt="Grafana API 상세 화면" data-title="API 상세" data-kind="예시" data-cap="접수 API 하나의 응답 코드와 응답 시간, 느린 요청과 오류 요청 트레이스, 느린 DB 쿼리, 로그" hidden>
+                <img src="../images/devops/mon_mysql.jpg" width="1920" height="1965" loading="lazy" alt="Grafana MySQL 화면" data-title="MySQL" data-kind="실제" data-cap="DB 부하와 연결 수, 총 시간 순 상위 SQL, 행 잠금 대기, 디스크와 메모리" hidden>
+                <img src="../images/devops/mon_sqs.jpg" width="1920" height="2079" loading="lazy" alt="Grafana SQS 화면" data-title="SQS" data-kind="실제" data-cap="큐별 보냄과 처리, 처리 시간, 적체, DLQ" hidden>
+                <img src="../images/devops/mon_valkey.jpg" width="1920" height="1000" loading="lazy" alt="Grafana Valkey 화면" data-title="Valkey" data-kind="실제" data-cap="엔진 CPU, 메모리, 연결, 적중률, 명령 수, 응답 지연" hidden>
+                <img src="../images/devops/mon_compute.jpg" width="1920" height="1243" loading="lazy" alt="Grafana 컴퓨팅 화면" data-title="컴퓨팅" data-kind="실제" data-cap="서비스별 CPU와 메모리, 가장 바쁜 태스크, 태스크 수 추이" hidden>
+                <img src="../images/devops/mon_frontend.jpg?v=3" width="1920" height="2700" loading="lazy" alt="Grafana 프론트 화면" data-title="프론트" data-kind="예시" data-cap="Faro RUM으로 모은 실사용자 세션, 웹 바이탈, JS 오류, 브라우저가 겪은 API 시간, 핵심 동작별 소요 시간" hidden>
+                <img src="../images/devops/mon_explore_logs.jpg?v=3" width="1920" height="1143" loading="lazy" alt="Grafana 로그 → 트레이스 화면" data-title="로그 → 트레이스" data-kind="예시" data-cap="접수 서비스의 오류 로그에서 trace ID로 트레이스를 열어 행 잠금 대기 시간 초과를 확인하는 Explore 화면" hidden>
+                <img src="../images/devops/mon_explore_slow.jpg" width="1920" height="1143" loading="lazy" alt="Grafana 느린 DB 호출 → 트레이스 화면" data-title="느린 DB → 트레이스" data-kind="예시" data-cap="300ms 넘은 DB 호출을 찾아 트레이스에서 행 잠금 대기 468ms를 확인하는 Explore 화면" hidden>
+              </div>
+              <div class="slides-tabs"></div>
+              <figcaption></figcaption>
+            </figure>
+            <ul class="dot">
+              <li>개요 화면은 <strong class="key">사용자 영향을 맨 위에</strong> 두고 그 아래 서비스별 5xx, CPU, 인스턴스 수를 같은 시간축에 놓아 오류와 포화가 겹치는 시점을 비교할 수 있게 했습니다.</li>
+              <li>서비스 상세 화면은 위에서 아래로 원인을 좁혀 가는 순서로 두고 <strong class="key">trace ID로 로그와 트레이스를 오가게</strong> 했습니다.</li>
+            </ul>
+
+            <h4>③ 사용자 영향이 있을 때만 critical 경보 발송</h4>
+            <ul class="dot">
+              <li>SLA와 SLO를 가상으로 정해 <strong class="key">가용성 99.9%, 요청의 95%가 0.5초 안</strong>을 기준으로 삼고 서비스별 5xx와 SLO 예산 소진처럼 사용자가 겪는 증상에만 critical 경보를 걸었습니다.</li>
+              <li>JVM 힙, DB 연결 사용률 같은 <strong class="key">원인 지표는 warning으로 낮추고</strong> 수신처를 나눠 critical이 묻히지 않게 했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <p>여러 도구를 오가며 수십 분 걸리던 원인 분석을 Grafana 한 화면에서 요청 시작부터 DB까지 따라가 <strong class="key">수 분으로 줄였습니다</strong>.</p>
+            <p>부하 시험에서는 이 화면으로 아래 문제를 찾아 고쳤습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>찾은 문제</th><th>근거</th><th>조치</th></tr></thead>
+              <tbody>
+                <tr><td>접수 응답 지연</td><td>경보에서 트레이스로 따라가 DB 행 잠금 대기 468ms 확인</td><td class="pick">잠금을 커밋 직전으로 옮겨 <span style="white-space:nowrap">p50 521ms → 48ms</span></td></tr>
+                <tr><td>급증 뒤에야 붙는 증설</td><td>CPU와 경보 시각을 같은 시간축에서 비교해 약 3분 지연 확인</td><td class="pick">오픈 전 사전 증설로 변경</td></tr>
+                <tr><td style="white-space:nowrap">대기열과 상품 조회 CPU 포화</td><td>서비스별 CPU 그래프에서 포화된 서비스 확인</td><td class="pick">태스크 사양과 최소 대수 상향</td></tr>
+                <tr><td>반복되는 배포 롤백</td><td>새 태스크가 CPU 부족으로 기동을 반복하다 롤백되는 것 확인</td><td class="pick">CPU 할당 조정</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- NOVA 05 ---------- -->
+      <article class="case" id="nv-5" data-title="NOVA 05 · 부하 시험">
+        <div class="case-head">
+          <div class="num">NOVA · 05</div>
+          <h3>운영 경로 그대로 판매 오픈을 재현하는 ECS 기반 k6 부하 시험 플랫폼</h3>
+          <ul class="outcome"><li>7가지 시나리오로 판매 오픈 재현</li><li>운영 SLO와 같은 기준을 흐름별로 판정</li><li>여러 대의 결과는 Mimir 히스토그램으로 합산</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>판매 오픈 몰림에 운영 인프라가 어떻게 반응하는지는 <strong class="key">운영 경로로 실제 부하를 보내야</strong> 알 수 있었습니다.</li>
+              <li>대기열에 선 회원은 입장할 때까지 k6 VU를 하나씩 잡고 있어 판매 오픈을 재현하려면 <strong class="key">VU를 최대 15,000개까지</strong> 띄워야 했습니다.</li>
+              <li>VU 하나가 1~5MB를 써서 부하를 만드는 쪽에만 메모리가 수십 GB 필요했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th>결정</th><th>이유</th></tr></thead>
+              <tbody>
+                <tr><td>실행 위치</td><td class="pick">평소 0대인 시험 전용 ECS 클러스터</td><td>시험마다 필요한 대수만 띄우고 끝나면 비용 없음</td></tr>
+                <tr><td>k6 태스크</td><td class="pick">4 vCPU 8GB 온디맨드 태스크를 부하에 맞춰 N대</td><td>VU 메모리는 대수로 늘리고 Spot 회수로 시험이 끊기지 않게 함</td></tr>
+                <tr><td>vCPU 할당량</td><td class="pick">Fargate vCPU 할당량 상향 요청</td><td>운영 서비스와 같은 할당량을 써서 k6를 늘리면 운영 증설 여유가 줄어듦</td></tr>
+                <tr><td>부하 경로</td><td class="pick">CloudFront → WAF → ALB → 서비스</td><td>실제 사용자와 같은 경로</td></tr>
+                <tr><td>k6 네트워크</td><td class="pick">public 서브넷의 공인 IP</td><td>NAT를 거치면 서비스보다 NAT가 먼저 막힘</td></tr>
+                <tr><td>실행 방법</td><td class="pick">GitHub Actions 수동 실행과 승인</td><td>상시 서버 없이 OIDC로 실행하고 실행 기록이 남음</td></tr>
+              </tbody>
+            </table></div>
+            <p class="point">부하를 만드는 쪽이 먼저 막히면 서비스의 한계를 잴 수 없어 NAT와 Spot 회수, vCPU 할당량처럼 시험 도구가 병목이 될 곳을 먼저 없앴습니다.</p>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <figure>
+              <button class="frame" type="button" data-zoom><img src="../images/devops/lt_arch.png" width="2200" height="731" loading="lazy" alt="GitHub Actions가 OIDC 역할로 평소 0대인 nova-prod-loadtest 클러스터에 컨트롤러를 띄우고, 컨트롤러가 k6 N대를 같은 시각에 시작시켜 공인 IP로 NAT를 거치지 않고 CloudFront, WAF, ALB를 지나 운영 서비스로 부하를 보내며, k6 지표는 Mimir에 모여 컨트롤러가 히스토그램을 합쳐 판정하는 구성"></button>
+              <figcaption>평소 0대인 시험 클러스터에서 k6를 띄워 운영과 같은 경로로 부하를 보내고 Mimir에서 판정하는 구성</figcaption>
+            </figure>
+            <h4>① 실행 구조와 시험 회원</h4>
+            <ul class="dot">
+              <li>GitHub Actions에서 시나리오를 실행하고 승인하면 VPC 안의 컨트롤러가 k6를 띄우고 Mimir 지표로 판정하게 만들었습니다.</li>
+              <li>예약은 회원 한 명당 1건이라 <strong class="key">시험 회원 10만 명</strong>을 DB에 미리 넣어 두고 한 시험에서 회원 한 명은 한 번만 진입하게 했습니다.</li>
+              <li>카카오 로그인은 자동화할 수 없어 토큰 발급기가 AWS 안에서 시험마다 필요한 회원의 토큰을 k6 태스크별로 겹치지 않게 만들었습니다.</li>
+            </ul>
+
+            <h4>② 최대 15,000명의 동시 요청 만들기</h4>
+            <ul class="dot">
+              <li>k6의 실행 구간 기능으로 부하와 VU를 N대에 똑같이 나눠 초당 500건이면 5대가 100건씩 보내게 했습니다.</li>
+              <li>태스크 대수는 초당 요청 수가 아니라 <strong class="key">동시에 기다리는 회원 수에 VU당 메모리를 곱해</strong> 정하고 30% 여유를 두었습니다.</li>
+              <li>응답 본문은 대기열과 접수처럼 꼭 필요한 요청만 받아 VU 하나가 쓰는 메모리를 줄였습니다.</li>
+              <li>Fargate 태스크는 뜨는 시간이 30~60초씩 달라 컨트롤러가 약 2분 뒤의 시작 시각을 정해 넘기고 k6 이미지에 넣은 Go 시작 프로그램이 <strong class="key">그 시각까지 기다렸다가 함께 시작</strong>하게 했습니다.</li>
+              <li>1만 명 queue 시험에서 입장이 늦어지자 예상치만큼만 잡아 둔 VU가 모자라 <strong class="key">2,124명이 시작하지 못해</strong> VU를 인원만큼 늘릴 수 있게 하고 태스크 대수도 그 VU에 맞춰 계산하도록 고쳤습니다.</li>
+            </ul>
+
+            <h4>③ 시험 방법</h4>
+            <p>평시부터 판매 오픈과 한계 상황까지 7가지 시나리오로 나눠 시험했습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>시나리오</th><th>목적</th><th>부하</th></tr></thead>
+              <tbody>
+                <tr><td>smoke</td><td>적은 부하에서 모든 흐름이 오류 없이 끝나는지</td><td>평시 수준을 2분</td></tr>
+                <tr><td>load</td><td>평시의 2배를 오래 받아도 기준 안에서 처리하는지</td><td>평시의 2배를 30분</td></tr>
+                <tr><td>spike</td><td>판매 오픈 10초 몰림을 기준 안에서 처리하는지</td><td>10초 동안 진입 5,000건 뒤 10분 관찰</td></tr>
+                <tr><td>rush</td><td>몰린 회원이 진입부터 결제 시도까지 끝내는지</td><td>spike와 같은 몰림에서 절반이 결제 시도</td></tr>
+                <tr><td>queue</td><td>입력한 인원이 모두 대기열을 지나 접수되는지</td><td>5,000명을 초당 500명씩 진입</td></tr>
+                <tr><td>stress</td><td>부하를 올릴 때 가장 먼저 막히는 곳</td><td>평시의 1·2·4·6·8배를 5분씩</td></tr>
+                <tr><td>soak</td><td>4시간 동안 커넥션과 메모리, 캐시 키가 새지 않는지</td><td>평시 수준을 4시간</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>모든 시나리오는 <strong class="key">평시 사용자 비율</strong>(상품 조회 80 : 예약 조회 10 : 진입과 접수 5 : 주문과 결제 5 : 취소 1)로 요청을 섞고 흐름마다 프론트 화면과 같은 순서로 API를 불렀습니다.</li>
+              <li>부하는 동시 사용자 수가 아니라 <strong class="key">초당 들어오는 사용자 수</strong>로 정해 서버가 느려져도 보내는 양이 줄지 않게 했습니다.</li>
+            </ul>
+
+            <h4>④ 통과 조건과 판정</h4>
+            <ul class="dot">
+              <li>합격 기준은 운영 SLO와 같은 <strong class="key">p95 0.5초 이하와 5xx 0.1% 이하</strong>로 정했습니다.</li>
+              <li>요청의 80%가 가벼운 상품 조회라 전체 p95만 보면 접수가 느려도 합격으로 나올 수 있어 <strong class="key">접수나 결제 같은 흐름마다 따로</strong> 기준을 적용했습니다.</li>
+              <li>k6 여러 대가 각자 계산한 p95는 평균을 내도 전체 p95가 되지 않아 응답 시간을 히스토그램으로 Mimir에 모아 한 번에 계산했습니다.</li>
+              <li>히스토그램의 p95는 근사값이라 0.5초를 구간 경계로 두고 "0.5초 안에 끝난 요청이 95% 이상인가"로 판정해 오차를 없앴습니다.</li>
+            </ul>
+            <p>결과가 서비스의 문제인지 부하 도구의 문제인지 구분할 수 있게 판정을 네 가지로 나눴습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>판정</th><th>조건</th></tr></thead>
+              <tbody>
+                <tr><td>합격</td><td>모든 k6가 끝까지 돌고 전체와 흐름별 기준을 모두 지킴</td></tr>
+                <tr><td>불합격</td><td>전체나 흐름별 기준 중 하나라도 넘음</td></tr>
+                <tr><td>판정 불가</td><td>지표가 1분 이상 끊기거나 k6가 계획한 부하를 다 보내지 못함</td></tr>
+                <tr><td>한계 측정</td><td>stress에서 기준을 지킨 마지막 단계와 처음 막힌 곳을 기록</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ---------- NOVA 06 ---------- -->
+      <article class="case" id="nv-6" data-title="NOVA 06 · 비용 절감">
+        <div class="case-head">
+          <div class="num">NOVA · 06</div>
+          <h3>목표 구조는 코드에 남기고 월 운영비를 73% 줄인 Terraform 변수 기반 비용 절감</h3>
+          <ul class="outcome"><li>월 운영비 약 $890 → $240</li><li>변수 하나로 목표 구조 원복</li><li>6주 예산 40만 원 안에서 운영</li></ul>
+        </div>
+
+        <ol class="steps">
+          <li class="step problem">
+            <div class="step-label">문제 발견</div>
+            <ul class="dot">
+              <li>처음 설계한 목표 구조는 Multi-AZ, NAT Gateway, VPC 엔드포인트를 포함해 <strong class="key">월 약 890달러</strong>로 6주 예산 40만 원을 넘었습니다.</li>
+              <li>설계 자체를 낮추면 트래픽이 늘거나 예산이 생겼을 때 다시 만들어야 했습니다.</li>
+            </ul>
+            <p class="point">목표 구조를 버리지 않고 비용만 줄이는 방법이 필요했습니다.</p>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">1차 개선</div>
+            <ul class="dot">
+              <li>NAT 방식, Multi-AZ, VPC 엔드포인트처럼 비용이 큰 항목을 <code>nat_mode</code>, <code>multi_az</code>, <code>enable_interface_endpoints</code> 같은 <strong class="key">Terraform 변수로 분리</strong>하고 기본값만 비용이 낮은 쪽으로 두었습니다.</li>
+              <li>목표 구조 코드는 그대로 남아 있어 <strong class="key">변수 값만 바꾸면 목표 구조로 돌아가게</strong> 했습니다.</li>
+              <li>NAT 인스턴스를 교체하는 동안 그 AZ의 외부 통신이 끊기는 점처럼 항목마다 감수할 점과 목표 구조로 되돌리는 방법을 문서에 남겼습니다.</li>
+              <li>모니터링 스택은 CloudWatch 대신 EC2 한 대에 Mimir, Loki, Tempo, Pyroscope를 올리고 S3에 저장했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">배포 후 확인</div>
+            <ul class="dot">
+              <li>전체 서비스를 배포한 뒤 하루 비용이 <strong class="key">20달러 안팎</strong>으로 예상보다 많이 나왔습니다.</li>
+              <li>Cost Explorer로 항목별로 나눠 보니 Fargate가 가장 컸고 <strong class="key">Container Insights 지표 요금이 그다음</strong>이었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">2차 개선</div>
+            <ul class="dot">
+              <li>Container Insights는 그 지표를 쓰던 곳을 아래처럼 먼저 옮긴 뒤 꺼 <strong class="key">월 약 75달러</strong>를 줄였습니다.</li>
+            </ul>
+            <div class="tbl"><table>
+              <thead><tr><th>없어지는 지표</th><th>쓰던 곳</th><th>대체</th></tr></thead>
+              <tbody>
+                <tr><td>실행 중 태스크 수</td><td>worker 확장 기준, 태스크 0개 경보</td><td class="pick">무료 AWS/ECS 지표 LiveTaskCount</td></tr>
+                <tr><td style="white-space:nowrap">모자란 태스크, 뜨는 중 태스크</td><td>Grafana 개요</td><td class="pick">ECS 이벤트 경보로 배포 실패, 배치 실패, 비정상 종료 알림</td></tr>
+                <tr><td style="white-space:nowrap">태스크 네트워크, 임시 스토리지</td><td>컴퓨팅 대시보드</td><td class="pick">판단에 쓰지 않던 지표라 대체하지 않음</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>Fargate는 부하 시험으로 트래픽을 감당하는 최소 대수와 사양을 찾아 접수는 2 vCPU에서 1 vCPU로, 외부 시스템 목업은 2대에서 1대로 낮췄습니다.</li>
+              <li>부하 시험 리소스는 전용 ECS 클러스터에 모으고 평소에는 0대로 두어 시험할 때만 비용이 생기게 했습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <p>월 약 890달러로 추정된 목표 구조를 <strong class="key">월 약 240달러</strong>로 73% 줄여 예산 안에서 운영했습니다.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th>목표 구조</th><th>현재 운영</th><th>월 절감(추정)</th></tr></thead>
+              <tbody>
+                <tr><td>Fargate 용량</td><td>서비스마다 온디맨드 1대 + 증설분 Spot</td><td>전부 Spot (외부 시스템 목업만 온디맨드)</td><td class="pick">약 160달러</td></tr>
+                <tr><td>VPC 엔드포인트</td><td>ECR, Logs, Secrets Manager, SSM 인터페이스형</td><td>제거하고 NAT 경유 (S3는 무료 게이트웨이형 유지)</td><td class="pick">약 130달러</td></tr>
+                <tr><td>RDS</td><td>Multi-AZ (대기 인스턴스 포함)</td><td>단일 AZ (db.t4g.large)</td><td class="pick">약 120달러</td></tr>
+                <tr><td>Container Insights</td><td>켬 (태스크 단위 지표)</td><td>끔, 무료 AWS/ECS 지표와 이벤트 경보로 대체</td><td class="pick">약 75달러</td></tr>
+                <tr><td>NAT</td><td>AZ별 NAT Gateway</td><td>AZ별 NAT 인스턴스 (fck-nat t4g.micro)</td><td class="pick">약 70달러 + 처리 요금</td></tr>
+                <tr><td>Valkey</td><td>복제본 + 자동 장애 조치</td><td>노드 1개</td><td class="pick">약 20달러</td></tr>
+                <tr><td>기타</td><td colspan="2">mock 2대 → 1대, preorder 2 vCPU → 1 vCPU, Atlantis 전용 ALB → 메인 ALB 공유, 엣지 로그 내부 NLB → DNS 레코드, Flow Logs 끔</td><td class="pick">약 75달러</td></tr>
+              </tbody>
+            </table></div>
+            <p class="muted" style="font-size:14px">월 절감액은 서울 리전 정가 기준 추정치입니다.</p>
+            <p>줄인 항목 대부분은 <strong class="key">변수 값만 바꾸면 목표 구조로 돌아가</strong> 트래픽이 늘거나 예산이 생기면 절감액이 큰 항목부터 되돌릴 수 있습니다.</p>
+          </li>
+        </ol>
+      </article>
+    </section>
+
+    <a class="to-top" href="#top">↑ 맨 위로</a>
+  </main>
+</div>
+
+<dialog class="pp" id="pp" aria-labelledby="ppTitle">
+  <div class="pp-head">
+    <div>
+      <h2 id="ppTitle">PDF 구성</h2>
+      <p>왼쪽에서 넣을 항목을 고르고 오른쪽에서 순서를 정합니다.</p>
+    </div>
+    <button class="pp-x" type="button" id="ppClose">닫기 ✕</button>
+  </div>
+  <div class="pp-body">
+    <div class="pp-col">
+      <h3>항목<span class="pp-act"><button type="button" id="ppAll">전체 선택</button><button type="button" id="ppNone">모두 해제</button></span></h3>
+      <ul class="pp-tree" id="ppTree"></ul>
+    </div>
+    <div class="pp-col">
+      <h3>PDF 순서<span class="pp-act"><button type="button" id="ppReset">기본 순서</button></span></h3>
+      <ol class="pp-order" id="ppOrder"></ol>
+    </div>
+  </div>
+  <div class="pp-foot">
+    <span class="cnt" id="ppCnt"></span>
+    <span class="hint">인쇄 창에서 대상을 ‘PDF로 저장’으로 고르면 파일로 받습니다.</span>
+    <button class="pp-go" type="button" id="ppGo">PDF 만들기</button>
+  </div>
+</dialog>
+
+<dialog class="zoom" id="zoom" aria-label="그림 확대 보기">
+  <button type="button" id="zoomClose">닫기 ✕</button>
+  <img alt="">
+  <p></p>
+</dialog>
+
+<script>
+(function () {
+  // PDF 첫 장 목차를 사이드 메뉴의 프로젝트 정보와 각 사례 제목으로 만든다
+  // 골라서 만들 때는 빠진 항목(.pdf-skip)을 건너뛰고 지금 문서 순서대로 다시 만든다
+  var toc = document.getElementById('ptoc');
+  if (!toc) return;
+  window.buildPtoc = build;
+  build();
+  function build() {
+  toc.querySelectorAll('.pt-proj').forEach(function (b) { b.remove(); });
+  var pn = 0;
+  document.querySelectorAll('section.project:not(.pdf-skip)').forEach(function (sec) {
+    var cases = sec.querySelectorAll('article.case:not(.pdf-skip):not([hidden])');
+    if (!cases.length) return;
+    var navLink = document.querySelector('.sitemap a[href="#' + sec.id + '"]');
+    var meta = navLink && navLink.querySelector('.meta');
+    var box = document.createElement('div');
+    box.className = 'pt-proj';
+    var h = document.createElement('h3');
+    h.textContent = sec.querySelector('.proj-head h2').textContent;
+    var sub = document.createElement('p');
+    sub.className = 'sub';
+    sub.textContent = meta ? meta.textContent : '';
+    var ol = document.createElement('ol');
+    ol.className = 'case-index';
+    cases.forEach(function (c, i) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + c.id;
+      var n = document.createElement('span');
+      n.className = 'n';
+      n.textContent = String(i + 1).padStart(2, '0');
+      var t = document.createElement('span');
+      t.textContent = c.querySelector('.case-head h3').textContent;
+      a.append(n, t);
+      li.appendChild(a);
+      ol.appendChild(li);
+    });
+    var no = document.createElement('div');
+    no.className = 'pt-no';
+    no.textContent = String(++pn).padStart(2, '0');
+    var body = document.createElement('div');
+    body.append(h, sub, ol);
+    box.append(no, body);
+    toc.appendChild(box);
+  });
+  }
+})();
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.sitemap nav a[href^="#"]'));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var bars = document.querySelectorAll('.progress span');
+  var mcur = document.getElementById('mcur');
+
+  function update() {
+    var y = window.scrollY + window.innerHeight * 0.28;
+    var idx = 0;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i] && targets[i].getBoundingClientRect().top + window.scrollY <= y) idx = i;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) idx = targets.length - 1;
+    links.forEach(function (a, i) {
+      a.classList.toggle('active', i === idx);
+      a.classList.remove('within');
+    });
+    var act = links[idx];
+    var parentLi = act && act.closest('.lv2') && act.closest('.lv1');
+    if (parentLi) parentLi.querySelector(':scope > a').classList.add('within');
+    if (act) act.setAttribute('aria-current', 'location');
+    links.forEach(function (a, i) { if (i !== idx) a.removeAttribute('aria-current'); });
+
+    var t = targets[idx];
+    if (mcur && t) mcur.innerHTML = '<b>' + (t.getAttribute('data-title') || act.textContent) + '</b>';
+
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? Math.min(100, window.scrollY / h * 100) : 0;
+    for (var j = 0; j < bars.length; j++) bars[j].style.width = p + '%';
+
+    // 데스크톱 사이트 맵에서 현재 항목이 보이도록
+    var sm = document.getElementById('sitemap');
+    if (act && sm && window.innerWidth > 860) {
+      var r = act.getBoundingClientRect(), sr = sm.getBoundingClientRect();
+      if (r.top < sr.top + 40 || r.bottom > sr.bottom - 40) sm.scrollTop += r.top - sr.top - sr.height / 3;
+    }
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(function () { update(); ticking = false; }); }
+  }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+
+  // 좁은 화면에서 표 칸 이름을 보여 주기 위해 머리글을 각 칸에 붙인다
+  document.querySelectorAll('.tbl table').forEach(function (t) {
+    var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent; });
+    t.querySelectorAll('tbody tr').forEach(function (tr) {
+      var col = 0;
+      Array.prototype.forEach.call(tr.children, function (td) {
+        var span = td.colSpan || 1;
+        if (span === 1 && heads[col]) td.setAttribute('data-label', heads[col]);
+        col += span;
+      });
+    });
+  });
+
+  // 모바일 목차
+  var body = document.body, openBtn = document.getElementById('smOpen'), scrim = document.getElementById('scrim');
+  function setOpen(v) { body.classList.toggle('sm-open', v); openBtn.setAttribute('aria-expanded', v ? 'true' : 'false'); }
+  openBtn.addEventListener('click', function () { setOpen(!body.classList.contains('sm-open')); });
+  scrim.addEventListener('click', function () { setOpen(false); });
+  links.forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+
+  // PDF 생성(#pdf)이나 인쇄 때는 모든 그림을 바로 불러온다
+  function eager() { document.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; }); }
+  if (location.hash === '#pdf') eager();
+  window.addEventListener('beforeprint', eager);
+
+  // 테마
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var cur = root.getAttribute('data-theme') || 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('devsecops-theme', next); } catch (e) {}
+  });
+
+  // 그림 확대
+  var dlg = document.getElementById('zoom');
+  if (dlg && dlg.showModal) {
+    var dimg = dlg.querySelector('img'), dcap = dlg.querySelector('p');
+    document.querySelectorAll('[data-zoom]').forEach(function (b) {
+      b.setAttribute('aria-label', '그림 크게 보기');
+      b.addEventListener('click', function () {
+        var img = b.querySelector('img');
+        var cap = b.parentNode.querySelector('figcaption');
+        dlg.classList.remove('tall');
+        dimg.src = img.src; dimg.alt = img.alt;
+        dcap.textContent = cap ? cap.textContent : '';
+        dlg.showModal();
+      });
+    });
+    // 화면 슬라이드
+    document.querySelectorAll('[data-slides]').forEach(function (f) {
+      var imgs = [].slice.call(f.querySelectorAll('.slides-view img'));
+      var view = f.querySelector('.slides-view'), tabs = f.querySelector('.slides-tabs');
+      var title = f.querySelector('.slides-title'), kind = f.querySelector('.slides-kind');
+      var count = f.querySelector('.slides-count'), cap = f.querySelector('figcaption');
+      var cur = 0;
+      function show(n) {
+        cur = (n + imgs.length) % imgs.length;
+        imgs.forEach(function (im, i) { im.hidden = i !== cur; });
+        var im = imgs[cur];
+        title.textContent = im.dataset.title;
+        kind.textContent = im.dataset.kind === '예시' ? '예시 데이터' : '실제 화면';
+        count.textContent = (cur + 1) + ' / ' + imgs.length;
+        cap.textContent = im.dataset.cap;
+        view.scrollTop = 0;
+        [].forEach.call(tabs.children, function (t, i) { t.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+      }
+      imgs.forEach(function (im, i) {
+        var t = document.createElement('button');
+        t.type = 'button'; t.textContent = im.dataset.title;
+        t.addEventListener('click', function () { show(i); });
+        tabs.appendChild(t);
+      });
+      f.querySelectorAll('.slides-nav button').forEach(function (b) {
+        b.addEventListener('click', function () { show(cur + Number(b.dataset.dir)); });
+      });
+      view.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') show(cur + 1);
+        if (e.key === 'ArrowLeft') show(cur - 1);
+      });
+      view.addEventListener('click', function () {
+        var im = imgs[cur];
+        dlg.classList.add('tall');
+        dimg.src = im.src; dimg.alt = im.alt;
+        dcap.textContent = im.dataset.title + ' · ' + im.dataset.cap;
+        dlg.showModal(); dlg.scrollTop = 0;
+      });
+      show(0);
+    });
+    document.getElementById('zoomClose').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  }
+})();
+</script>
+<script>
+// 골라서 PDF 만들기: 항목을 고르고 순서를 정하면 페이지를 그 순서로 잠시 바꿔 인쇄 창을 연다
+(function () {
+  var dlg = document.getElementById('pp');
+  if (!dlg || !document.getElementById('ptoc')) return;
+  var main = document.querySelector('main');
+  var KEY = 'devsecops-pdf-pick';
+
+  // 항목 목록은 사이드 메뉴와 본문에서 읽는다
+  var projects = [];
+  var byId = {};
+  document.querySelectorAll('section.project').forEach(function (sec) {
+    var nav = document.querySelector('.sitemap a[href="#' + sec.id + '"]');
+    var name = nav ? nav.firstChild.textContent.trim() : sec.dataset.title;
+    var kids = [];
+    Array.prototype.forEach.call(sec.children, function (el) {
+      if (!el.id || el.hidden) return;
+      var label;
+      if (el.tagName === 'ARTICLE') {
+        var a = document.querySelector('.sitemap a[href="#' + el.id + '"]');
+        label = a ? a.lastElementChild.textContent : el.dataset.title;
+      } else if (/-overview$/.test(el.id)) {
+        label = '개요';
+      } else return;
+      kids.push(el.id);
+      byId[el.id] = { el: el, label: label, proj: sec.id };
+    });
+    projects.push({ id: sec.id, name: name, el: sec, kids: kids });
+  });
+  var projById = {};
+  projects.forEach(function (p) { projById[p.id] = p; });
+
+  var st;
+  function defaults() {
+    var sel = { cover: true, toc: true };
+    projects.forEach(function (p) { p.kids.forEach(function (k) { sel[k] = true; }); });
+    return { sel: sel, proj: projects.map(function (p) { return p.id; }),
+             kids: projects.reduce(function (o, p) { o[p.id] = p.kids.slice(); return o; }, {}) };
+  }
+  function load() {
+    var d = defaults();
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!v) return d;
+      // 저장된 순서에 새로 생긴 항목은 뒤에 붙이고 없어진 항목은 뺀다
+      var merge = function (saved, all) {
+        saved = (saved || []).filter(function (x) { return all.indexOf(x) >= 0; });
+        return saved.concat(all.filter(function (x) { return saved.indexOf(x) < 0; }));
+      };
+      d.proj = merge(v.proj, d.proj);
+      projects.forEach(function (p) { d.kids[p.id] = merge(v.kids && v.kids[p.id], p.kids); });
+      if (v.sel) Object.keys(d.sel).forEach(function (k) { if (k in v.sel) d.sel[k] = !!v.sel[k]; });
+      if (typeof v.intro === 'string') d.intro = v.intro;
+    } catch (e) {}
+    return d;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  st = load();
+
+  // 왼쪽: 체크 박스 목록
+  var tree = document.getElementById('ppTree');
+  function cb(label, num) {
+    var l = document.createElement('label');
+    var i = document.createElement('input');
+    i.type = 'checkbox';
+    l.appendChild(i);
+    if (num) { var n = document.createElement('span'); n.className = 'n'; n.textContent = num; l.appendChild(n); }
+    var t = document.createElement('span'); t.textContent = label; l.appendChild(t);
+    return { label: l, input: i };
+  }
+  var boxes = {};
+  // 표지 소개글: 비우면 소개글 없이 만든다. 처음에는 페이지의 소개글을 넣어 둔다
+  var introEl = document.querySelector('#top .intro');
+  var introDefault = introEl ? introEl.textContent.replace(/\s+/g, ' ').trim() : '';
+  if (typeof st.intro !== 'string') st.intro = introDefault;
+  var introBox;
+  [['cover', '표지'], ['toc', '목차']].forEach(function (x) {
+    var li = document.createElement('li');
+    var c = cb(x[1]);
+    c.input.addEventListener('change', function () { st.sel[x[0]] = c.input.checked; changed(); });
+    boxes[x[0]] = c.input;
+    li.appendChild(c.label);
+    if (x[0] === 'cover') {
+      introBox = document.createElement('div'); introBox.className = 'pp-intro';
+      var lb = document.createElement('p'); lb.className = 'lb';
+      var lt = document.createElement('label'); lt.htmlFor = 'ppIntro'; lt.textContent = '소개글 (비우면 넣지 않음)';
+      var rb = document.createElement('button'); rb.type = 'button'; rb.textContent = '기본 문구';
+      var ta = document.createElement('textarea'); ta.id = 'ppIntro'; ta.value = st.intro;
+      rb.addEventListener('click', function () { ta.value = st.intro = introDefault; save(); });
+      ta.addEventListener('input', function () { st.intro = ta.value; save(); });
+      lb.append(lt, rb); introBox.append(lb, ta);
+      li.appendChild(introBox);
+    }
+    tree.appendChild(li);
+  });
+  projects.forEach(function (p) {
+    var li = document.createElement('li');
+    var c = cb(p.name);
+    c.input.addEventListener('change', function () {
+      p.kids.forEach(function (k) { st.sel[k] = c.input.checked; });
+      changed();
+    });
+    boxes[p.id] = c.input;
+    var ul = document.createElement('ul');
+    var n = 0;
+    p.kids.forEach(function (k) {
+      var isCase = byId[k].el.tagName === 'ARTICLE';
+      var kc = cb(byId[k].label, isCase ? String(++n).padStart(2, '0') : '');
+      kc.input.addEventListener('change', function () { st.sel[k] = kc.input.checked; changed(); });
+      boxes[k] = kc.input;
+      var kli = document.createElement('li'); kli.appendChild(kc.label); ul.appendChild(kli);
+    });
+    li.append(c.label, ul); tree.appendChild(li);
+  });
+
+  // 오른쪽: 고른 항목과 순서
+  var order = document.getElementById('ppOrder');
+  function btn(txt, aria, fn, off) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = txt; b.setAttribute('aria-label', aria); b.disabled = !!off;
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function move(arr, from, to) { arr.splice(to, 0, arr.splice(from, 1)[0]); }
+  function row(text, tools) {
+    var r = document.createElement('div'); r.className = 'pp-row';
+    var g = document.createElement('span'); g.className = 'grip'; g.textContent = '⠿'; g.setAttribute('aria-hidden', 'true');
+    var t = document.createElement('span'); t.className = 't'; t.textContent = text;
+    var tl = document.createElement('span'); tl.className = 'tools';
+    tools.forEach(function (b) { tl.appendChild(b); });
+    r.append(g, t, tl);
+    return r;
+  }
+  function renderOrder() {
+    order.innerHTML = '';
+    [['cover', '표지'], ['toc', '목차']].forEach(function (x) {
+      if (!st.sel[x[0]]) return;
+      var li = document.createElement('li'); li.className = 'fixed';
+      li.appendChild(row(x[1], [btn('✕', x[1] + ' 빼기', function () { st.sel[x[0]] = false; changed(); })]));
+      order.appendChild(li);
+    });
+    var shown = st.proj.filter(function (id) { return st.kids[id].some(function (k) { return st.sel[k]; }); });
+    shown.forEach(function (pid, pi) {
+      var p = projById[pid];
+      var li = document.createElement('li');
+      li.dataset.id = pid; li.dataset.group = 'proj';
+      li.appendChild(row(p.name, [
+        btn('↑', p.name + ' 위로', function () { move(st.proj, st.proj.indexOf(pid), st.proj.indexOf(shown[pi - 1])); changed(); }, pi === 0),
+        btn('↓', p.name + ' 아래로', function () { move(st.proj, st.proj.indexOf(pid), st.proj.indexOf(shown[pi + 1])); changed(); }, pi === shown.length - 1),
+        btn('✕', p.name + ' 빼기', function () { p.kids.forEach(function (k) { st.sel[k] = false; }); changed(); })
+      ]));
+      var ol = document.createElement('ol');
+      var ks = st.kids[pid].filter(function (k) { return st.sel[k]; });
+      ks.forEach(function (k, ki) {
+        var arr = st.kids[pid];
+        var kli = document.createElement('li');
+        kli.dataset.id = k; kli.dataset.group = pid;
+        kli.appendChild(row(byId[k].label, [
+          btn('↑', byId[k].label + ' 위로', function () { move(arr, arr.indexOf(k), arr.indexOf(ks[ki - 1])); changed(); }, ki === 0),
+          btn('↓', byId[k].label + ' 아래로', function () { move(arr, arr.indexOf(k), arr.indexOf(ks[ki + 1])); changed(); }, ki === ks.length - 1),
+          btn('✕', byId[k].label + ' 빼기', function () { st.sel[k] = false; changed(); })
+        ]));
+        ol.appendChild(kli);
+      });
+      li.appendChild(ol);
+      order.appendChild(li);
+    });
+    if (!order.children.length) {
+      var e = document.createElement('li'); e.className = 'pp-empty'; e.textContent = '왼쪽에서 PDF에 넣을 항목을 고르세요.';
+      order.appendChild(e);
+    }
+    order.querySelectorAll('li[data-id]').forEach(function (li) { li.draggable = true; });
+  }
+
+  // 끌어서 순서 바꾸기 (같은 묶음 안에서만)
+  var drag = null;
+  function clearMarks() { order.querySelectorAll('.drop-before, .drop-after').forEach(function (x) { x.classList.remove('drop-before', 'drop-after'); }); }
+  order.addEventListener('dragstart', function (e) {
+    var li = e.target.closest && e.target.closest('li[data-id]');
+    if (!li) return;
+    drag = { id: li.dataset.id, group: li.dataset.group };
+    li.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', drag.id); } catch (x) {}
+    e.stopPropagation();
+  });
+  function target(e) {
+    if (!drag) return null;
+    var li = e.target.closest && e.target.closest('li[data-id]');
+    while (li && li.dataset.group !== drag.group) li = li.parentElement.closest('li[data-id]');
+    return li && li.dataset.id !== drag.id ? li : null;
+  }
+  order.addEventListener('dragover', function (e) {
+    var li = target(e);
+    clearMarks();
+    if (!li) return;
+    e.preventDefault();
+    var r = li.getBoundingClientRect();
+    li.classList.add(e.clientY < r.top + r.height / 2 ? 'drop-before' : 'drop-after');
+  });
+  order.addEventListener('drop', function (e) {
+    var li = target(e);
+    if (!li) return;
+    e.preventDefault();
+    var after = li.classList.contains('drop-after');
+    var arr = drag.group === 'proj' ? st.proj : st.kids[drag.group];
+    arr.splice(arr.indexOf(drag.id), 1);
+    arr.splice(arr.indexOf(li.dataset.id) + (after ? 1 : 0), 0, drag.id);
+    changed();
+  });
+  order.addEventListener('dragend', function () { drag = null; clearMarks(); order.querySelectorAll('.dragging').forEach(function (x) { x.classList.remove('dragging'); }); });
+
+  var cnt = document.getElementById('ppCnt'), go = document.getElementById('ppGo');
+  function changed() {
+    boxes.cover.checked = !!st.sel.cover;
+    boxes.toc.checked = !!st.sel.toc;
+    introBox.hidden = !st.sel.cover;
+    var total = (st.sel.cover ? 1 : 0) + (st.sel.toc ? 1 : 0);
+    projects.forEach(function (p) {
+      var on = p.kids.filter(function (k) { boxes[k].checked = !!st.sel[k]; return st.sel[k]; }).length;
+      boxes[p.id].checked = on === p.kids.length;
+      boxes[p.id].indeterminate = on > 0 && on < p.kids.length;
+      total += on;
+    });
+    var any = projects.some(function (p) { return p.kids.some(function (k) { return st.sel[k]; }); });
+    cnt.textContent = total + '개 항목';
+    go.disabled = !any;
+    renderOrder();
+    save();
+  }
+
+  document.getElementById('ppAll').addEventListener('click', function () { Object.keys(st.sel).forEach(function (k) { st.sel[k] = true; }); changed(); });
+  document.getElementById('ppNone').addEventListener('click', function () { Object.keys(st.sel).forEach(function (k) { st.sel[k] = false; }); changed(); });
+  document.getElementById('ppReset').addEventListener('click', function () { var d = defaults(); st.proj = d.proj; st.kids = d.kids; changed(); });
+  document.getElementById('ppOpen').addEventListener('click', function () {
+    document.body.classList.remove('sm-open');
+    changed();
+    dlg.showModal();
+  });
+  document.getElementById('ppClose').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
+  // 인쇄: 고른 순서로 본문을 옮기고 빠진 항목은 숨긴 뒤 인쇄 창을 열고, 끝나면 되돌린다
+  var saved = null;
+  function arrange() {
+    saved = { main: Array.prototype.slice.call(main.children), title: document.title,
+              intro: introEl ? introEl.innerHTML : null,
+              secs: projects.map(function (p) { return { el: p.el, kids: Array.prototype.slice.call(p.el.children) }; }) };
+    document.getElementById('top').classList.toggle('pdf-skip', !st.sel.cover);
+    document.getElementById('ptoc').classList.toggle('pdf-skip', !st.sel.toc);
+    if (introEl) {
+      var txt = (st.intro || '').trim();
+      introEl.textContent = txt;
+      introEl.classList.add('custom');
+      introEl.classList.toggle('pdf-skip', !txt);
+    }
+    var anchor = main.querySelector('.to-top');
+    st.proj.forEach(function (pid) {
+      var p = projById[pid];
+      var on = st.kids[pid].filter(function (k) { return st.sel[k]; });
+      p.el.classList.toggle('pdf-skip', !on.length);
+      main.insertBefore(p.el, anchor);
+      st.kids[pid].forEach(function (k) {
+        byId[k].el.classList.toggle('pdf-skip', !st.sel[k]);
+        p.el.appendChild(byId[k].el);
+      });
+    });
+    window.buildPtoc();
+    document.title = '유희준_DevSecOps_포트폴리오';
+  }
+  function restore() {
+    if (!saved) return;
+    saved.main.forEach(function (el) { main.appendChild(el); });
+    saved.secs.forEach(function (s) { s.kids.forEach(function (el) { s.el.appendChild(el); }); });
+    document.querySelectorAll('.pdf-skip').forEach(function (el) { el.classList.remove('pdf-skip'); });
+    if (introEl && saved.intro !== null) { introEl.innerHTML = saved.intro; introEl.classList.remove('custom'); }
+    document.title = saved.title;
+    saved = null;
+    window.buildPtoc();
+  }
+  window.addEventListener('afterprint', restore);
+
+  go.addEventListener('click', function () {
+    go.disabled = true;
+    go.textContent = '그림 불러오는 중…';
+    arrange();
+    // 들어가는 그림을 모두 불러온 뒤 인쇄한다
+    var imgs = Array.prototype.filter.call(main.querySelectorAll('img'), function (i) { return !i.closest('.pdf-skip'); });
+    var waits = imgs.map(function (i) {
+      i.loading = 'eager';
+      return i.complete ? null : new Promise(function (r) { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); });
+    });
+    var timeout = new Promise(function (r) { setTimeout(r, 15000); });
+    Promise.race([Promise.all(waits), timeout]).then(function () {
+      dlg.close();
+      go.disabled = false;
+      go.textContent = 'PDF 만들기';
+      setTimeout(function () { window.print(); }, 50);
+    });
+  });
+})();
+</script>
+</body>
+</html>
