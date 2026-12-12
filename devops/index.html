@@ -507,7 +507,7 @@
           <ol class="lv2">
             <li><a href="#hl-1"><span class="n">01</span><span>Tetragon 런타임 차단</span></a></li>
             <li><a href="#hl-2"><span class="n">02</span><span>CNI 전환 중 DNS 장애 분석</span></a></li>
-            <li><a href="#hl-3"><span class="n">03</span><span>Longhorn 디스크 장애 해결</span></a></li>
+            <li hidden><a href="#hl-3"><span class="n">03</span><span>Longhorn 디스크 장애 해결</span></a></li><!-- 비활성: hidden 을 지우면 다시 보임 -->
           </ol>
         </li>
         <li class="lv1">
@@ -1828,8 +1828,8 @@ $ kubectl -n kube-system rollout restart ds/cilium</code></pre>
         </ol>
       </article>
 
-      <!-- ---------- 홈랩 03 ---------- -->
-      <article class="case" id="hl-3" data-title="홈랩 03 · Longhorn 디스크">
+      <!-- ---------- 홈랩 03 (비활성: article 과 사이드 메뉴의 hidden 을 지우면 다시 보임) ---------- -->
+      <article class="case" id="hl-3" hidden data-title="홈랩 03 · Longhorn 디스크">
         <div class="case-head">
           <div class="num">HOMELAB · 03</div>
           <h3>Longhorn 볼륨이 만들어지지 않던 스토리지 장애 해결</h3>
