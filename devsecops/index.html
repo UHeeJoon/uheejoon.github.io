@@ -811,7 +811,7 @@ Error from server: admission webhook <span class="d">"..."</span> denied the req
         <div class="case-head">
           <div class="num">OCTACO · 04</div>
           <h3>GitOps 전환으로 배포 덮어쓰기를 없애고 Argo Rollouts로 무중단 배포 구성</h3>
-          <ul class="outcome"><li>배포 경로를 Git 하나로 통일</li><li>Argo Rollouts로 무중단 배포</li></ul>
+          <ul class="outcome"><li>배포 경로를 Git 하나로 통일</li><li>배포 중 실패한 요청 없이 Pod 교체</li><li>출시 뒤 Canary로 넘어갈 구조</li></ul>
         </div>
 
         <ol class="steps">
@@ -819,46 +819,64 @@ Error from server: admission webhook <span class="d">"..."</span> denied the req
             <div class="step-label">문제 발견</div>
             <ul class="dot">
               <li>개발자마다 자기 PC에서 직접 배포하고 있어 올라가는 코드가 PC마다 달랐습니다.</li>
-              <li>여러 명이 배포하면 <strong class="key">서로의 배포를 덮어써</strong> 서버에 어떤 버전이 올라가 있는지 알 수 없었습니다.</li>
+              <li>여러 명이 배포하면 서로의 배포를 덮어써 <strong class="key">서버에 어떤 버전이 올라가 있는지 알 수 없었습니다</strong>.</li>
+              <li>출시를 앞두고 있어 배포 체계를 오래 준비할 수 없었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <p>지금 바로 적용할 수 있으면서 출시 뒤 더 안전한 배포로 넘어갈 길을 남기는 것을 기준으로 삼았습니다.</p>
+            <h4>① 배포 경로</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>이유</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">배포 기준</td><td class="pick">Git에 커밋된 상태만 배포</td><td>PC마다 다른 코드가 올라가는 것을 막음</td></tr>
+                <tr><td style="white-space:nowrap">이미지 태그</td><td class="pick">Commit SHA</td><td>이미지가 어느 커밋에서 나왔는지 추적</td></tr>
+                <tr><td style="white-space:nowrap">클러스터 직접 수정</td><td class="pick">Self-Heal로 Git 상태로 복구</td><td>직접 수정을 두면 다시 서로 덮어쓰게 됨</td></tr>
+                <tr><td style="white-space:nowrap">롤백</td><td class="pick">배포 저장소 커밋 Revert</td><td>클러스터에서 되돌리면 Self-Heal이 Git 상태로 다시 바꿈</td></tr>
+              </tbody>
+            </table></div>
+            <h4>② 무중단 배포 방식</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>배포 방식</th><th>동작</th><th>판단</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">Blue/Green</td><td>새 버전을 통째로 띄운 뒤 전환</td><td>교체 중 Pod가 두 배가 되어 노드가 늘어날 수 있음</td></tr>
+                <tr><td style="white-space:nowrap">Canary</td><td>일부 요청부터 단계별로 확대</td><td>단계별 값을 테스트로 실측해 정해야 해 준비에 시간이 오래 걸림</td></tr>
+                <tr><td class="pick" style="white-space:nowrap">Rolling Update</td><td class="pick">Pod를 하나씩 새 버전으로 교체</td><td class="pick">따로 정할 값이 적어 바로 적용 가능</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>출시 전에는 빨리 적용하는 것이 중요해 가장 단순한 Rolling Update를 골랐습니다.</li>
+              <li>Rolling Update를 Argo Rollouts의 Canary 전략으로 구성해 출시 뒤 Canary로 넘어갈 길을 남겼습니다.</li>
             </ul>
           </li>
 
           <li class="step solve">
-            <div class="step-label">해결 과정</div>
+            <div class="step-label">구현</div>
             <figure class="wide">
               <button class="frame" type="button" data-zoom><img src="../images/devops/gitops2.png" width="2825" height="821" loading="lazy" alt="push부터 GitHub Actions 빌드와 Trivy 검사, ECR 등록, Helm 배포 저장소 태그 커밋, Argo CD 동기화와 Argo Rollouts의 Pod 교체, Git Revert 롤백까지의 배포 흐름"></button>
               <figcaption>push부터 GitHub Actions, ECR, Helm 배포 저장소, Argo CD 동기화와 Argo Rollouts의 Pod 교체, Git Revert 롤백까지의 배포 흐름</figcaption>
             </figure>
-
-            <h4>① 배포 경로를 Git 하나로 통일</h4>
-            <p>PC에서 직접 배포하던 것을 <strong class="key">main에 push하면 아래 순서로 배포되도록</strong> 바꿨습니다.</p>
+            <h4>① main push에서 배포까지</h4>
             <div class="tbl"><table>
-              <thead><tr><th style="white-space:nowrap">단계</th><th style="white-space:nowrap">구성 요소</th><th>하는 일</th></tr></thead>
+              <thead><tr><th>단계</th><th>구성 요소</th><th>하는 일</th></tr></thead>
               <tbody>
-                <tr><td style="white-space:nowrap">1. 빌드와 검사</td><td style="white-space:nowrap">GitHub Actions, Trivy</td><td>이미지를 빌드하고 HIGH 이상 취약점이 나오면 배포 중단</td></tr>
-                <tr><td style="white-space:nowrap">2. 이미지 등록</td><td style="white-space:nowrap">ECR</td><td>Commit SHA 태그로 올려 이미지가 어느 커밋에서 나왔는지 추적</td></tr>
-                <tr><td style="white-space:nowrap">3. 설정 갱신</td><td style="white-space:nowrap">Helm 배포 저장소</td><td>이미지 태그를 Commit SHA로 자동 커밋해 배포 이력을 Git 커밋으로 관리</td></tr>
-                <tr><td style="white-space:nowrap">4. 동기화</td><td style="white-space:nowrap">Argo CD</td><td>Auto Sync로 반영하고 클러스터를 직접 수정하면 Self-Heal이 Git 상태로 복구</td></tr>
-                <tr><td style="white-space:nowrap">5. 롤백</td><td style="white-space:nowrap">Git Revert</td><td>배포 저장소 커밋을 되돌리면 Argo CD가 이전 이미지 태그로 복구</td></tr>
+                <tr><td style="white-space:nowrap">1. 빌드와 검사</td><td>GitHub Actions, Trivy</td><td>이미지를 빌드하고 HIGH 이상 취약점이 나오면 배포 중단</td></tr>
+                <tr><td style="white-space:nowrap">2. 이미지 등록</td><td>ECR</td><td>Commit SHA 태그로 올려 이미지가 어느 커밋에서 나왔는지 추적</td></tr>
+                <tr><td style="white-space:nowrap">3. 설정 갱신</td><td>Helm 배포 저장소</td><td>이미지 태그를 Commit SHA로 자동 커밋해 배포 이력을 Git 커밋으로 관리</td></tr>
+                <tr><td style="white-space:nowrap">4. 동기화</td><td>Argo CD</td><td>Auto Sync로 반영하고 클러스터를 직접 수정하면 Self-Heal이 Git 상태로 복구</td></tr>
+                <tr><td style="white-space:nowrap">5. 롤백</td><td>Git Revert</td><td>배포 저장소 커밋을 되돌리면 Argo CD가 이전 이미지 태그로 복구</td></tr>
               </tbody>
             </table></div>
             <ul class="dot">
               <li>Helm 배포 저장소의 공통 Template 하나로 Rollout, Service, HPA를 만들고 서비스별 설정 값은 values 파일로 override했습니다.</li>
               <li>새 서비스는 <strong class="key">Helm values 파일과 Argo CD Application 등록만으로 배포</strong>되도록 구성했습니다.</li>
             </ul>
-
-            <h4>② Argo Rollouts로 배포 중 끊김 없이 Pod 교체</h4>
-            <p>배포 중에도 서비스가 끊기지 않도록 세 가지 배포 방식을 비교했습니다.</p>
-            <div class="tbl"><table>
-              <thead><tr><th style="white-space:nowrap">배포 방식</th><th style="white-space:nowrap">동작</th><th>판단</th></tr></thead>
-              <tbody>
-                <tr><td style="white-space:nowrap">Blue/Green</td><td style="white-space:nowrap">새 버전을 통째로 띄운 뒤 전환</td><td>교체 중 Pod가 두 배가 되어 노드가 늘어날 수 있음</td></tr>
-                <tr><td style="white-space:nowrap">Canary</td><td style="white-space:nowrap">일부 요청부터 단계별로 확대</td><td>단계별 값을 테스트로 실측해 정해야 해 준비에 시간이 오래 걸림</td></tr>
-                <tr class="chosen"><td style="white-space:nowrap">Rolling Update</td><td style="white-space:nowrap">Pod를 하나씩 새 버전으로 교체</td><td>따로 정할 값이 적어 바로 적용 가능</td></tr>
-              </tbody>
-            </table></div>
-            <p class="point">출시 전에는 빨리 적용하는 것이 중요해 가장 단순한 Rolling Update를 우선 선택했습니다.</p>
-            <p>Canary 전략에 steps를 두지 않아 지금은 Rolling Update로 동작하고 <strong class="key">출시 뒤 steps만 더하면 Canary로 바뀌도록</strong> 설정했습니다.</p>
+            <h4>② 출시 뒤 Canary로 넘어갈 설정</h4>
+            <ul class="dot">
+              <li>Canary 전략에 steps를 두지 않아 지금은 Rolling Update로 동작하고 출시 뒤 steps만 더하면 Canary로 바뀝니다.</li>
+            </ul>
             <figure class="codefig">
 <pre class="code"><code><span class="c"># Rollout</span>
 <span class="k">spec</span>:
@@ -876,16 +894,17 @@ Error from server: admission webhook <span class="d">"..."</span> denied the req
           </li>
 
           <li class="step result">
-            <div class="step-label">검증과 결과</div>
+            <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th>이전</th><th>이후</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">배포 경로</td><td>개발자 PC마다 직접 배포</td><td>main push 하나</td></tr>
+                <tr><td style="white-space:nowrap">올라간 버전 확인</td><td>알 수 없음</td><td>Git 이력과 이미지 태그</td></tr>
+                <tr><td style="white-space:nowrap">되돌리기</td><td>다시 직접 배포</td><td>배포 저장소 커밋 Revert</td></tr>
+              </tbody>
+            </table></div>
             <ul class="dot">
-              <li>배포 경로가 하나로 모여 <strong class="key">서로 덮어쓰는 일이 없어졌고</strong> 올라간 버전은 Git 이력과 이미지 태그로 확인합니다.</li>
               <li>배포 중 k6로 부하를 걸어 <strong class="key">실패한 요청 없이 Pod가 교체되는 것을 확인</strong>했습니다.</li>
-            </ul>
-          </li>
-
-          <li class="step next">
-            <div class="step-label">후속 조치</div>
-            <ul class="dot">
               <li>배포와 롤백 절차를 문서로 남겨 다른 개발자도 혼자 배포하고 되돌릴 수 있게 했습니다.</li>
             </ul>
           </li>
@@ -1676,46 +1695,93 @@ Error from server: admission webhook <span class="d">"..."</span> denied the req
       <article class="case" id="hl-2" data-title="홈랩 02 · DNS 장애">
         <div class="case-head">
           <div class="num">HOMELAB · 02</div>
-          <h3>Calico를 Cilium으로 바꾸는 중 멈춘 DNS 장애의 원인 추적</h3>
-          <ul class="outcome"><li>Calico에서 Cilium으로 CNI 전환</li><li>전환 중 DNS 장애 해결</li><li>네트워크 정책 · 패킷 흐름 · 노드 순으로 추적</li></ul>
+          <h3>Calico에서 Cilium으로 CNI를 전환하며 겪은 DNS 장애의 원인 추적</h3>
+          <ul class="outcome"><li>네트워크 구성 요소 4개를 Cilium 하나로 통합</li><li>전환 중 DNS 장애 해결</li><li>외부 통신을 도메인 단위로 허용</li></ul>
         </div>
 
         <ol class="steps">
           <li class="step problem">
+            <div class="step-label">설계 배경</div>
+            <ul class="dot">
+              <li>Keycloak이 메일을 보내려면 외부 메일 서버로 나가는 통신을 열어야 했습니다.</li>
+              <li>Calico 무료 버전은 도메인 단위 허용을 지원하지 않아 <strong class="key">사설망을 뺀 모든 주소를 열어 둬야 했습니다</strong>.</li>
+              <li>네트워크는 Calico와 kube-proxy, MetalLB, Envoy Gateway가 CNI와 Service 처리, LoadBalancer, Gateway를 나눠 맡고 있었습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step trace">
+            <div class="step-label">설계 판단</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>이유</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">전환 방식</td><td class="pick">노드를 한 대씩 넘기는 롤링 전환</td><td>두 CNI를 함께 돌려 Pod 통신을 끊지 않고 넘길 수 있음</td></tr>
+                <tr><td style="white-space:nowrap">전환 순서</td><td class="pick">CNI, Service 처리, LoadBalancer, Gateway 순</td><td>뒤 단계가 Cilium의 Service 처리를 전제로 함</td></tr>
+                <tr><td style="white-space:nowrap">노드 순서</td><td class="pick">worker를 먼저 넘겨 확인한 뒤 master</td><td>control-plane 노드의 위험을 줄임</td></tr>
+                <tr><td style="white-space:nowrap">외부 주소</td><td class="pick">LoadBalancer IP 두 개를 전 과정에서 유지</td><td>Cloudflare Tunnel이 이 IP로 보내 바뀌면 외부 접속이 끊김</td></tr>
+                <tr><td style="white-space:nowrap">되돌리기</td><td class="pick">Calico를 CNI 단계의 끝까지 남겨 둠</td><td>제거하기 전까지는 노드를 Calico로 되돌릴 수 있음</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+
+          <li class="step solve">
+            <div class="step-label">구현</div>
+            <h4>① 단계별 전환</h4>
+            <div class="tbl"><table>
+              <thead><tr><th>단계</th><th>한 일</th><th>다음 단계로 넘어간 조건</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">CNI</td><td>Cilium을 Calico와 함께 도는 설정으로 설치하고 노드를 한 대씩 전환</td><td>노드 간 Pod 통신과 DNS 조회 정상</td></tr>
+                <tr><td style="white-space:nowrap">Service 처리</td><td>Cilium이 Service를 처리하게 바꾼 뒤 kube-proxy 제거</td><td>모든 Service와 Gateway 주소 응답</td></tr>
+                <tr><td style="white-space:nowrap">LoadBalancer</td><td>Cilium IP 풀을 먼저 만들고 MetalLB 제거</td><td>같은 IP 두 개가 Cilium 풀에서 할당</td></tr>
+                <tr><td style="white-space:nowrap">Gateway</td><td>Cilium Gateway로 바꾼 뒤 Envoy Gateway 제거</td><td>외부 주소 7개 접속 정상</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>두 CNI의 Pod가 함께 돌 수 있게 새 Pod 대역을 기존 대역과 겹치지 않게 따로 잡았습니다.</li>
+              <li>단계마다 바꾼 값은 Git의 values 파일에 넣어 다음 upgrade의 기준으로 삼았습니다.</li>
+            </ul>
+          </li>
+
+          <li class="step problem">
             <div class="step-label">문제 발견</div>
             <ul class="dot">
-              <li>Keycloak이 메일을 보내지 못해 확인해 보니 <strong class="key">대부분의 Pod에서 DNS 조회가 timeout</strong>됐습니다.</li>
-              <li>외부 통신을 도메인 단위로 허용하려고 CNI를 Calico에서 Cilium으로 바꾼 날부터였습니다.</li>
+              <li>CNI 단계에서 모든 Pod를 Cilium으로 넘긴 날 Keycloak이 메일을 보내지 못했습니다.</li>
+              <li>시험 Pod에서 메일 서버 도메인을 조회하면 timeout 됐고 <strong class="key">Redis Pod의 DNS 조회만 정상</strong>이었습니다.</li>
               <li>이때 Service 처리는 아직 kube-proxy가 맡고 있었습니다.</li>
             </ul>
           </li>
 
           <li class="step trace">
             <div class="step-label">원인 분석</div>
-
             <h4>① 네트워크 정책 확인</h4>
             <ul class="dot">
               <li>전환과 함께 넣은 도메인 허용 정책이 DNS 조회까지 막는다고 보고 정책을 지운 뒤 조회했지만 timeout이었습니다.</li>
-              <li><strong class="key">정책이 하나도 없는 네임스페이스에서도 똑같이 timeout</strong>돼 정책은 원인이 아니라고 판단했습니다.</li>
+              <li>정책이 하나도 없는 네임스페이스에서도 똑같이 timeout 돼 정책은 원인이 아니라고 판단했습니다.</li>
             </ul>
-
             <h4>② 패킷 흐름 확인</h4>
             <ul class="dot">
               <li>정책이 아니라면 DNS 서버로 가는 경로 어딘가에서 끊긴 것이므로 Cilium의 통신 기록 도구 Hubble로 DNS 조회를 봤습니다.</li>
-              <li>실패한 조회는 <strong class="key">차단 기록조차 없어</strong> 패킷이 Cilium에 닿기 전에 노드에서 막힌다고 보고 노드를 조사했습니다.</li>
+              <li>정상인 Redis는 요청과 응답이 모두 기록됐는데 실패한 Pod의 조회는 <strong class="key">차단 기록조차 없었습니다</strong>.</li>
+              <li>Cilium이 막았다면 기록이 남으므로 패킷이 Cilium에 닿기 전에 노드에서 막힌다고 봤습니다.</li>
             </ul>
-
             <h4>③ 노드 구성 요소 확인</h4>
             <ul class="dot">
-              <li>노드 네트워크를 직접 쓰는 Pod만 추려 보니 지웠어야 할 <strong class="key">calico-node가 두 노드에서 실행 중</strong>이었습니다.</li>
-              <li>Cilium도 다른 CNI와 함께 도는 것을 허용하는 전환용 설정(<code>exclusive: false</code>)에 머물러 있었습니다.</li>
+              <li>IP가 Cilium 대역이 아닌 Pod만 추려 보니 지웠어야 할 <strong class="key">calico-node가 두 노드에서 실행 중</strong>이었습니다.</li>
+              <li>Cilium도 다른 CNI와 함께 도는 전환용 설정에 머물러 있었습니다.</li>
             </ul>
+            <figure class="codefig">
+<pre class="code"><code>$ kubectl get pods -A -o wide | grep -v "10.244\."
+<span class="v">calico-node-7h4jd</span>   kube-worker   Running   15d
+$ helm -n kube-system get values cilium | grep -A4 "cni:"
+  customConf: <span class="v">true</span>
+  exclusive: <span class="v">false</span></code></pre>
+              <figcaption>노드에서 확인한 Pod와 Cilium 설정 출력 일부</figcaption>
+            </figure>
           </li>
 
           <li class="step trace">
             <div class="step-label">원인</div>
             <ul class="dot">
-              <li>전환 절차의 마지막 단계인 <strong class="key">Calico 제거와 Cilium 단독 설정을 빠뜨린 채</strong> 모든 Pod가 Cilium으로 넘어가 있었습니다.</li>
+              <li>되돌릴 수 있게 남겨 둔 Calico를 지우고 Cilium을 단독으로 두는 CNI 단계의 마지막 작업이 빠져 있었습니다.</li>
               <li>남은 calico-node는 관리하는 Pod가 하나도 없는데도 두 노드의 iptables 규칙을 계속 고쳐 썼습니다.</li>
               <li>Service 주소로 가는 DNS 요청은 노드의 iptables를 거치는데 이 규칙들에 막혀 Cilium에 닿지 못했습니다.</li>
             </ul>
@@ -1724,8 +1790,30 @@ Error from server: admission webhook <span class="d">"..."</span> denied the req
           <li class="step solve">
             <div class="step-label">조치</div>
             <ul class="dot">
-              <li>남아 있던 <strong class="key">Calico를 지우고 Cilium이 노드의 CNI를 혼자 맡도록</strong> 전환용 설정을 풀었습니다.</li>
+              <li>남아 있던 Calico를 지우고 Cilium이 노드의 CNI를 혼자 맡도록 전환용 설정을 풀었습니다.</li>
               <li>명령으로만 바꾼 값은 다음 upgrade 때 Git의 values 파일 값으로 되돌아가므로 values 파일에도 같은 값을 넣었습니다.</li>
+            </ul>
+            <figure class="codefig">
+<pre class="code"><code>$ kubectl delete -f calico.yaml
+$ helm upgrade cilium cilium/cilium -n kube-system -f bootstrap/cilium-values.yaml \
+    --set cni.customConf=<span class="v">false</span> --set cni.exclusive=<span class="v">true</span>
+$ kubectl -n kube-system rollout restart ds/cilium</code></pre>
+              <figcaption>Calico를 제거하고 Cilium을 유일한 CNI로 설정한 명령</figcaption>
+            </figure>
+          </li>
+
+          <li class="step result">
+            <div class="step-label">결과</div>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th>이전</th><th>이후</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap">DNS 조회</td><td>Redis를 뺀 Pod에서 timeout</td><td>도메인 허용 정책을 둔 채로 정상</td></tr>
+                <tr><td style="white-space:nowrap">외부 메일 서버 허용</td><td>사설망을 뺀 모든 주소</td><td>메일 서버 도메인 하나</td></tr>
+                <tr><td style="white-space:nowrap">네트워크 구성 요소</td><td>Calico, kube-proxy, MetalLB, Envoy Gateway</td><td>Cilium 하나</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="dot">
+              <li>LoadBalancer IP 두 개는 전환 뒤에도 그대로여서 Cloudflare Tunnel 설정을 바꾸지 않았습니다.</li>
             </ul>
           </li>
 
@@ -1735,7 +1823,6 @@ Error from server: admission webhook <span class="d">"..."</span> denied the req
               <li>전환이 끝났는지는 절차를 따랐다는 기억이 아니라 클러스터의 실제 상태로 확인해야 한다는 것을 배웠습니다.</li>
             </ul>
           </li>
-
         </ol>
       </article>
 
