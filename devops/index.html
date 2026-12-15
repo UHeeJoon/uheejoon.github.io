@@ -1341,7 +1341,7 @@ Error: <span class="d">...</span>
           </li>
 
           <li class="step solve">
-            <div class="step-label">구축 방식</div>
+            <div class="step-label">구현</div>
             <figure>
               <button class="frame" type="button" data-zoom><img src="../images/devops/obs2.png" width="3773" height="1615" loading="lazy" alt="앱의 OpenTelemetry 에이전트, 브라우저, 엣지 로그가 OTel 게이트웨이를 거쳐 Mimir, Loki, Tempo, Pyroscope에 저장되고 Grafana 경보가 Slack으로 가는 모니터링 구성"></button>
               <figcaption>앱, 브라우저, 엣지 로그가 OTel 게이트웨이를 거쳐 각 저장소에 모이고 Grafana 경보가 Slack으로 가는 구성</figcaption>
@@ -1351,7 +1351,8 @@ Error: <span class="d">...</span>
             <ul class="dot">
               <li>OpenTelemetry Java Agent와 Pyroscope 확장으로 <strong class="key">앱 코드 수정 없이</strong> 지표, 로그, 트레이스, 프로파일을 수집하고 브라우저 오류와 속도는 Faro RUM으로 모았습니다.</li>
               <li>CloudWatch 대신 EC2 한 대에 Mimir, Loki, Tempo, Pyroscope를 올리고 S3에 저장해 Grafana 한곳에서 조회하게 했습니다.</li>
-              <li>트레이스는 <strong class="key">오류와 느린 요청은 전부, 나머지는 일부만 저장</strong>해 서버 부담을 줄이고 지표는 모든 요청으로 계산해 정확도를 유지했습니다.</li>
+              <li>트레이스는 <strong class="key">오류와 1초 넘은 요청은 전부, 나머지는 10%만 저장</strong>해 서버 부담을 줄이고 지표는 모든 요청으로 계산해 정확도를 유지했습니다.</li>
+              <li>이메일과 전화번호 같은 개인정보는 <strong class="key">저장하기 전에 고정 표시로 바꿔</strong> 로그와 트레이스에 원문이 남지 않게 했습니다.</li>
             </ul>
 
             <h4>② 사용자 영향에서 원인 순서로 대시보드 배치</h4>
@@ -1391,7 +1392,13 @@ Error: <span class="d">...</span>
 
           <li class="step result">
             <div class="step-label">결과</div>
-            <p>여러 도구를 오가며 수십 분 걸리던 원인 분석을 Grafana 한 화면에서 요청 시작부터 DB까지 따라가 <strong class="key">수 분으로 줄였습니다</strong>.</p>
+            <div class="tbl"><table>
+              <thead><tr><th>항목</th><th>이전</th><th>이후</th></tr></thead>
+              <tbody>
+                <tr><td>원인 분석</td><td>CloudWatch와 서비스별 로그를 오가며 수십 분</td><td class="pick">Grafana 한 화면에서 수 분</td></tr>
+                <tr><td>요청 흐름</td><td>서비스별 로그로는 이어 볼 수 없음</td><td class="pick">trace ID로 요청 시작부터 DB까지 추적</td></tr>
+              </tbody>
+            </table></div>
             <p>부하 시험에서는 이 화면으로 아래 문제를 찾아 고쳤습니다.</p>
             <div class="tbl"><table>
               <thead><tr><th>찾은 문제</th><th>근거</th><th>조치</th></tr></thead>
