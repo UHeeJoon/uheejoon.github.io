@@ -1955,7 +1955,7 @@ nvme0n1      476.9G
           <dt>기술</dt>
           <dd>
             <ul class="tags">
-              <li>Python</li><li>LangGraph</li><li>Claude API</li><li>MCP</li><li>Rust</li><li>n8n</li><li>Slack</li><li>PostgreSQL</li><li>pgvector</li><li>RAG</li>
+              <li>Python</li><li>Rust</li><li>LangGraph</li><li>Claude API</li><li>MCP</li><li>n8n</li><li>Slack</li><li>PostgreSQL</li><li>pgvector</li><li>RAG</li>
               <li>MLflow</li><li>Argo Workflows</li><li>KServe</li><li>Tetragon</li><li>Cilium</li><li>cosign</li><li>GitHub Actions</li>
             </ul>
           </dd>
@@ -1965,7 +1965,8 @@ nvme0n1      476.9G
         <p class="lede" style="margin-top:14px">
           장애가 나면 대시보드와 로그, 최근 배포를 차례로 확인하던 일을 AI가 대신하도록 만든 서비스입니다.
           Slack에서 봇에게 묻거나 장애 알림이 오면 에이전트가 지표와 로그, 파드 상태를 조회해 원인과 근거를 같은 스레드에 보고합니다.
-          AI는 틀릴 수 있어 에이전트에는 읽기 전용 도구만 주고 재시작이나 롤백 같은 조치는 사람이 Slack 버튼으로 승인해야 n8n이 실행하게 했습니다.
+          AI는 틀릴 수 있어 에이전트는 읽기 전용 도구로만 조사하고 재시작이나 롤백 같은 조치는 사람이 Slack 버튼으로 승인해야 n8n이 실행하게 했습니다.
+          원인이 설정이나 코드에 있으면 에이전트가 수정안을 별도 브랜치에 쓰고 PR과 병합은 사람이 정합니다.
           조사에는 운영 지식을 정리한 런북과 이상 탐지 모델의 판정을 함께 씁니다.
           컨테이너 안에서 실행되는 공격은 Tetragon이 커널에서 막고 공격이 반복되는 파드는 먼저 격리한 뒤 조사합니다.
           차단 기록은 매일 학습해 규칙에 없던 공격을 막는 정책을 제안합니다.
@@ -1981,11 +1982,11 @@ nvme0n1      476.9G
         <div class="tbl"><table>
           <thead><tr><th style="white-space:nowrap">구성 요소</th><th>역할</th><th>구현</th></tr></thead>
           <tbody>
-            <tr><td style="white-space:nowrap">chat-gateway</td><td>Slack 이벤트를 받아 n8n에 넘기고 답을 스레드에 올림</td><td>Python, Socket Mode</td></tr>
+            <tr><td style="white-space:nowrap">chat-gateway</td><td>Slack 이벤트를 받아 n8n에 넘기고 승인된 커밋과 PR을 GitHub에 올림</td><td>Rust, Socket Mode</td></tr>
             <tr><td style="white-space:nowrap">n8n</td><td>요청 접수와 조사 작업 등록, 승인된 조치 실행, 공격받은 파드 격리, 감사 기록</td><td>워크플로를 코드로 생성해 배포</td></tr>
             <tr><td style="white-space:nowrap">작업 대기열</td><td>조사 요청을 쌓아 보안 알림부터 꺼내고 에이전트가 재시작해도 이어서 처리</td><td>PostgreSQL</td></tr>
             <tr><td style="white-space:nowrap">agent</td><td>대기열에서 작업을 꺼내 조사하고 원인과 근거, 조치 제안을 담은 보고서 작성</td><td>Python, LangGraph, Claude API</td></tr>
-            <tr><td style="white-space:nowrap">MCP 서버</td><td>지표, 로그, 파드 상태, 이상 판정, 런북과 사건 기록을 조회하는 읽기 전용 도구</td><td>Python, Rust</td></tr>
+            <tr><td style="white-space:nowrap">MCP 서버</td><td>지표, 로그, 파드 상태, 이상 판정, 런북과 사건 기록을 조회하는 읽기 전용 도구</td><td>Rust, Python</td></tr>
             <tr><td style="white-space:nowrap">이상 탐지 모델</td><td>1분마다 전체와 파드별로 이상 여부와 가장 크게 벗어난 지표를 판정</td><td>scikit-learn, MLflow, KServe</td></tr>
             <tr><td style="white-space:nowrap">Tetragon</td><td>컨테이너 안에서 실행되는 공격을 커널에서 차단하고 차단 횟수를 지표로 내보냄</td><td>eBPF, TracingPolicy</td></tr>
             <tr><td style="white-space:nowrap">정책 제안 학습</td><td>Tetragon 기록에서 공격과 평소 실행을 나눠 새 차단 정책을 제안</td><td>Python, Argo Workflows</td></tr>
@@ -1999,7 +2000,7 @@ nvme0n1      476.9G
           <tbody>
             <tr><td style="white-space:nowrap">Slack 질문</td><td>봇 멘션 → chat-gateway → n8n이 사용자 확인과 의도 분류 → 작업 대기열 → 에이전트 조사 → 같은 스레드에 답</td></tr>
             <tr><td style="white-space:nowrap">장애 알림</td><td>Alertmanager → n8n → 작업 대기열 → 런북과 사건 기록을 붙여 에이전트 조사 → 알림 스레드에 보고</td></tr>
-            <tr><td style="white-space:nowrap">조치</td><td>보고서의 조치 제안 → Slack 승인 버튼 → n8n이 권한과 조치 허용 앱, 보고서 시각 확인 → 실행 결과를 스레드에</td></tr>
+            <tr><td style="white-space:nowrap">조치</td><td>보고서의 조치 제안 → Slack 승인 버튼 → n8n이 권한과 조치 허용 앱, 한 번만 쓰는 제안인지 확인 → 실행 결과를 스레드에</td></tr>
             <tr><td style="white-space:nowrap">공격 대응</td><td>Tetragon 차단 → 알림 → n8n이 파드 격리 → 에이전트 조사 → Slack 보고 → 사람이 버튼으로 격리 파드 삭제</td></tr>
             <tr><td style="white-space:nowrap">정책 제안</td><td>매일 Tetragon 기록 분석 → Slack 제안 카드 → 사람이 승인 → n8n이 정책 PR 생성 → 사람이 머지</td></tr>
             <tr><td style="white-space:nowrap">모델 재학습</td><td>매주 Argo Workflows가 추출, 학습, 평가, 등록 → Slack 결과 카드 → 사람이 교체 승인 → 배포 저장소 커밋</td></tr>
@@ -2059,7 +2060,7 @@ nvme0n1      476.9G
             <ul class="dot">
               <li>격리한 파드는 지우지 않고 남겨 로그와 파일을 확인할 수 있게 했습니다.</li>
               <li>같은 노드의 kubelet 통신만 허용해 probe 실패로 컨테이너가 재시작되면서 메모리의 증거가 사라지지 않게 했습니다.</li>
-              <li>조사 보고서 끝에 증거를 확인하는 명령과 삭제 버튼을 붙였습니다.</li>
+              <li>격리 알림에 삭제 버튼을 붙이고 조사 보고서 끝에 증거를 확인하는 명령을 적게 했습니다.</li>
               <li>삭제 버튼을 누르면 n8n이 격리 라벨이 붙은 파드인지 확인한 뒤에만 지우게 했습니다.</li>
             </ul>
 
@@ -2107,7 +2108,7 @@ nvme0n1      476.9G
         <div class="case-head">
           <div class="num">KUBE-CHATOPS · 02</div>
           <h3>알림 조사는 AI가 하고 조치는 사람이 승인하는 장애 대응 흐름</h3>
-          <ul class="outcome"><li>알림 원인 조사 자동화</li><li>Slack 버튼으로 조치 승인</li><li>읽기 전용 도구로 조사</li></ul>
+          <ul class="outcome"><li>알림 원인 조사 자동화</li><li>Slack 버튼으로 조치 승인</li><li>수정안은 검사를 통과해야 PR</li></ul>
         </div>
 
         <ol class="steps">
@@ -2116,6 +2117,7 @@ nvme0n1      476.9G
             <ul class="dot">
               <li>알림이 오면 대시보드와 로그, 최근 배포를 차례로 확인해 원인을 찾는 일을 매번 반복했습니다.</li>
               <li>이 조사를 AI에 맡기고 재시작이나 롤백 같은 조치도 Slack에서 처리할 수 있어야 했습니다.</li>
+              <li>원인을 찾은 뒤에도 고칠 파일을 찾아 수정하고 PR을 올리는 일은 사람이 해야 했습니다.</li>
               <li>AI는 틀릴 수 있어 <strong class="key">클러스터를 바꾸는 권한까지 줄 수는 없었습니다.</strong></li>
             </ul>
           </li>
@@ -2129,6 +2131,8 @@ nvme0n1      476.9G
                 <tr><td style="white-space:nowrap">실행 조건</td><td class="pick">사람이 승인한 조치만 실행</td><td>자동 실행은 AI가 틀린 판단도 그대로 반영함</td></tr>
                 <tr><td style="white-space:nowrap">실행 주체</td><td class="pick">n8n이 코드에 정한 조치만 실행</td><td>AI가 쓴 명령문을 실행하면 무엇이든 실행될 수 있음</td></tr>
                 <tr><td style="white-space:nowrap">조치 대상</td><td class="pick">앱이 어노테이션으로 조치 허용을 선언</td><td>코드에 이름 목록을 두면 앱이 늘 때마다 워크플로를 고쳐야 함</td></tr>
+                <tr><td style="white-space:nowrap">수정안 반영</td><td class="pick">별도 브랜치에 쓰고 PR과 병합은 사람</td><td>AI가 기본 브랜치에 바로 쓰면 틀린 수정이 검토 없이 배포됨</td></tr>
+                <tr><td style="white-space:nowrap">수정안 판정</td><td class="pick">코드 검사와 저장소 CI가 판정</td><td>AI가 통과 여부를 정하면 틀린 수정도 통과함</td></tr>
               </tbody>
             </table></div>
           </li>
@@ -2144,23 +2148,29 @@ nvme0n1      476.9G
             <h4>② 읽기 전용 도구로 조회</h4>
             <ul class="dot">
               <li>지표와 로그, 파드 상태는 읽기 전용 MCP 도구로만 조회하고 에이전트 파드에는 Kubernetes 토큰을 주지 않았습니다.</li>
-              <li>조회 도구는 허용한 네임스페이스만 조회하고 그 밖을 조회하는 요청은 거절하게 했습니다.</li>
+              <li>조회 도구는 조회를 허용하는 라벨이 붙은 네임스페이스만 조회하고 그 밖을 조회하는 요청은 거절하게 했습니다.</li>
+              <li>Slack 계정과 클러스터 계정을 본인이 직접 연결하면 질문은 그 사람의 권한 범위 안에서만 조회합니다.</li>
+              <li>연결하지 않은 사람의 질문은 봇에 허용한 네임스페이스만 조회합니다.</li>
             </ul>
 
             <h4>③ 승인 버튼과 실행</h4>
             <ul class="dot">
               <li>에이전트는 원인과 근거, 신뢰도, 조치 제안을 정해진 항목에 채워 보고서를 냅니다.</li>
               <li>n8n은 보고서를 알림 스레드에 올리고 조치 제안이 있는 보고서에만 승인 버튼을 붙입니다.</li>
-            </ul>
-            <figure>
-              <button class="frame" type="button" data-zoom><img src="../images/devops/kc_act2.png" width="2809" height="691" loading="lazy" alt="에이전트가 조치 종류와 대상 이름만 담은 보고서를 내면 Slack 카드에 승인 버튼이 생기고, 승인자가 누르면 n8n이 권한과 조치 허용 앱, 1시간 안에 처음 쓰는 제안인지 확인한 뒤 재시작하거나 배포 저장소에 커밋하는 경로"></button>
-              <figcaption>AI는 보고서까지만 만들고 실행은 사람이 승인한 뒤 n8n이 맡는 경로</figcaption>
-            </figure>
-
-            <ul class="dot">
-              <li>버튼을 누르면 n8n이 누른 사람의 권한을 확인하고 보고서가 1시간 안의 것인지 확인합니다.</li>
+              <li>버튼에는 등록된 제안 번호만 담고 누르면 n8n이 누른 사람의 권한을 확인합니다.</li>
+              <li>제안은 한 번만 쓸 수 있고 1시간이 지나면 쓸 수 없습니다.</li>
               <li>조치는 Deployment에 조치 허용 어노테이션이 있는 앱에만 실행합니다.</li>
-              <li>n8n 계정이 바꿀 수 있는 범위도 ValidatingAdmissionPolicy로 어노테이션이 있는 앱에 묶었습니다.</li>
+              <li>워크플로의 확인이 빠져도 다른 앱을 바꾸지 못하게 API 서버가 n8n 계정의 변경 요청을 조치 허용 어노테이션이 있는 앱일 때만 받게 했습니다.</li>
+            </ul>
+
+            <h4>④ 수정안 만들기</h4>
+            <ul class="dot">
+              <li>원인이 설정이나 코드에 있으면 보고서에 수정안 만들기 버튼을 붙입니다.</li>
+              <li>에이전트는 Argo CD가 관리하는 리소스에서 고칠 파일을 찾아 수정안을 <strong class="key"><code>fix/</code> 브랜치에만</strong> 씁니다.</li>
+              <li>수정안은 허용된 항목만 바꿨는지 검사하고 렌더 결과 비교와 서버 dry-run, 저장소 CI를 <strong class="key">모두 통과해야 PR을 올릴 수 있습니다</strong>.</li>
+              <li>검사에 실패하면 실패한 이유를 넣어 최대 3번 다시 씁니다.</li>
+              <li>PR을 올리는 것과 병합은 사람이 하고 병합 뒤에는 지표로 나아졌는지 확인합니다.</li>
+              <li>에이전트와 게이트웨이의 코드, 보안 정책은 수정 대상에서 뺐습니다.</li>
             </ul>
           </li>
 
@@ -2175,6 +2185,7 @@ nvme0n1      476.9G
                 <tr><td>허용하지 않은 네임스페이스 조회</td><td><strong class="key">거절</strong></td></tr>
                 <tr><td>재시작 승인</td><td>클릭 6초 뒤 파드 2개를 하나씩 교체</td></tr>
                 <tr><td>이미 되돌린 뒤 롤백 승인</td><td>최근 커밋을 확인하고 거절</td></tr>
+                <tr><td>메모리 한도를 낮춰 재시작을 만든 뒤 수정안</td><td><strong class="key">병합 뒤 30분 동안 재시작 0회</strong></td></tr>
               </tbody>
             </table></div>
             <figure>
