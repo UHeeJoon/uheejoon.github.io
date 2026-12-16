@@ -1182,21 +1182,21 @@ Error from server: admission webhook <span class="d">"..."</span> denied the req
             <div class="step-label">설계 배경</div>
             <ul class="dot">
               <li>알림이 오면 대시보드와 로그, 최근 배포를 차례로 확인해 원인을 찾는 일을 매번 반복했습니다.</li>
-              <li>이 조사를 AI에 맡기고 재시작이나 롤백 같은 조치도 Slack에서 처리할 수 있어야 했습니다.</li>
-              <li>원인을 찾은 뒤에도 고칠 파일을 찾아 수정하고 PR을 올리는 일은 사람이 해야 했습니다.</li>
-              <li>AI는 틀릴 수 있어 <strong class="key">클러스터를 바꾸는 권한까지 줄 수는 없었습니다.</strong></li>
+              <li>원인을 알아도 재시작이나 롤백은 사람이 터미널에서 직접 실행해야 했습니다.</li>
+              <li>원인이 설정에 있으면 고칠 파일을 찾아 수정하고 PR을 올리는 일도 사람이 했습니다.</li>
+              <li>이 일을 AI에 맡기되 AI는 틀릴 수 있어 <strong class="key">클러스터를 바꾸는 권한까지 줄 수는 없었습니다.</strong></li>
             </ul>
           </li>
 
           <li class="step trace">
             <div class="step-label">설계 판단</div>
+            <p>AI가 틀려도 사람이 승인하지 않은 변경은 클러스터와 기본 브랜치에 들어가지 못해야 한다는 것을 기준으로 삼았습니다.</p>
             <div class="tbl"><table>
               <thead><tr><th>항목</th><th class="chosen-col">고른 방식</th><th>대안과 버린 이유</th></tr></thead>
               <tbody>
                 <tr><td style="white-space:nowrap">조사 권한</td><td class="pick">읽기 전용 도구로만 조회</td><td>에이전트에 kubectl 권한을 주면 틀렸을 때 클러스터가 바뀜</td></tr>
                 <tr><td style="white-space:nowrap">실행 조건</td><td class="pick">사람이 승인한 조치만 실행</td><td>자동 실행은 AI가 틀린 판단도 그대로 반영함</td></tr>
                 <tr><td style="white-space:nowrap">실행 주체</td><td class="pick">n8n이 코드에 정한 조치만 실행</td><td>AI가 쓴 명령문을 실행하면 무엇이든 실행될 수 있음</td></tr>
-                <tr><td style="white-space:nowrap">조치 대상</td><td class="pick">앱이 어노테이션으로 조치 허용을 선언</td><td>코드에 이름 목록을 두면 앱이 늘 때마다 워크플로를 고쳐야 함</td></tr>
                 <tr><td style="white-space:nowrap">수정안 반영</td><td class="pick">별도 브랜치에 쓰고 PR과 병합은 사람</td><td>AI가 기본 브랜치에 바로 쓰면 틀린 수정이 검토 없이 배포됨</td></tr>
                 <tr><td style="white-space:nowrap">수정안 판정</td><td class="pick">코드 검사와 저장소 CI가 판정</td><td>AI가 통과 여부를 정하면 틀린 수정도 통과함</td></tr>
               </tbody>
@@ -1205,53 +1205,38 @@ Error from server: admission webhook <span class="d">"..."</span> denied the req
 
           <li class="step solve">
             <div class="step-label">구현</div>
-            <h4>① 알림이 오면 조사 시작</h4>
+            <h4>① 읽기 전용 조사</h4>
             <ul class="dot">
               <li>Alertmanager 알림을 n8n이 받아 Slack에 올리고 조사 작업을 대기열에 넣습니다.</li>
-              <li>에이전트는 대기열에서 작업을 꺼내 조사하고 결과를 n8n에 보냅니다.</li>
+              <li>에이전트는 지표와 로그, 파드 상태를 읽기 전용 MCP 도구로만 조회하고 에이전트 파드에는 Kubernetes 토큰을 주지 않았습니다.</li>
+              <li>조회 범위는 조회를 허용하는 라벨이 붙은 네임스페이스와 질문한 사람의 권한 안으로 묶었습니다.</li>
             </ul>
 
-            <h4>② 읽기 전용 도구로 조회</h4>
+            <h4>② 승인 버튼과 실행</h4>
             <ul class="dot">
-              <li>지표와 로그, 파드 상태는 읽기 전용 MCP 도구로만 조회하고 에이전트 파드에는 Kubernetes 토큰을 주지 않았습니다.</li>
-              <li>조회 도구는 조회를 허용하는 라벨이 붙은 네임스페이스만 조회하고 그 밖을 조회하는 요청은 거절하게 했습니다.</li>
-              <li>Slack 계정과 클러스터 계정을 본인이 직접 연결하면 질문은 그 사람의 권한 범위 안에서만 조회합니다.</li>
-              <li>연결하지 않은 사람의 질문은 봇에 허용한 네임스페이스만 조회합니다.</li>
+              <li>에이전트가 원인과 근거, 조치 제안을 정해진 항목에 채워 보고서를 내면 n8n이 조치 제안이 있는 보고서에만 승인 버튼을 붙입니다.</li>
+              <li>버튼에는 등록된 제안 번호만 담아 한 번만 쓸 수 있고 1시간이 지나면 쓸 수 없게 했습니다.</li>
+              <li>버튼을 누르면 n8n이 누른 사람의 권한을 확인하고 조치 허용 어노테이션이 있는 앱에만 실행합니다.</li>
+              <li>같은 확인을 API 서버에도 둬 n8n이 조치를 허용하지 않은 앱을 바꾸려 하면 거절합니다.</li>
             </ul>
 
-            <h4>③ 승인 버튼과 실행</h4>
+            <h4>③ 수정안 만들기</h4>
             <ul class="dot">
-              <li>에이전트는 원인과 근거, 신뢰도, 조치 제안을 정해진 항목에 채워 보고서를 냅니다.</li>
-              <li>n8n은 보고서를 알림 스레드에 올리고 조치 제안이 있는 보고서에만 승인 버튼을 붙입니다.</li>
-              <li>버튼에는 등록된 제안 번호만 담고 누르면 n8n이 누른 사람의 권한을 확인합니다.</li>
-              <li>제안은 한 번만 쓸 수 있고 1시간이 지나면 쓸 수 없습니다.</li>
-              <li>조치는 Deployment에 조치 허용 어노테이션이 있는 앱에만 실행합니다.</li>
-              <li>워크플로의 확인이 빠져도 다른 앱을 바꾸지 못하게 API 서버가 n8n 계정의 변경 요청을 조치 허용 어노테이션이 있는 앱일 때만 받게 했습니다.</li>
-            </ul>
-
-            <h4>④ 수정안 만들기</h4>
-            <ul class="dot">
-              <li>원인이 설정이나 코드에 있으면 보고서에 수정안 만들기 버튼을 붙입니다.</li>
-              <li>에이전트는 Argo CD가 관리하는 리소스에서 고칠 파일을 찾아 수정안을 <strong class="key"><code>fix/</code> 브랜치에만</strong> 씁니다.</li>
-              <li>수정안은 허용된 항목만 바꿨는지 검사하고 렌더 결과 비교와 서버 dry-run, 저장소 CI를 <strong class="key">모두 통과해야 PR을 올릴 수 있습니다</strong>.</li>
-              <li>검사에 실패하면 실패한 이유를 넣어 최대 3번 다시 씁니다.</li>
+              <li>원인이 설정이나 코드에 있으면 사람이 버튼을 눌렀을 때 에이전트가 수정안을 <strong class="key"><code>fix/</code> 브랜치에만</strong> 씁니다.</li>
+              <li>수정안은 허용된 항목 검사와 렌더 결과 비교, 서버 dry-run, 저장소 CI를 <strong class="key">모두 통과해야 PR을 올릴 수 있습니다</strong>.</li>
+              <li>검사에 실패하면 에이전트가 실패한 이유를 받아 수정안을 고치고 다시 검사받는 과정을 최대 3번 되풀이합니다.</li>
               <li>PR을 올리는 것과 병합은 사람이 하고 병합 뒤에는 지표로 나아졌는지 확인합니다.</li>
-              <li>에이전트와 게이트웨이의 코드, 보안 정책은 수정 대상에서 뺐습니다.</li>
             </ul>
           </li>
 
           <li class="step result">
             <div class="step-label">결과</div>
-            <p>장애를 직접 넣고 버튼을 눌러 단계마다 확인했습니다.</p>
             <div class="tbl"><table>
-              <thead><tr><th>확인한 것</th><th>결과</th></tr></thead>
+              <thead><tr><th>항목</th><th>이전</th><th>이후</th></tr></thead>
               <tbody>
-                <tr><td>메모리 누수, 응답 지연, 오류 증가, 잘못된 배포의 원인</td><td>4종 모두 적중</td></tr>
-                <tr><td>알림 발생부터 Slack 보고까지</td><td>45초 안팎</td></tr>
-                <tr><td>허용하지 않은 네임스페이스 조회</td><td><strong class="key">거절</strong></td></tr>
-                <tr><td>재시작 승인</td><td>클릭 6초 뒤 파드 2개를 하나씩 교체</td></tr>
-                <tr><td>이미 되돌린 뒤 롤백 승인</td><td>최근 커밋을 확인하고 거절</td></tr>
-                <tr><td>메모리 한도를 낮춰 재시작을 만든 뒤 수정안</td><td><strong class="key">병합 뒤 30분 동안 재시작 0회</strong></td></tr>
+                <tr><td style="white-space:nowrap">원인 조사</td><td>사람이 대시보드와 로그를 차례로 확인</td><td>에이전트가 조사해 <strong class="key">알림 45초 안팎 뒤</strong> 스레드에 보고</td></tr>
+                <tr><td style="white-space:nowrap">조치</td><td>사람이 터미널에서 직접 실행</td><td>사람은 Slack 버튼으로 승인만 하고 n8n이 실행</td></tr>
+                <tr><td style="white-space:nowrap">설정 수정</td><td>사람이 파일을 찾아 고치고 PR을 올림</td><td>에이전트가 수정안을 쓰고 사람은 PR과 병합만 결정</td></tr>
               </tbody>
             </table></div>
             <figure>
