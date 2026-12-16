@@ -1973,8 +1973,8 @@ nvme0n1      476.9G
           소스와 이미지 빌드는 kube-chatops 저장소가 맡고 배포 매니페스트는 kube-chatops-deploy 저장소가 맡습니다.
         </p>
         <figure class="wide">
-          <button class="frame" type="button" data-zoom><img src="../images/devops/kc_ov.png?v=2" width="2522" height="1286" loading="lazy" alt="kube-chatops 구성: 운영자가 Slack에서 질문하면 chat-gateway가 Socket Mode로 받아 n8n에 넘기고, n8n이 agent에 조사를 요청하면 agent는 Claude API와 읽기 전용 MCP 서버(지표, 로그, 파드, 이상 탐지)와 Rust 런북 검색을 써서 보고하며, Alertmanager 알림도 n8n으로 들어오고, 조치는 승인 뒤 n8n이 demo-app 재시작이나 배포 저장소 커밋으로만 실행하는 구조. mlops 네임스페이스에는 Argo Workflows, MLflow, MinIO, KServe가 있다"></button>
-          <figcaption>Slack 질문과 장애 알림이 n8n을 거쳐 에이전트 조사로 이어지고 조치는 승인 뒤 n8n만 실행하는 구성</figcaption>
+          <button class="frame" type="button" data-zoom><img src="../images/devops/kc_ov2.png" width="2491" height="1286" loading="lazy" alt="kube-chatops 구성: 운영자가 Slack에서 질문하면 Rust로 만든 chat-gateway가 Socket Mode로 받아 n8n에 넘기고, n8n이 agent에 조사를 요청하면 agent는 Claude API와 읽기 전용 MCP 서버(지표와 로그, 파드를 조회하는 mcp-observe와 이상 판정을 조회하는 mcp-anomaly), 런북 검색을 써서 보고하며, Alertmanager 알림도 n8n으로 들어오고, 조치는 승인 뒤 n8n이 재시작하거나 chat-gateway가 GitHub에 커밋과 PR을 올리는 구조. mlops 네임스페이스에는 KServe, Argo Workflows, MLflow, MinIO, 정책 제안 학습, 런타임 판단이 있고 플랫폼의 Tetragon 실행 기록이 여기로 들어간다"></button>
+          <figcaption>Slack 질문과 장애 알림이 n8n을 거쳐 에이전트 조사로 이어지고 조치와 GitHub 쓰기는 승인 뒤에만 실행하는 구성</figcaption>
         </figure>
 
         <h3>구성 요소와 역할</h3>
@@ -2069,9 +2069,9 @@ nvme0n1      476.9G
               <li>보고서에는 무엇이 막혔는지와 공격이 진행된 순서, 실제 피해 흔적이 있는지를 적게 했습니다.</li>
               <li>같은 출발 IP가 과거 사건에도 있었는지 조회해 있으면 재발로 보고하게 했습니다.</li>
             </ul>
-            <figure class="narrow">
-              <button class="frame dark" type="button" data-zoom style="max-width:460px"><img src="../images/devops/kc_sl_iso.jpg?v=2" width="1480" height="2086" loading="lazy" alt="실제 Slack 스레드: 공격이 막힌 뒤 파드를 먼저 격리했다는 알림, 에이전트의 영향과 원인 보고, 격리된 파드의 증거 확인 명령과 삭제 버튼, 삭제 기록"></button>
-              <figcaption>실제 Slack 화면. 격리 알림과 조사 보고, 버튼으로 격리 파드를 삭제한 기록</figcaption>
+            <figure>
+              <button class="frame dark" type="button" data-zoom><img src="../images/devops/kc_sl_iso2.jpg?v=3" width="3342" height="2411" loading="lazy" alt="실제 Slack 화면: 왼쪽은 올린 파일 실행을 막고 파드 1개를 격리했다는 채널 알림과 격리 상태, 오른쪽은 그 스레드에 에이전트가 막힌 실행 시도와 경과, 원인과 근거를 정리한 조사 보고"></button>
+              <figcaption>실제 Slack 화면. 왼쪽은 채널의 격리 알림, 오른쪽은 그 스레드에 달린 조사 보고</figcaption>
             </figure>
           </li>
 
@@ -2153,7 +2153,7 @@ nvme0n1      476.9G
               <li>n8n은 보고서를 알림 스레드에 올리고 조치 제안이 있는 보고서에만 승인 버튼을 붙입니다.</li>
             </ul>
             <figure>
-              <button class="frame" type="button" data-zoom><img src="../images/devops/kc_act.png?v=3" width="2809" height="691" loading="lazy" alt="에이전트가 조치 종류와 대상 이름만 담은 보고서를 내면 Slack 카드에 승인 버튼이 생기고, operator가 누르면 n8n이 사람과 대상, 보고서 유효 시간을 확인한 뒤 restart는 파드 어노테이션으로, scale과 rollback은 배포 저장소 커밋과 CI, Argo CD를 거쳐 실행하는 흐름"></button>
+              <button class="frame" type="button" data-zoom><img src="../images/devops/kc_act2.png" width="2809" height="691" loading="lazy" alt="에이전트가 조치 종류와 대상 이름만 담은 보고서를 내면 Slack 카드에 승인 버튼이 생기고, 승인자가 누르면 n8n이 권한과 조치 허용 앱, 1시간 안에 처음 쓰는 제안인지 확인한 뒤 재시작하거나 배포 저장소에 커밋하는 경로"></button>
               <figcaption>AI는 보고서까지만 만들고 실행은 사람이 승인한 뒤 n8n이 맡는 경로</figcaption>
             </figure>
 
@@ -2178,8 +2178,8 @@ nvme0n1      476.9G
               </tbody>
             </table></div>
             <figure>
-              <button class="frame dark" type="button" data-zoom><img src="../images/devops/kc_sl_act.jpg" width="2992" height="2196" loading="lazy" alt="실제 Slack 스레드 두 개: 왼쪽은 DemoMemoryNearLimit 알림에 에이전트가 원인과 restart 조치 제안을 보고하고 사람이 승인해 demo-app이 재시작된 기록, 오른쪽은 DemoPodRestarting 알림에서 rev3 배포의 환경 변수 누락을 찾아 롤백 승인 버튼을 붙였고 버튼을 누르자 마지막 변경이 이미 되돌리기라 실행하지 않았다고 답한 기록"></button>
-              <figcaption>실제 Slack 화면. 왼쪽은 승인한 재시작이 실행된 스레드, 오른쪽은 이미 되돌린 변경이라 롤백 버튼을 거절한 스레드</figcaption>
+              <button class="frame dark" type="button" data-zoom><img src="../images/devops/kc_sl_fix.jpg?v=4" width="3342" height="2439" loading="lazy" alt="실제 Slack 화면: 왼쪽은 에이전트가 메모리 한도를 줄인 배포를 원인으로 보고하며 되돌리기와 수정안 만들기 버튼을 붙인 조사 보고, 오른쪽은 같은 스레드에서 수정안이 반영된 뒤 나아진 것을 확인한 글과 바뀐 줄"></button>
+              <figcaption>실제 Slack 화면. 왼쪽은 승인 버튼이 붙은 조사 보고, 오른쪽은 같은 스레드에 이어진 수정안과 바뀐 줄</figcaption>
             </figure>
           </li>
         </ol>
